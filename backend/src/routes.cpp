@@ -1,4 +1,5 @@
 #include "routes.hpp"
+#include "graph_coloring.hpp"
 
 namespace proyecto {
 
@@ -35,7 +36,7 @@ void register_routes(HttpServer& server) {
       "secondaryColor": "#38bdf8",
       "x": 290,
       "y": 265,
-      "status": "coming_soon"
+      "status": "ready"
     },
     {
       "id": "traveler",
@@ -57,8 +58,33 @@ void register_routes(HttpServer& server) {
         return HttpResponse::json(
             200,
             "OK",
-            R"json({"portal":"color","title":"Graph Coloring","ready":false,"message":"Color portal module is ready to be implemented on its feature branch."})json"
+            R"json({"portal":"color","title":"Graph Coloring","ready":true,"message":"Graph Coloring C++17 solver online (Welsh-Powell, DSATUR, Backtracking)."})json"
         );
+    });
+
+    server.get("/api/color/algorithms", [](const HttpRequest&) {
+        return HttpResponse::json(200, "OK", algorithms_metadata_json());
+    });
+
+    server.post("/api/color/solve", [](const HttpRequest& req) {
+        SolveRequest solve_req;
+        std::string err;
+        if (!parse_solve_request(req.body, solve_req, err)) {
+            return HttpResponse::json(
+                400,
+                "Bad Request",
+                std::string(R"json({"error":")json") + err + R"json("})json"
+            );
+        }
+        ColoringResult result;
+        if (!solve_graph_coloring(solve_req, result, err)) {
+            return HttpResponse::json(
+                400,
+                "Bad Request",
+                std::string(R"json({"error":")json") + err + R"json("})json"
+            );
+        }
+        return HttpResponse::json(200, "OK", serialize_coloring_result(result));
     });
 
     server.get("/api/traveler/status", [](const HttpRequest&) {

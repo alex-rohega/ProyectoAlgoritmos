@@ -11,6 +11,7 @@ add_executable(proyecto_server
     src/main.cpp
     src/http_server.cpp
     src/routes.cpp
+    src/graph_coloring.cpp
 )
 
 target_include_directories(proyecto_server PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
