@@ -1,6 +1,6 @@
 # ProyectoAlgoritmos
 
-Interactive web application featuring a `/home` lobby where the main character (wearing eyeglasses and a long sleeve shirt) can walk around and enter two algorithm portals:
+Interactive web application featuring a `/home` lobby where the main character  can walk around and enter two algorithm portals:
 
 - `/color` — Graph Coloring module
 - `/traveler` — Traveling Salesperson (TSP) module
