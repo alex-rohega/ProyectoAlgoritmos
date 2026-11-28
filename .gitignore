@@ -1,0 +1,14 @@
+# Build artifacts
+backend/build/
+frontend/dist/
+frontend/node_modules/
+
+# Logs & environment
+*.log
+.env
+.env.*
+
+# OS / Editor files
+.DS_Store
+.vscode/
+.idea/
