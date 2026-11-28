@@ -84,63 +84,59 @@ export const GRAPH_PRESETS: GraphPreset[] = [
     ],
   },
   {
-    id: 'crown_wreath',
-    name: 'Corona de Acebo',
-    badge: '8 Nodos · chi=2',
-    description: 'Grafo corona bipartito — pone a prueba heurísticas frente a búsqueda exacta.',
+    id: 'snowman',
+    name: 'Muñeco de Nieve',
+    badge: '12 Nodos · chi=3',
+    description: 'Muñeco de nieve con tres bolas apiladas y dos brazos de rama.',
     nodes: [
-      { id: 0, x: 240, y: 155, label: '0' },
-      { id: 1, x: 380, y: 155, label: '1' },
-      { id: 2, x: 520, y: 155, label: '2' },
-      { id: 3, x: 660, y: 155, label: '3' },
-      { id: 4, x: 240, y: 390, label: '4' },
-      { id: 5, x: 380, y: 390, label: '5' },
-      { id: 6, x: 520, y: 390, label: '6' },
-      { id: 7, x: 660, y: 390, label: '7' },
+      { id: 0, x: 450, y: 82, label: '0' },
+      { id: 1, x: 385, y: 136, label: '1' },
+      { id: 2, x: 515, y: 136, label: '2' },
+      { id: 3, x: 450, y: 190, label: '3' },
+      { id: 4, x: 350, y: 254, label: '4' },
+      { id: 5, x: 550, y: 254, label: '5' },
+      { id: 6, x: 235, y: 208, label: '6' },
+      { id: 7, x: 665, y: 208, label: '7' },
+      { id: 8, x: 450, y: 316, label: '8' },
+      { id: 9, x: 330, y: 388, label: '9' },
+      { id: 10, x: 570, y: 388, label: '10' },
+      { id: 11, x: 450, y: 442, label: '11' },
     ],
     edges: [
-      [0, 5], [0, 6], [0, 7],
-      [1, 4], [1, 6], [1, 7],
-      [2, 4], [2, 5], [2, 7],
-      [3, 4], [3, 5], [3, 6],
+      [0, 1], [0, 2], [1, 2], [1, 3], [2, 3],
+      [3, 4], [3, 5], [4, 5], [4, 8], [5, 8],
+      [4, 6], [5, 7],
+      [8, 9], [8, 10], [9, 10], [9, 11], [10, 11],
     ],
   },
   {
-    id: 'petersen',
+    id: 'polar_star',
     name: 'Estrella Polar',
-    badge: '10 Nodos · Petersen',
-    description: 'Grafo clásico de Petersen 3-regular — ideal para ver retrocesos en Backtracking.',
-    nodes: [
-      ...Array.from({ length: 5 }, (_, i) => {
-        const a = -Math.PI / 2 + (i * Math.PI * 2) / 5;
-        return {
-          id: i,
-          x: Math.round(450 + Math.cos(a) * 195),
-          y: Math.round(280 + Math.sin(a) * 185),
-          label: String(i),
-        };
-      }),
-      ...Array.from({ length: 5 }, (_, i) => {
-        const a = -Math.PI / 2 + (i * Math.PI * 2) / 5;
-        return {
-          id: i + 5,
-          x: Math.round(450 + Math.cos(a) * 95),
-          y: Math.round(280 + Math.sin(a) * 90),
-          label: String(i + 5),
-        };
-      }),
-    ],
+    badge: '10 Nodos · 5 Puntas',
+    description: 'Estrella tradicional de 5 puntas con pentágono interior.',
+    nodes: Array.from({ length: 10 }, (_, i) => {
+      const angle = -Math.PI / 2 + (i * Math.PI) / 5;
+      const isOuter = i % 2 === 0;
+      const rx = isOuter ? 195 : 82;
+      const ry = isOuter ? 185 : 78;
+      return {
+        id: i,
+        x: Math.round(450 + Math.cos(angle) * rx),
+        y: Math.round(282 + Math.sin(angle) * ry),
+        label: String(i),
+      };
+    }),
     edges: [
-      [0, 1], [1, 2], [2, 3], [3, 4], [4, 0],
-      [0, 5], [1, 6], [2, 7], [3, 8], [4, 9],
-      [5, 7], [7, 9], [9, 6], [6, 8], [8, 5],
+      [0, 1], [1, 2], [2, 3], [3, 4], [4, 5],
+      [5, 6], [6, 7], [7, 8], [8, 9], [9, 0],
+      [1, 3], [3, 5], [5, 7], [7, 9], [9, 1],
     ],
   },
   {
     id: 'gift_cube',
-    name: 'Caja de Regalo Q3',
+    name: 'Caja de Regalo',
     badge: '8 Nodos · Cubo',
-    description: 'Hipercubo de regalo 3D (Q3) envuelto con 12 listones.',
+    description: 'Caja de regalo 3D envuelta con 12 listones.',
     nodes: [
       { id: 0, x: 310, y: 155, label: '0' },
       { id: 1, x: 510, y: 155, label: '1' },
