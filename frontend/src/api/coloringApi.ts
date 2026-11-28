@@ -46,7 +46,7 @@ export async function solveGraphColoring(
   } catch (err) {
     // Only fall back to local solver on network/offline failure
     const message = err instanceof Error ? err.message : '';
-    if (message.includes('capped at 18')) {
+    if (message.includes('18')) {
       return {
         result: solveLocally('dsatur', nodeCount, edges),
         fromBackend: true,

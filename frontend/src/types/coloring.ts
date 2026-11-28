@@ -1,4 +1,8 @@
-export type AlgorithmId = 'welsh_powell' | 'dsatur' | 'backtracking';
+export type AlgorithmId =
+  | 'welsh_powell'
+  | 'dsatur'
+  | 'backtracking'
+  | 'alexgoritmo';
 
 export interface AlgorithmMeta {
   id: AlgorithmId;

@@ -9,21 +9,21 @@ export interface OrnamentSwatch {
 }
 
 export const ORNAMENT_PALETTE: OrnamentSwatch[] = [
-  { id: 0, name: 'Candy Red', fill: '#ef4444', highlight: '#fca5a5', shadow: '#991b1b' },
-  { id: 1, name: 'Pine Green', fill: '#22c55e', highlight: '#86efac', shadow: '#166534' },
-  { id: 2, name: 'Star Gold', fill: '#facc15', highlight: '#fef08a', shadow: '#a16207' },
-  { id: 3, name: 'Frost Cyan', fill: '#38bdf8', highlight: '#bae6fd', shadow: '#0369a1' },
-  { id: 4, name: 'Sugarplum', fill: '#c084fc', highlight: '#e9d5ff', shadow: '#6b21a8' },
-  { id: 5, name: 'Gingerbread', fill: '#fb923c', highlight: '#fed7aa', shadow: '#9a3412' },
-  { id: 6, name: 'Peppermint', fill: '#f472b6', highlight: '#fbcfe8', shadow: '#9d174d' },
-  { id: 7, name: 'Snow Silver', fill: '#e2e8f0', highlight: '#ffffff', shadow: '#64748b' },
+  { id: 0, name: 'Rojo Caramelo', fill: '#ef4444', highlight: '#fca5a5', shadow: '#991b1b' },
+  { id: 1, name: 'Verde Pino', fill: '#22c55e', highlight: '#86efac', shadow: '#166534' },
+  { id: 2, name: 'Oro Estrella', fill: '#facc15', highlight: '#fef08a', shadow: '#a16207' },
+  { id: 3, name: 'Cian Escarcha', fill: '#38bdf8', highlight: '#bae6fd', shadow: '#0369a1' },
+  { id: 4, name: 'Ciruela Dulce', fill: '#c084fc', highlight: '#e9d5ff', shadow: '#6b21a8' },
+  { id: 5, name: 'Naranja Jengibre', fill: '#fb923c', highlight: '#fed7aa', shadow: '#9a3412' },
+  { id: 6, name: 'Rosa Menta', fill: '#f472b6', highlight: '#fbcfe8', shadow: '#9d174d' },
+  { id: 7, name: 'Plata Nieve', fill: '#e2e8f0', highlight: '#ffffff', shadow: '#64748b' },
 ];
 
 export function getOrnamentSwatch(colorIndex: number): OrnamentSwatch {
   if (colorIndex < 0) {
     return {
       id: -1,
-      name: 'Uncolored',
+      name: 'Sin Color',
       fill: '#334155',
       highlight: '#64748b',
       shadow: '#1e293b',
@@ -36,9 +36,9 @@ export function getOrnamentSwatch(colorIndex: number): OrnamentSwatch {
 export const GRAPH_PRESETS: GraphPreset[] = [
   {
     id: 'christmas_tree',
-    name: 'Xmas Tree',
-    badge: '10 Nodes · chi=3',
-    description: 'Festive pine tree lattice with star topper & cross-tinsel edges.',
+    name: 'Árbol Navideño',
+    badge: '10 Nodos · chi=3',
+    description: 'Pino navideño con estrella superior y guirnaldas cruzadas.',
     nodes: [
       { id: 0, x: 450, y: 88, label: '0' },
       { id: 1, x: 350, y: 185, label: '1' },
@@ -61,9 +61,9 @@ export const GRAPH_PRESETS: GraphPreset[] = [
   },
   {
     id: 'snowflake',
-    name: 'Snowflake Star',
-    badge: '9 Nodes · Wheel',
-    description: 'Radial winter wheel with central ice core & crystal rim.',
+    name: 'Estrella de Nieve',
+    badge: '9 Nodos · Rueda',
+    description: 'Copo radial invernal con núcleo central de hielo y borde cristalino.',
     nodes: [
       { id: 0, x: 450, y: 270, label: '0' },
       ...Array.from({ length: 8 }, (_, i) => {
@@ -85,9 +85,9 @@ export const GRAPH_PRESETS: GraphPreset[] = [
   },
   {
     id: 'crown_wreath',
-    name: 'Holly Wreath',
-    badge: '8 Nodes · chi=2',
-    description: 'Bipartite crown graph — tests heuristic vs exact chromaticity.',
+    name: 'Corona de Acebo',
+    badge: '8 Nodos · chi=2',
+    description: 'Grafo corona bipartito — pone a prueba heurísticas frente a búsqueda exacta.',
     nodes: [
       { id: 0, x: 240, y: 155, label: '0' },
       { id: 1, x: 380, y: 155, label: '1' },
@@ -107,9 +107,9 @@ export const GRAPH_PRESETS: GraphPreset[] = [
   },
   {
     id: 'petersen',
-    name: 'North Star',
-    badge: '10 Nodes · Petersen',
-    description: 'Classic 3-regular Petersen star — great showcase for Backtracking.',
+    name: 'Estrella Polar',
+    badge: '10 Nodos · Petersen',
+    description: 'Grafo clásico de Petersen 3-regular — ideal para ver retrocesos en Backtracking.',
     nodes: [
       ...Array.from({ length: 5 }, (_, i) => {
         const a = -Math.PI / 2 + (i * Math.PI * 2) / 5;
@@ -138,9 +138,9 @@ export const GRAPH_PRESETS: GraphPreset[] = [
   },
   {
     id: 'gift_cube',
-    name: 'Gift Box Q3',
-    badge: '8 Nodes · Cube',
-    description: 'Wrapped 3D gift hypercube (Q3) with 12 ribbon edges.',
+    name: 'Caja de Regalo Q3',
+    badge: '8 Nodos · Cubo',
+    description: 'Hipercubo de regalo 3D (Q3) envuelto con 12 listones.',
     nodes: [
       { id: 0, x: 310, y: 155, label: '0' },
       { id: 1, x: 510, y: 155, label: '1' },

@@ -10,6 +10,7 @@ import {
   EditorTool,
   GraphEdge,
   GraphNode,
+  StepAction,
 } from '../types/coloring';
 import { ALGORITHM_METADATA } from '../utils/colorFallbackSolver';
 import {
@@ -27,11 +28,22 @@ import '../styles/retroChristmas.css';
 
 const SPEEDS = [0.5, 1, 2, 3, 5];
 
+const ACTION_LABELS_ES: Record<StepAction, string> = {
+  sort: 'ORDENAR / HEAP',
+  inspect: 'EXTRAER / INSPECCIONAR',
+  try_color: 'PROBAR COLOR',
+  assign: 'ASIGNAR',
+  conflict: 'CONFLICTO',
+  backtrack: 'RETROCEDER',
+  new_k: 'NUEVO K',
+  complete: 'COMPLETADO',
+};
+
 export const ColorPortalPage: React.FC = () => {
   const navigate = useNavigate();
 
   const [algorithms, setAlgorithms] = useState<AlgorithmMeta[]>(ALGORITHM_METADATA);
-  const [selectedAlgo, setSelectedAlgo] = useState<AlgorithmId>('dsatur');
+  const [selectedAlgo, setSelectedAlgo] = useState<AlgorithmId>('alexgoritmo');
   const [backendOnline, setBackendOnline] = useState<boolean>(false);
 
   const [activePresetId, setActivePresetId] = useState<string>(GRAPH_PRESETS[0].id);
@@ -111,13 +123,13 @@ export const ColorPortalPage: React.FC = () => {
     []
   );
 
-  // Run solver automatically when algorithm or preset changes
+  // Ejecutar al cambiar de algoritmo
   useEffect(() => {
     runSolver(selectedAlgo, nodes, edges, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedAlgo]);
 
-  // Playback timer
+  // Temporizador de reproducción
   useEffect(() => {
     if (!isPlaying || !result) return;
     const total = result.steps.length;
@@ -132,7 +144,7 @@ export const ColorPortalPage: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [isPlaying, result, stepIndex, speedIdx]);
 
-  // Retro 8-bit sound cues on step advance
+  // Efectos de sonido retro 8-bit
   useEffect(() => {
     if (!sfxEnabled || !result || !isPlaying) return;
     if (stepIndex === lastPlayedStepRef.current) return;
@@ -206,7 +218,9 @@ export const ColorPortalPage: React.FC = () => {
   const handleAddNode = useCallback(
     (x: number, y: number) => {
       if (nodes.length >= 18) {
-        setErrorMsg('Max 18 ornaments reached for clear visualization & O(k^V) backtracking.');
+        setErrorMsg(
+          'Máximo 18 esferas permitidas para una visualización clara y Backtracking O(k^V).'
+        );
         return;
       }
       const nextId = nodes.length;
@@ -278,7 +292,12 @@ export const ColorPortalPage: React.FC = () => {
     if (nodes.length === 0) return;
     setIsComparing(true);
     setErrorMsg(null);
-    const ids: AlgorithmId[] = ['welsh_powell', 'dsatur', 'backtracking'];
+    const ids: AlgorithmId[] = [
+      'welsh_powell',
+      'dsatur',
+      'backtracking',
+      'alexgoritmo',
+    ];
     const responses = await Promise.all(
       ids.map((id) => solveGraphColoring(id, nodes.length, edges))
     );
@@ -309,10 +328,12 @@ export const ColorPortalPage: React.FC = () => {
     <div className="retro-xmas-page">
       <header className="retro-header">
         <div className="retro-title-wrap">
-          <h1 className="retro-title">★ SANTA&apos;S GRAPH COLORING ARCADE ★</h1>
+          <h1 className="retro-title">
+            ★ ARCADE NAVIDEÑO DE COLORACIÓN DE GRAFOS ★
+          </h1>
           <span className="retro-badge">/color</span>
           <span className={`retro-badge ${backendOnline ? 'online' : 'fallback'}`}>
-            {backendOnline ? 'C++17 ENGINE ONLINE' : 'LOCAL FALLBACK'}
+            {backendOnline ? 'MOTOR C++17 EN LÍNEA' : 'MODO LOCAL'}
           </span>
         </div>
 
@@ -322,7 +343,7 @@ export const ColorPortalPage: React.FC = () => {
             className={`pixel-btn ${sfxEnabled ? 'green' : ''}`}
             onClick={() => setSfxEnabled((s) => !s)}
           >
-            SFX: {sfxEnabled ? 'ON' : 'OFF'}
+            SFX: {sfxEnabled ? 'SÍ' : 'NO'}
           </button>
           <button
             type="button"
@@ -335,24 +356,31 @@ export const ColorPortalPage: React.FC = () => {
       </header>
 
       <main className="retro-main">
-        {/* Top 3 Most Used Graph Coloring Algorithms + Big-O */}
-        <section className="algo-deck" aria-label="Graph Coloring Algorithms">
+        {/* Los 4 Algoritmos + Complejidad Big-O */}
+        <section className="algo-deck" aria-label="Algoritmos de Coloración de Grafos">
           {algorithms.map((algo) => {
             const isSelected = algo.id === selectedAlgo;
+            const isFeatured = algo.id === 'alexgoritmo';
             return (
               <button
                 key={algo.id}
                 type="button"
-                className={`algo-cartridge ${isSelected ? 'selected' : ''}`}
+                className={`algo-cartridge ${isFeatured ? 'featured' : ''} ${
+                  isSelected ? 'selected' : ''
+                }`}
                 onClick={() => setSelectedAlgo(algo.id)}
               >
                 <div className="cartridge-top">
-                  <span className="cartridge-name">{algo.name}</span>
+                  <span className="cartridge-name">
+                    {isFeatured ? `★ ${algo.name}` : algo.name}
+                  </span>
                   <span className="cartridge-cat">{algo.category}</span>
                 </div>
                 <div className="complexity-pills">
-                  <span className="big-o-pill">Time: {algo.timeComplexity}</span>
-                  <span className="big-o-pill space">Space: {algo.spaceComplexity}</span>
+                  <span className="big-o-pill">Tiempo: {algo.timeComplexity}</span>
+                  <span className="big-o-pill space">
+                    Espacio: {algo.spaceComplexity}
+                  </span>
                 </div>
                 <p className="cartridge-desc">{algo.description}</p>
               </button>
@@ -363,11 +391,11 @@ export const ColorPortalPage: React.FC = () => {
         {errorMsg && <div className="error-banner">{errorMsg}</div>}
 
         <section className="retro-workbench">
-          {/* Left Stage: Presets + Editor + Canvas + Playback + Narration */}
+          {/* Izquierda: Mapas + Herramientas + Canvas + Reproducción + Diálogo RPG */}
           <div className="arcade-panel">
             <div className="toolbar-row">
               <div className="btn-group">
-                <span className="tool-label">MAPS:</span>
+                <span className="tool-label">MAPAS:</span>
                 {GRAPH_PRESETS.map((preset) => (
                   <button
                     key={preset.id}
@@ -384,20 +412,20 @@ export const ColorPortalPage: React.FC = () => {
                   className={`pixel-btn gold ${activePresetId === 'random' ? 'active' : ''}`}
                   onClick={loadRandomGraph}
                 >
-                  🎲 RANDOM
+                  🎲 ALEATORIO
                 </button>
               </div>
             </div>
 
             <div className="toolbar-row">
               <div className="btn-group">
-                <span className="tool-label">TOOLS:</span>
+                <span className="tool-label">HERRAMIENTAS:</span>
                 {(
                   [
-                    ['move', '✋ DRAG'],
-                    ['add_node', '➕ ORNAMENT'],
-                    ['add_edge', '🔗 GARLAND'],
-                    ['delete', '✖ ERASE'],
+                    ['move', '✋ MOVER'],
+                    ['add_node', '➕ ESFERA'],
+                    ['add_edge', '🔗 GUIRNALDA'],
+                    ['delete', '✖ BORRAR'],
                   ] as Array<[EditorTool, string]>
                 ).map(([id, label]) => (
                   <button
@@ -413,7 +441,7 @@ export const ColorPortalPage: React.FC = () => {
                   </button>
                 ))}
                 <button type="button" className="pixel-btn red" onClick={clearGraph}>
-                  CLEAR
+                  LIMPIAR
                 </button>
               </div>
 
@@ -423,7 +451,7 @@ export const ColorPortalPage: React.FC = () => {
                 disabled={isSolving || nodes.length === 0}
                 onClick={() => runSolver(selectedAlgo, nodes, edges, true)}
               >
-                {isSolving ? 'SOLVING...' : '★ SOLVE & ANIMATE'}
+                {isSolving ? 'RESOLVIENDO...' : '★ RESOLVER Y ANIMAR'}
               </button>
             </div>
 
@@ -450,7 +478,7 @@ export const ColorPortalPage: React.FC = () => {
                     setIsPlaying(false);
                     setStepIndex(0);
                   }}
-                  title="First step"
+                  title="Primer paso"
                 >
                   ⏮
                 </button>
@@ -462,7 +490,7 @@ export const ColorPortalPage: React.FC = () => {
                     setIsPlaying(false);
                     setStepIndex((i) => Math.max(0, i - 1));
                   }}
-                  title="Previous step"
+                  title="Paso anterior"
                 >
                   ◀
                 </button>
@@ -481,7 +509,7 @@ export const ColorPortalPage: React.FC = () => {
                     }
                   }}
                 >
-                  {isPlaying ? '⏸ PAUSE' : '▶ PLAY'}
+                  {isPlaying ? '⏸ PAUSA' : '▶ REPRODUCIR'}
                 </button>
                 <button
                   type="button"
@@ -493,7 +521,7 @@ export const ColorPortalPage: React.FC = () => {
                       result ? Math.min(result.steps.length - 1, i + 1) : 0
                     );
                   }}
-                  title="Next step"
+                  title="Siguiente paso"
                 >
                   ▶
                 </button>
@@ -506,7 +534,7 @@ export const ColorPortalPage: React.FC = () => {
                     setIsPlaying(false);
                     setStepIndex(result.steps.length - 1);
                   }}
-                  title="Final step"
+                  title="Último paso"
                 >
                   ⏭
                 </button>
@@ -514,7 +542,7 @@ export const ColorPortalPage: React.FC = () => {
 
               <div className="scrubber-wrap">
                 <span>
-                  STEP {result ? stepIndex + 1 : 0}/{result ? result.steps.length : 0}
+                  PASO {result ? stepIndex + 1 : 0}/{result ? result.steps.length : 0}
                 </span>
                 <input
                   type="range"
@@ -534,7 +562,7 @@ export const ColorPortalPage: React.FC = () => {
                 className="pixel-btn"
                 onClick={() => setSpeedIdx((i) => (i + 1) % SPEEDS.length)}
               >
-                SPD: {SPEEDS[speedIdx]}x
+                VEL: {SPEEDS[speedIdx]}x
               </button>
             </div>
 
@@ -548,16 +576,16 @@ export const ColorPortalPage: React.FC = () => {
                       : ''
                   }`}
                 >
-                  {currentStep ? currentStep.action.toUpperCase() : 'READY'}
+                  {currentStep ? ACTION_LABELS_ES[currentStep.action] : 'LISTO'}
                 </span>
                 <span className="vt-font" style={{ color: '#94a3b8', fontSize: 18 }}>
-                  {nodes.length} Ornaments · {edges.length} Garlands
+                  {nodes.length} Esferas · {edges.length} Guirnaldas
                 </span>
               </div>
               <p className="rpg-message">
                 {currentStep
                   ? currentStep.message
-                  : 'Graph modified! Press ★ SOLVE & ANIMATE to run the C++17 solver.'}
+                  : '¡Grafo modificado! Presiona ★ RESOLVER Y ANIMAR para ejecutar el motor C++17.'}
               </p>
               <div className="palette-legend">
                 {ORNAMENT_PALETTE.slice(
@@ -576,11 +604,11 @@ export const ColorPortalPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Sidebar: Live Telemetry + Big-O Details + 3-Way Arcade Leaderboard */}
+          {/* Derecha: Telemetría + Big-O + Comparativa de los 4 Algoritmos */}
           <div className="telemetry-column">
             <div className="arcade-panel">
               <h2 className="panel-heading">
-                <span>⚡ LIVE TELEMETRY</span>
+                <span>⚡ TELEMETRÍA EN VIVO</span>
                 <span style={{ color: '#86efac', fontSize: 9 }}>
                   {selectedMeta.timeComplexity}
                 </span>
@@ -588,40 +616,40 @@ export const ColorPortalPage: React.FC = () => {
 
               <div className="hud-stats-grid">
                 <div className="hud-stat gold">
-                  <span>Colors Used (Now / Final)</span>
+                  <span>Colores Usados (Ahora / Final)</span>
                   <strong>
                     {activeColorsUsed} / {result?.chromaticCount ?? '-'}
                   </strong>
                 </div>
                 <div className="hud-stat">
-                  <span>Total Operations</span>
+                  <span>Operaciones Totales</span>
                   <strong>{result?.totalOperations ?? 0}</strong>
                 </div>
                 <div className="hud-stat red">
-                  <span>Conflicts / Backtracks</span>
+                  <span>Conflictos / Retrocesos</span>
                   <strong>
                     {result?.conflictCount ?? 0} / {result?.backtrackCount ?? 0}
                   </strong>
                 </div>
                 <div className="hud-stat">
-                  <span>C++ Solve Time</span>
+                  <span>Tiempo C++</span>
                   <strong>{result ? `${result.elapsedMicros} µs` : '-'}</strong>
                 </div>
               </div>
 
               <div className="pros-cons-box">
                 <p>
-                  <strong style={{ color: '#86efac' }}>Strength:</strong>{' '}
+                  <strong style={{ color: '#86efac' }}>Ventaja:</strong>{' '}
                   {selectedMeta.pros}
                 </p>
                 <p>
-                  <strong style={{ color: '#fca5a5' }}>Trade-off:</strong>{' '}
+                  <strong style={{ color: '#fca5a5' }}>Limitación:</strong>{' '}
                   {selectedMeta.cons}
                 </p>
                 {result?.stepsTruncated && (
                   <p style={{ color: '#fde047' }}>
-                    Note: Trace capped at 500 animation frames; final chromatic count
-                    reflects the complete run.
+                    Nota: Animación limitada a 500 cuadros; el conteo cromático final
+                    corresponde a la ejecución completa.
                   </p>
                 )}
               </div>
@@ -629,7 +657,7 @@ export const ColorPortalPage: React.FC = () => {
               {currentStep && currentStep.order.length > 0 && (
                 <div>
                   <div className="tool-label" style={{ marginBottom: 6 }}>
-                    VERTEX ORDERING ({selectedAlgo.toUpperCase()}):
+                    ORDEN DE VÉRTICES ({selectedMeta.name.toUpperCase()}):
                   </div>
                   <div className="order-strip">
                     {currentStep.order.map((v) => (
@@ -639,7 +667,7 @@ export const ColorPortalPage: React.FC = () => {
                           currentStep.node === v ? 'current' : ''
                         }`}
                       >
-                        #{v} (d={currentStep.degrees[v] ?? 0}, s=
+                        #{v} (g={currentStep.degrees[v] ?? 0}, s=
                         {currentStep.saturation[v] ?? 0})
                       </span>
                     ))}
@@ -650,32 +678,33 @@ export const ColorPortalPage: React.FC = () => {
 
             <div className="arcade-panel">
               <div className="panel-heading">
-                <span>🏆 ARCADE SCOREBOARD</span>
+                <span>🏆 TABLA DE PUNTUACIÓN</span>
                 <button
                   type="button"
                   className="pixel-btn gold"
                   disabled={isComparing || nodes.length === 0}
                   onClick={handleCompareAll}
                 >
-                  {isComparing ? 'RUNNING...' : '⚔ COMPARE ALL 3'}
+                  {isComparing ? 'EJECUTANDO...' : '⚔ COMPARAR LOS 4'}
                 </button>
               </div>
 
               {comparison.length === 0 ? (
                 <p className="cartridge-desc">
-                  Click <strong>⚔ COMPARE ALL 3</strong> to benchmark Welsh-Powell,
-                  DSATUR, and Backtracking side-by-side on the current graph!
+                  Haz clic en <strong>⚔ COMPARAR LOS 4</strong> para comparar
+                  Welsh-Powell, DSATUR, Backtracking y Alexgoritmo (Cola de
+                  Prioridad) sobre el grafo actual.
                 </p>
               ) : (
                 <table className="leaderboard-table">
                   <thead>
                     <tr>
-                      <th>ALGO</th>
+                      <th>ALGORITMO</th>
                       <th>BIG-O</th>
-                      <th>COLORS</th>
+                      <th>COLORES</th>
                       <th>OPS</th>
                       <th>BT</th>
-                      <th>TIME</th>
+                      <th>TIEMPO</th>
                     </tr>
                   </thead>
                   <tbody>

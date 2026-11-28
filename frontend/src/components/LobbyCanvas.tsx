@@ -411,7 +411,7 @@ export const LobbyCanvas: React.FC<LobbyCanvasProps> = ({
       ctx.font = '600 11px "JetBrains Mono", monospace';
       ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
       ctx.textAlign = 'center';
-      ctx.fillText('HUB PLAZA · /home', spawn.x, spawn.y + 68);
+      ctx.fillText('PLAZA CENTRAL · /home', spawn.x, spawn.y + 68);
 
       // Ambient drifting motes
       for (const mote of stateRef.current.motes) {

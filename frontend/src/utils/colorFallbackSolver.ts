@@ -11,40 +11,109 @@ export const ALGORITHM_METADATA: AlgorithmMeta[] = [
   {
     id: 'welsh_powell',
     name: 'Welsh-Powell',
-    category: 'Static Heuristic',
+    category: 'Heurística Estática',
     timeComplexity: 'O(V log V + E)',
     spaceComplexity: 'O(V + E)',
     description:
-      'Sorts vertices once in descending order of degree, then assigns each color across as many uncolored non-adjacent vertices as possible.',
-    pros: 'Very fast and deterministic; improves substantially over naive random greedy.',
-    cons: 'Static degree order cannot adapt once colors are placed, so it is not guaranteed optimal.',
+      'Ordena los vértices una vez por grado descendente y asigna cada color a tantos vértices no adyacentes como sea posible.',
+    pros: 'Muy rápido y determinista; mejora bastante frente al algoritmo voraz en orden aleatorio.',
+    cons: 'El orden estático por grado no se adapta tras colocar colores, por lo que no garantiza óptimo.',
   },
   {
     id: 'dsatur',
     name: 'DSATUR',
-    category: 'Dynamic Heuristic',
+    category: 'Heurística Dinámica',
     timeComplexity: 'O(V^2)',
     spaceComplexity: 'O(V + E)',
     description:
-      'Dynamically picks the uncolored vertex with the highest saturation degree (distinct neighbor colors), breaking ties by highest vertex degree.',
-    pros: 'Widely regarded as the strongest general heuristic; exact on bipartite and many structured graphs.',
-    cons: 'Scanning saturation degrees takes O(V^2) without a heap and is still not optimal on every graph.',
+      'Selecciona dinámicamente el vértice sin color con mayor grado de saturación (colores distintos en vecinos), desempatando por mayor grado.',
+    pros: 'Considerado la mejor heurística general; exacto en grafos bipartitos y muchos grafos estructurados.',
+    cons: 'Buscar el máximo linealmente toma O(V^2) sin heap y aun así no garantiza óptimo en todos los grafos.',
   },
   {
     id: 'backtracking',
-    name: 'Backtracking (Exact)',
-    category: 'Exact Optimal Search',
+    name: 'Backtracking (Exacto)',
+    category: 'Búsqueda Exacta Óptima',
     timeComplexity: 'O(k^V)',
     spaceComplexity: 'O(V + E)',
     description:
-      'Tests k = 1, 2, ... colors via depth-first search, backtracking on neighbor conflicts to guarantee the true chromatic number chi(G).',
-    pros: 'Guaranteed to find the minimum possible number of colors chi(G).',
-    cons: 'Exponential worst-case O(k^V) time; only practical on small graphs (capped at 18 vertices here).',
+      'Prueba k = 1, 2, ... colores con búsqueda en profundidad y retroceso ante conflictos para garantizar el número cromático chi(G).',
+    pros: 'Garantiza encontrar la cantidad mínima exacta de colores chi(G).',
+    cons: 'Complejidad exponencial O(k^V) en el peor caso; práctico solo en grafos pequeños (límite 18 nodos).',
+  },
+  {
+    id: 'alexgoritmo',
+    name: 'Alexgoritmo',
+    category: 'Cola de Prioridad',
+    timeComplexity: 'O((V + E) log V)',
+    spaceComplexity: 'O(V + E)',
+    description:
+      'Utiliza una cola de prioridad (max-heap) ordenada por (saturación, vecinos libres, grado) para extraer en O(log V) la esfera más restringida y actualizar vecinos.',
+    pros: 'Reduce la selección dinámica de O(V^2) a O((V + E) log V) en grafos dispersos manteniendo excelente calidad de coloración.',
+    cons: 'Usa actualización perezosa en el heap y, al ser heurístico, tampoco garantiza chi(G) en casos adversos.',
   },
 ];
 
 const MAX_STEPS = 500;
 const MAX_BACKTRACK_STATES = 150000;
+
+interface PqItem {
+  sat: number;
+  uncoloredDeg: number;
+  totalDeg: number;
+  id: number;
+}
+
+function higherPriority(a: PqItem, b: PqItem): boolean {
+  if (a.sat !== b.sat) return a.sat > b.sat;
+  if (a.uncoloredDeg !== b.uncoloredDeg) return a.uncoloredDeg > b.uncoloredDeg;
+  if (a.totalDeg !== b.totalDeg) return a.totalDeg > b.totalDeg;
+  return a.id < b.id;
+}
+
+class MaxHeap {
+  private heap: PqItem[] = [];
+
+  push(item: PqItem) {
+    this.heap.push(item);
+    let idx = this.heap.length - 1;
+    while (idx > 0) {
+      const parent = (idx - 1) >> 1;
+      if (higherPriority(this.heap[idx], this.heap[parent])) {
+        [this.heap[idx], this.heap[parent]] = [this.heap[parent], this.heap[idx]];
+        idx = parent;
+      } else {
+        break;
+      }
+    }
+  }
+
+  pop(): PqItem | undefined {
+    if (this.heap.length === 0) return undefined;
+    const top = this.heap[0];
+    const last = this.heap.pop()!;
+    if (this.heap.length > 0) {
+      this.heap[0] = last;
+      let idx = 0;
+      const n = this.heap.length;
+      while (true) {
+        const left = idx * 2 + 1;
+        const right = idx * 2 + 2;
+        let best = idx;
+        if (left < n && higherPriority(this.heap[left], this.heap[best])) best = left;
+        if (right < n && higherPriority(this.heap[right], this.heap[best])) best = right;
+        if (best === idx) break;
+        [this.heap[idx], this.heap[best]] = [this.heap[best], this.heap[idx]];
+        idx = best;
+      }
+    }
+    return top;
+  }
+
+  get isEmpty(): boolean {
+    return this.heap.length === 0;
+  }
+}
 
 function buildAdj(nodeCount: number, edges: GraphEdge[]): number[][] {
   const adj: number[][] = Array.from({ length: nodeCount }, () => []);
@@ -136,8 +205,8 @@ export function solveLocally(
       -1,
       -1,
       colors,
-      `Sorted ${nodeCount} ornaments by descending degree: [${order
-        .map((u) => `${u}(d=${degrees[u]})`)
+      `Se ordenaron ${nodeCount} esferas por grado descendente: [${order
+        .map((u) => `${u}(g=${degrees[u]})`)
         .join(', ')}].`,
       counters
     );
@@ -160,7 +229,7 @@ export function solveLocally(
             c,
             conflictNeighbor,
             colors,
-            `Color #${c} blocked on ornament ${u} by neighbor ${conflictNeighbor}.`,
+            `Color #${c} bloqueado en la esfera ${u} por su vecina ${conflictNeighbor}.`,
             counters
           );
         } else {
@@ -176,7 +245,7 @@ export function solveLocally(
             c,
             -1,
             colors,
-            `Assigned Color #${c} to ornament ${u} (degree ${degrees[u]}).`,
+            `Se asignó el Color #${c} a la esfera ${u} (grado ${degrees[u]}).`,
             counters
           );
         }
@@ -213,7 +282,7 @@ export function solveLocally(
         -1,
         -1,
         colors,
-        `Selected ornament ${chosen} (saturation=${sat[chosen]}, degree=${degrees[chosen]}).`,
+        `Esfera seleccionada ${chosen} (saturación=${sat[chosen]}, grado=${degrees[chosen]}).`,
         counters
       );
 
@@ -232,7 +301,7 @@ export function solveLocally(
             candidate,
             conflictNeighbor,
             colors,
-            `Color #${candidate} on ornament ${chosen} conflicts with neighbor ${conflictNeighbor}.`,
+            `El Color #${candidate} en la esfera ${chosen} choca con la vecina ${conflictNeighbor}.`,
             counters
           );
           candidate += 1;
@@ -248,7 +317,120 @@ export function solveLocally(
             candidate,
             -1,
             colors,
-            `Assigned lowest valid Color #${candidate} to ornament ${chosen}.`,
+            `Se asignó el Color #${candidate} (menor disponible) a la esfera ${chosen}.`,
+            counters
+          );
+          break;
+        }
+      }
+    }
+    finalColors = colors;
+  } else if (algorithm === 'alexgoritmo') {
+    const colors = Array(nodeCount).fill(-1);
+    const uncoloredDeg = [...degrees];
+    const sat = Array(nodeCount).fill(0);
+    const neighborColors: Array<Set<number>> = Array.from(
+      { length: nodeCount },
+      () => new Set<number>()
+    );
+    const order: number[] = [];
+    const pq = new MaxHeap();
+
+    const initOrder = Array.from({ length: nodeCount }, (_, i) => i).sort((a, b) =>
+      degrees[b] !== degrees[a] ? degrees[b] - degrees[a] : a - b
+    );
+    for (let u = 0; u < nodeCount; u++) {
+      pq.push({ sat: 0, uncoloredDeg: uncoloredDeg[u], totalDeg: degrees[u], id: u });
+    }
+
+    makeStep(
+      steps,
+      adj,
+      degrees,
+      initOrder,
+      'sort',
+      -1,
+      -1,
+      -1,
+      colors,
+      `Cola de prioridad inicializada con ${nodeCount} esferas (clave: saturación, vecinos libres, grado). Tope inicial: esfera ${initOrder[0]} (g=${degrees[initOrder[0]]}).`,
+      counters
+    );
+
+    let colored = 0;
+    while (colored < nodeCount && !pq.isEmpty) {
+      const top = pq.pop()!;
+      const u = top.id;
+      if (colors[u] !== -1) continue;
+      if (top.sat !== sat[u] || top.uncoloredDeg !== uncoloredDeg[u]) continue;
+
+      order.push(u);
+      makeStep(
+        steps,
+        adj,
+        degrees,
+        order,
+        'inspect',
+        u,
+        -1,
+        -1,
+        colors,
+        `Extraída esfera ${u} de la cola de prioridad (sat=${sat[u]}, libres=${uncoloredDeg[u]}, grado=${degrees[u]}).`,
+        counters
+      );
+
+      let candidate = 0;
+      while (true) {
+        const conflictNeighbor = adj[u].find((v) => colors[v] === candidate) ?? -1;
+        if (conflictNeighbor !== -1) {
+          conflictCount += 1;
+          makeStep(
+            steps,
+            adj,
+            degrees,
+            order,
+            'conflict',
+            u,
+            candidate,
+            conflictNeighbor,
+            colors,
+            `Color #${candidate} en la esfera ${u} choca con la vecina ${conflictNeighbor}.`,
+            counters
+          );
+          candidate += 1;
+        } else {
+          colors[u] = candidate;
+          colored += 1;
+          let reprioritized = 0;
+          for (const v of adj[u]) {
+            if (colors[v] === -1) {
+              uncoloredDeg[v] -= 1;
+              if (!neighborColors[v].has(candidate)) {
+                neighborColors[v].add(candidate);
+                sat[v] = neighborColors[v].size;
+              }
+              pq.push({
+                sat: sat[v],
+                uncoloredDeg: uncoloredDeg[v],
+                totalDeg: degrees[v],
+                id: v,
+              });
+              reprioritized += 1;
+            }
+          }
+          makeStep(
+            steps,
+            adj,
+            degrees,
+            order,
+            'assign',
+            u,
+            candidate,
+            -1,
+            colors,
+            `Asignado Color #${candidate} a la esfera ${u}; ${reprioritized} ${
+              reprioritized === 1 ? 'vecina re-priorizada' : 'vecinas re-priorizadas'
+            } en el heap.`,
             counters
           );
           break;
@@ -276,7 +458,7 @@ export function solveLocally(
         k,
         -1,
         colors,
-        `Trying exact coloring with k = ${k} color${k === 1 ? '' : 's'}.`,
+        `Probando coloración exacta con k = ${k} ${k === 1 ? 'color' : 'colores'}.`,
         counters
       );
 
@@ -304,7 +486,7 @@ export function solveLocally(
             c,
             -1,
             colors,
-            `[k=${k}] Trying Color #${c} on ornament ${u}.`,
+            `[k=${k}] Probando Color #${c} en la esfera ${u}.`,
             counters
           );
           const conflictNeighbor = adj[u].find((v) => colors[v] === c) ?? -1;
@@ -320,7 +502,7 @@ export function solveLocally(
               c,
               conflictNeighbor,
               colors,
-              `[k=${k}] Color #${c} on ornament ${u} conflicts with neighbor ${conflictNeighbor}.`,
+              `[k=${k}] El Color #${c} en la esfera ${u} choca con la vecina ${conflictNeighbor}.`,
               counters
             );
             continue;
@@ -336,7 +518,7 @@ export function solveLocally(
             c,
             -1,
             colors,
-            `[k=${k}] Placed Color #${c} on ornament ${u}.`,
+            `[k=${k}] Color #${c} colocado en la esfera ${u}.`,
             counters
           );
           if (dfs(idx + 1)) return true;
@@ -353,7 +535,7 @@ export function solveLocally(
             c,
             -1,
             colors,
-            `[k=${k}] Backtracking from ornament ${u} (unassigned Color #${c}).`,
+            `[k=${k}] Retrocediendo desde la esfera ${u} (se quita Color #${c}).`,
             counters
           );
         }
@@ -386,7 +568,9 @@ export function solveLocally(
     -1,
     -1,
     finalColors,
-    `${meta.name} finished using ${chromaticCount} festive color${chromaticCount === 1 ? '' : 's'}.`,
+    `${meta.name} terminó usando ${chromaticCount} ${
+      chromaticCount === 1 ? 'color navideño' : 'colores navideños'
+    }.`,
     counters
   );
 

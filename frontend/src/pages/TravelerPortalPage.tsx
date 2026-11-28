@@ -32,23 +32,23 @@ export const TravelerPortalPage: React.FC = () => {
         <div className="destination-badge-row">
           <span className="route-pill accent-traveler">/traveler</span>
           <span className="status-chip">
-            {status ? 'Connected to C++ Backend' : 'Module Placeholder'}
+            {status ? 'Conectado al Backend C++' : 'Módulo en Construcción'}
           </span>
         </div>
 
-        <h1>Traveler (TSP) Portal</h1>
+        <h1>Portal El Viajero (TSP)</h1>
         <p className="destination-lead">
           {status?.message ??
-            'Traveling Salesperson & Shortest Tour workspace. Ready to host your route optimization solver and map canvas.'}
+            'Espacio de trabajo para el Problema del Agente Viajero y Recorrido Más Corto. Listo para alojar tu solucionador de rutas y mapa interactivo.'}
         </p>
 
         <div className="destination-preview-grid">
           <div className="preview-box">
-            <span>Problem Domain</span>
-            <strong>Optimal Tour & Heuristics</strong>
+            <span>Dominio del Problema</span>
+            <strong>Recorrido Óptimo y Heurísticas</strong>
           </div>
           <div className="preview-box">
-            <span>Backend Endpoint</span>
+            <span>Endpoint Backend</span>
             <strong>GET /api/traveler/status</strong>
           </div>
         </div>
@@ -60,10 +60,10 @@ export const TravelerPortalPage: React.FC = () => {
             navigate('/home', { state: { fromPortal: 'traveler' } })
           }
         >
-          ← Back to Lobby (/home)
+          ← Volver al Lobby (/home)
         </button>
         <p className="esc-hint">
-          Tip: Press <kbd>Esc</kbd> anytime to return to the lobby.
+          Consejo: Presiona <kbd>Esc</kbd> en cualquier momento para regresar al lobby.
         </p>
       </div>
     </div>

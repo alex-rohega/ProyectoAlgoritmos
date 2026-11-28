@@ -58,7 +58,7 @@ export const HomeLobbyPage: React.FC = () => {
           </span>
           <div>
             <h1 className="brand-title">Proyecto Algoritmos</h1>
-            <p className="brand-subtitle">Interactive Algorithm Hub</p>
+            <p className="brand-subtitle">Hub Interactivo de Algoritmos</p>
           </div>
           <span className="route-pill">/home</span>
         </div>
@@ -69,12 +69,12 @@ export const HomeLobbyPage: React.FC = () => {
             title={
               health
                 ? `${health.service} v${health.version}`
-                : 'C++ backend not detected on /api/health — running in offline preview'
+                : 'Backend C++ no detectado en /api/health — ejecutando en vista previa local'
             }
           >
             <span className="status-dot" />
             <span>
-              {health ? 'C++ Backend Online' : 'Offline Preview Mode'}
+              {health ? 'Backend C++ En Línea' : 'Modo Vista Previa'}
             </span>
           </div>
         </div>
@@ -98,15 +98,15 @@ export const HomeLobbyPage: React.FC = () => {
             <kbd>A</kbd>
             <kbd>S</kbd>
             <kbd>D</kbd>
-            <span className="muted">or Arrows</span> Move
+            <span className="muted">o Flechas</span> Moverse
           </span>
           <span className="control-divider" />
           <span className="control-item">
-            <kbd>Click</kbd> Walk here
+            <kbd>Clic</kbd> Caminar aquí
           </span>
           <span className="control-divider" />
           <span className="control-item">
-            <kbd>E</kbd> / <kbd>Enter</kbd> Enter portal
+            <kbd>E</kbd> / <kbd>Enter</kbd> Entrar al portal
           </span>
         </div>
 
@@ -138,7 +138,7 @@ export const HomeLobbyPage: React.FC = () => {
                   <small>{portal.route}</small>
                 </span>
                 <span className="portal-card-action">
-                  {isNearby ? 'Enter →' : 'Walk →'}
+                  {isNearby ? 'Entrar →' : 'Caminar →'}
                 </span>
               </button>
             );

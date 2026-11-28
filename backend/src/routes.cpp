@@ -8,7 +8,7 @@ void register_routes(HttpServer& server) {
         return HttpResponse::json(
             200,
             "OK",
-            R"({"status":"ok","service":"ProyectoAlgoritmos C++ Backend","version":"1.0.0"})"
+            R"json({"status":"ok","service":"Backend C++ de ProyectoAlgoritmos","version":"1.0.0"})json"
         );
     });
 
@@ -23,15 +23,15 @@ void register_routes(HttpServer& server) {
     "y": 470
   },
   "character": {
-    "name": "Explorer",
-    "description": "Main character wearing eyeglasses and a long sleeve shirt"
+    "name": "Explorador",
+    "description": "Personaje principal con lentes y camisa de manga larga"
   },
   "portals": [
     {
       "id": "color",
       "route": "/color",
-      "title": "Graph Coloring",
-      "subtitle": "Chromatic Number & Vertex Coloring",
+      "title": "Coloración de Grafos",
+      "subtitle": "Número Cromático y Coloración de Vértices",
       "accentColor": "#f43f5e",
       "secondaryColor": "#38bdf8",
       "x": 290,
@@ -41,8 +41,8 @@ void register_routes(HttpServer& server) {
     {
       "id": "traveler",
       "route": "/traveler",
-      "title": "Traveler (TSP)",
-      "subtitle": "Shortest Tour & Route Optimization",
+      "title": "El Viajero (TSP)",
+      "subtitle": "Recorrido Más Corto y Optimización de Rutas",
       "accentColor": "#f59e0b",
       "secondaryColor": "#2dd4bf",
       "x": 910,
@@ -58,7 +58,7 @@ void register_routes(HttpServer& server) {
         return HttpResponse::json(
             200,
             "OK",
-            R"json({"portal":"color","title":"Graph Coloring","ready":true,"message":"Graph Coloring C++17 solver online (Welsh-Powell, DSATUR, Backtracking)."})json"
+            R"json({"portal":"color","title":"Coloración de Grafos","ready":true,"message":"Motor C++17 de Coloración de Grafos en línea (Welsh-Powell, DSATUR, Backtracking, Alexgoritmo)."})json"
         );
     });
 
@@ -91,7 +91,7 @@ void register_routes(HttpServer& server) {
         return HttpResponse::json(
             200,
             "OK",
-            R"json({"portal":"traveler","title":"Traveler (TSP)","ready":false,"message":"Traveler portal module is ready to be implemented on its feature branch."})json"
+            R"json({"portal":"traveler","title":"El Viajero (TSP)","ready":false,"message":"El módulo del portal El Viajero está listo para implementarse en su rama."})json"
         );
     });
 }

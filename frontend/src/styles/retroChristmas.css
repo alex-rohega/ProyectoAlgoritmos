@@ -156,10 +156,10 @@
   margin: 0 auto;
 }
 
-/* Top 3 Algorithm Cartridge Deck */
+/* Top 4 Algorithm Cartridge Deck */
 .algo-deck {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -175,6 +175,11 @@
   flex-direction: column;
   gap: 8px;
   transition: transform 0.1s ease, border-color 0.12s ease;
+}
+
+.algo-cartridge.featured {
+  border-color: #2dd4bf;
+  background: linear-gradient(160deg, #0f2942 0%, #11223d 100%);
 }
 
 .algo-cartridge:hover {
@@ -501,12 +506,20 @@
   font-size: 12.5px;
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1240px) {
   .algo-deck {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1080px) {
+  .retro-workbench {
     grid-template-columns: 1fr;
   }
+}
 
-  .retro-workbench {
+@media (max-width: 720px) {
+  .algo-deck {
     grid-template-columns: 1fr;
   }
 }

@@ -485,10 +485,10 @@ export const ColorGraphCanvas: React.FC<ColorGraphCanvasProps> = ({
         ctx.fillStyle = colorIdx === 2 || colorIdx === 7 ? '#0f172a' : '#ffffff';
         ctx.fillText(node.label, 0, 1);
 
-        // Telemetry pill underneath: D (degree) & S (saturation)
+        // Telemetry pill underneath: G (grado) & S (saturacion)
         const deg = step?.degrees[node.id] ?? liveDegrees.get(node.id) ?? 0;
         const sat = step?.saturation[node.id] ?? 0;
-        const tag = `D:${deg} S:${sat}`;
+        const tag = `G:${deg} S:${sat}`;
         ctx.font = '600 11px "JetBrains Mono", monospace';
         const tw = ctx.measureText(tag).width + 10;
         ctx.fillStyle = 'rgba(7, 17, 34, 0.86)';
