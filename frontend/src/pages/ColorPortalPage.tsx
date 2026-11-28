@@ -329,7 +329,7 @@ export const ColorPortalPage: React.FC = () => {
       <header className="retro-header">
         <div className="retro-title-wrap">
           <h1 className="retro-title">
-            ★ ARCADE NAVIDEÑO DE COLORACIÓN DE GRAFOS ★
+            ARCADE NAVIDEÑO DE COLORACIÓN DE GRAFOS
           </h1>
           <span className="retro-badge">/color</span>
           <span className={`retro-badge ${backendOnline ? 'online' : 'fallback'}`}>
@@ -371,9 +371,7 @@ export const ColorPortalPage: React.FC = () => {
                 onClick={() => setSelectedAlgo(algo.id)}
               >
                 <div className="cartridge-top">
-                  <span className="cartridge-name">
-                    {isFeatured ? `★ ${algo.name}` : algo.name}
-                  </span>
+                  <span className="cartridge-name">{algo.name}</span>
                   <span className="cartridge-cat">{algo.category}</span>
                 </div>
                 <div className="complexity-pills">
@@ -412,7 +410,7 @@ export const ColorPortalPage: React.FC = () => {
                   className={`pixel-btn gold ${activePresetId === 'random' ? 'active' : ''}`}
                   onClick={loadRandomGraph}
                 >
-                  🎲 ALEATORIO
+                  ALEATORIO
                 </button>
               </div>
             </div>
@@ -422,10 +420,10 @@ export const ColorPortalPage: React.FC = () => {
                 <span className="tool-label">HERRAMIENTAS:</span>
                 {(
                   [
-                    ['move', '✋ MOVER'],
-                    ['add_node', '➕ ESFERA'],
-                    ['add_edge', '🔗 GUIRNALDA'],
-                    ['delete', '✖ BORRAR'],
+                    ['move', 'MOVER'],
+                    ['add_node', '+ ESFERA'],
+                    ['add_edge', 'GUIRNALDA'],
+                    ['delete', 'BORRAR'],
                   ] as Array<[EditorTool, string]>
                 ).map(([id, label]) => (
                   <button
@@ -451,7 +449,7 @@ export const ColorPortalPage: React.FC = () => {
                 disabled={isSolving || nodes.length === 0}
                 onClick={() => runSolver(selectedAlgo, nodes, edges, true)}
               >
-                {isSolving ? 'RESOLVIENDO...' : '★ RESOLVER Y ANIMAR'}
+                {isSolving ? 'RESOLVIENDO...' : 'RESOLVER Y ANIMAR'}
               </button>
             </div>
 
@@ -480,7 +478,7 @@ export const ColorPortalPage: React.FC = () => {
                   }}
                   title="Primer paso"
                 >
-                  ⏮
+                  |&lt;
                 </button>
                 <button
                   type="button"
@@ -492,7 +490,7 @@ export const ColorPortalPage: React.FC = () => {
                   }}
                   title="Paso anterior"
                 >
-                  ◀
+                  &lt;
                 </button>
                 <button
                   type="button"
@@ -509,7 +507,7 @@ export const ColorPortalPage: React.FC = () => {
                     }
                   }}
                 >
-                  {isPlaying ? '⏸ PAUSA' : '▶ REPRODUCIR'}
+                  {isPlaying ? 'PAUSA' : 'REPRODUCIR'}
                 </button>
                 <button
                   type="button"
@@ -523,7 +521,7 @@ export const ColorPortalPage: React.FC = () => {
                   }}
                   title="Siguiente paso"
                 >
-                  ▶
+                  &gt;
                 </button>
                 <button
                   type="button"
@@ -536,7 +534,7 @@ export const ColorPortalPage: React.FC = () => {
                   }}
                   title="Último paso"
                 >
-                  ⏭
+                  &gt;|
                 </button>
               </div>
 
@@ -585,7 +583,7 @@ export const ColorPortalPage: React.FC = () => {
               <p className="rpg-message">
                 {currentStep
                   ? currentStep.message
-                  : '¡Grafo modificado! Presiona ★ RESOLVER Y ANIMAR para ejecutar el motor C++17.'}
+                  : '¡Grafo modificado! Presiona RESOLVER Y ANIMAR para ejecutar el motor C++17.'}
               </p>
               <div className="palette-legend">
                 {ORNAMENT_PALETTE.slice(
@@ -608,7 +606,7 @@ export const ColorPortalPage: React.FC = () => {
           <div className="telemetry-column">
             <div className="arcade-panel">
               <h2 className="panel-heading">
-                <span>⚡ TELEMETRÍA EN VIVO</span>
+                <span>TELEMETRÍA EN VIVO</span>
                 <span style={{ color: '#86efac', fontSize: 9 }}>
                   {selectedMeta.timeComplexity}
                 </span>
@@ -678,20 +676,20 @@ export const ColorPortalPage: React.FC = () => {
 
             <div className="arcade-panel">
               <div className="panel-heading">
-                <span>🏆 TABLA DE PUNTUACIÓN</span>
+                <span>TABLA DE PUNTUACIÓN</span>
                 <button
                   type="button"
                   className="pixel-btn gold"
                   disabled={isComparing || nodes.length === 0}
                   onClick={handleCompareAll}
                 >
-                  {isComparing ? 'EJECUTANDO...' : '⚔ COMPARAR LOS 4'}
+                  {isComparing ? 'EJECUTANDO...' : 'COMPARAR LOS 4'}
                 </button>
               </div>
 
               {comparison.length === 0 ? (
                 <p className="cartridge-desc">
-                  Haz clic en <strong>⚔ COMPARAR LOS 4</strong> para comparar
+                  Haz clic en <strong>COMPARAR LOS 4</strong> para comparar
                   Welsh-Powell, DSATUR, Backtracking y Alexgoritmo (Cola de
                   Prioridad) sobre el grafo actual.
                 </p>
@@ -716,7 +714,7 @@ export const ColorPortalPage: React.FC = () => {
                         <td style={{ color: '#fca5a5' }}>{row.timeComplexity}</td>
                         <td style={{ color: '#86efac', fontWeight: 700 }}>
                           {row.chromaticCount}
-                          {row.isOptimalGuaranteed ? ' ★' : ''}
+                          {row.isOptimalGuaranteed ? ' (Óptimo)' : ''}
                         </td>
                         <td>{row.totalOperations}</td>
                         <td>{row.backtrackCount}</td>
