@@ -69,3 +69,32 @@ npm --prefix frontend run build
 ```
 
 Open `http://localhost:8080/home`.
+
+## Traveler Lab (TSP)
+
+`/traveler` now supports Held-Karp (default, up to 18 cities), exhaustive Brute Force
+(up to 11), Nearest Neighbor and NN + 2-Opt (up to 200). All tour algorithms run
+in C++ with real timings, cooperative budgets and independent route validation.
+Generate reproducible uniform/circular/clustered cities, click to add coordinates,
+edit city IDs/names/origin, or enter a symmetric distance matrix. Compare selected
+algorithms and select a result to display its tour. Esc returns to the lobby.
+
+The POSIX backend requires Linux or WSL. Build and test in Release:
+
+```bash
+cmake -S backend -B backend/build -DCMAKE_BUILD_TYPE=Release
+cmake --build backend/build --parallel
+ctest --test-dir backend/build --output-on-failure
+npm --prefix frontend ci
+npm --prefix frontend run build
+```
+
+Start the backend and Vite using the commands above, then open
+`http://localhost:5173/traveler`. Traveler endpoints: GET `/api/traveler/status`,
+GET `/api/traveler/algorithms`, POST `/api/traveler/generate`,
+POST `/api/traveler/solve`, POST `/api/traveler/compare`.
+
+See [Traveler architecture](docs/traveler-architecture.md) for limits, dependencies
+and tests, and [API contracts](docs/traveler-api.md) for JSON examples.
+JSON uses vendored nlohmann/json 3.11.3 (MIT); frontend dependencies are pinned
+by `frontend/package-lock.json`. Benchmarking and the academic report are deferred.

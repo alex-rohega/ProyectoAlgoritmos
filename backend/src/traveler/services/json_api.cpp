@@ -1,0 +1,137 @@
+#include "json_api.hpp"
+#include "tsp_service.hpp"
+#include "traveler/utils/distance_matrix.hpp"
+#include "traveler/utils/generator.hpp"
+#include "traveler/utils/validator.hpp"
+#include <cmath>
+#include <limits>
+#include <set>
+#include <stdexcept>
+namespace proyecto::traveler {
+namespace {
+int integer(const Json& j, const char* key, int fallback, int low, int high) {
+    if (!j.contains(key)) return fallback;
+    const auto& v = j.at(key);
+    if (!v.is_number_integer() || (v.is_number_unsigned() && v.get<std::uint64_t>() > static_cast<std::uint64_t>(std::numeric_limits<int>::max())))
+        throw std::invalid_argument(std::string(key)+" must be an integer in range");
+    const auto n = v.get<std::int64_t>();
+    if (n < low || n > high) throw std::invalid_argument(std::string(key)+" out of range");
+    return static_cast<int>(n);
+}
+double number(const Json& j, const char* key, double fallback) {
+    if (!j.contains(key)) return fallback;
+    if (!j.at(key).is_number()) throw std::invalid_argument(std::string(key)+" must be numeric");
+    const double v = j.at(key).get<double>();
+    if (!std::isfinite(v)) throw std::invalid_argument("Non-finite number");
+    return v;
+}
+Limits parse_limits(const Json& j) {
+    Limits l;
+    if (j.contains("limits")) {
+        const auto& p = j.at("limits"); if (!p.is_object()) throw std::invalid_argument("limits must be an object");
+        l.heldKarpCities = integer(p,"heldKarpCities",18,2,18);
+        l.bruteForceCities = integer(p,"bruteForceCities",11,2,11);
+        l.maxPasses = integer(p,"maxPasses",100,1,10000);
+        l.timeBudgetMs = number(p,"timeBudgetMs",5000);
+        l.memoryBudgetBytes = static_cast<std::size_t>(integer(p,"memoryBudgetBytes",64*1024*1024,1,64*1024*1024));
+    }
+    validate_limits(l); return l;
+}
+TspInstance parse_instance(const Json& j) {
+    TspInstance in;
+    const auto mode = j.at("inputMode").get<std::string>();
+    if (mode != "coordinates" && mode != "matrix") throw std::invalid_argument("Unknown inputMode");
+    const auto& cities = j.at("cities");
+    if (!cities.is_array() || cities.size() < 2 || cities.size() > 200) throw std::invalid_argument("Provide 2 to 200 cities");
+    for (const auto& c : cities) {
+        if (!c.is_object() || !c.contains("id")) throw std::invalid_argument("City needs integer id");
+        const int id = integer(c,"id",0,std::numeric_limits<int>::min(),std::numeric_limits<int>::max());
+        if (mode == "coordinates" && (!c.contains("x") || !c.contains("y"))) throw std::invalid_argument("Coordinates required");
+        in.cities.push_back({id,c.value("name",std::to_string(id)),number(c,"x",0),number(c,"y",0)});
+    }
+    if (!j.contains("startCityId")) throw std::invalid_argument("startCityId required");
+    in.startCityId = integer(j,"startCityId",0,std::numeric_limits<int>::min(),std::numeric_limits<int>::max());
+    if (mode == "coordinates") build_distances(in);
+    else {
+        const auto& matrix = j.at("distances");
+        if (!matrix.is_array() || matrix.size() != cities.size()) throw std::invalid_argument("Matrix dimensions mismatch");
+        for (const auto& row : matrix) {
+            if (!row.is_array() || row.size() != cities.size()) throw std::invalid_argument("Matrix must be square");
+            std::vector<double> values;
+            for (const auto& v : row) { if (!v.is_number()) throw std::invalid_argument("Matrix must be numeric"); values.push_back(v.get<double>()); }
+            in.distances.push_back(std::move(values));
+        }
+    }
+    validate_instance(in); return in;
+}
+Json result_json(const TspInstance& in, const TspResult& r) {
+    Json metrics;
+    if (r.algorithm == "held_karp") metrics = {{"statesEvaluated",r.metrics.statesEvaluated}};
+    if (r.algorithm == "brute_force") metrics = {{"permutationsEvaluated",r.metrics.permutationsEvaluated}};
+    if (r.algorithm == "nearest_neighbor" || r.algorithm == "two_opt") metrics = {{"candidateEvaluations",r.metrics.candidateEvaluations}};
+    if (r.algorithm == "two_opt") {
+        metrics["passes"] = r.metrics.passes; metrics["swapsEvaluated"] = r.metrics.swapsEvaluated;
+        metrics["swapsAccepted"] = r.metrics.swapsAccepted; metrics["initialDistance"] = r.metrics.initialDistance;
+        metrics["initialTimeMs"] = r.metrics.initialTimeMs; metrics["optimizationTimeMs"] = r.metrics.optimizationTimeMs;
+        metrics["improvementPercent"] = r.metrics.initialDistance > 0 ? 100*(r.metrics.initialDistance-r.totalDistance)/r.metrics.initialDistance : 0;
+    }
+    return {{"algorithm",r.algorithm},{"status",r.status},{"completed",r.completed},{"reason",r.reason},{"termination",r.termination},
+        {"cityCount",in.cities.size()},{"route",r.route},{"totalDistance",r.isValid ? Json(r.totalDistance) : Json(nullptr)},
+        {"executionTimeMs",r.executionTimeMs},{"isOptimal",r.isOptimal},{"isValid",r.isValid},{"metrics",metrics}};
+}
+}
+Json algorithms_json() {
+    return Json::array({
+        {{"id","held_karp"},{"name","Held-Karp"},{"description","Subset dynamic programming with route reconstruction"},{"category","exact"},{"timeComplexity","O(n² · 2ⁿ)"},{"spaceComplexity","O(n · 2ⁿ)"},{"optimalityGuarantee","Optimal when completed, subject to floating-point precision"},{"maxCities",18}},
+        {{"id","brute_force"},{"name","Brute Force"},{"description","Exhaustive permutations with fixed origin, without pruning"},{"category","exact"},{"timeComplexity","O(n · (n-1)!) = O(n!)"},{"spaceComplexity","O(n)"},{"optimalityGuarantee","Optimal only after exhaustive completion"},{"maxCities",11}},
+        {{"id","nearest_neighbor"},{"name","Nearest Neighbor"},{"description","Closest unvisited city; ties resolved by city ID"},{"category","heuristic"},{"timeComplexity","O(n²)"},{"spaceComplexity","O(n)"},{"optimalityGuarantee","No global optimality guarantee"},{"maxCities",200}},
+        {{"id","two_opt"},{"name","Nearest Neighbor + 2-Opt"},{"description","Best improvement per pass starting from Nearest Neighbor"},{"category","heuristic"},{"timeComplexity","O(n² + k · n²)"},{"spaceComplexity","O(n)"},{"optimalityGuarantee","No global optimality guarantee"},{"maxCities",200}}
+    });
+}
+Json process_request(const std::string& operation, const Json& j) {
+    if (!j.is_object()) throw std::invalid_argument("Request must be an object");
+    if (operation == "generate") {
+        Generation p; p.cityCount = integer(j,"cityCount",10,2,200);
+        if (j.contains("seed")) {
+            const auto& s = j.at("seed");
+            if (!s.is_number_integer() || (s.is_number_integer() && !s.is_number_unsigned() && s.get<std::int64_t>() < 0) || s.get<std::uint64_t>() > 4294967295ULL)
+                throw std::invalid_argument("seed must be a uint32");
+            p.seed = s.get<std::uint32_t>();
+        }
+        p.distribution = j.value("distribution",std::string("uniform"));
+        p.coordinateMin = number(j,"coordinateMin",0); p.coordinateMax = number(j,"coordinateMax",1000);
+        const auto in = generate(p); Json cities = Json::array();
+        for (const auto& c : in.cities) cities.push_back({{"id",c.id},{"name",c.name},{"x",c.x},{"y",c.y}});
+        return {{"cities",cities},{"distances",in.distances},{"parameters",{{"cityCount",p.cityCount},{"seed",p.seed},{"distribution",p.distribution},{"coordinateMin",p.coordinateMin},{"coordinateMax",p.coordinateMax}}}};
+    }
+    const auto in = parse_instance(j); const auto limits = parse_limits(j);
+    if (operation == "solve") return result_json(in,solve(in,j.at("algorithm").get<std::string>(),limits));
+    if (operation != "compare") throw std::invalid_argument("Unknown operation");
+    const auto selected = j.at("algorithms").get<std::vector<std::string>>();
+    if (selected.empty() || selected.size() > 4 || std::set<std::string>(selected.begin(),selected.end()).size() != selected.size())
+        throw std::invalid_argument("Select 1 to 4 distinct algorithms");
+    for (const auto& id : selected)
+        if (id != "held_karp" && id != "brute_force" && id != "nearest_neighbor" && id != "two_opt")
+            throw std::invalid_argument("Unknown algorithm");
+    std::vector<TspResult> results;
+    for (const auto& id : selected) results.push_back(solve(in,id,limits));
+    Json optimal = nullptr, fastest = nullptr, best = nullptr, improvement = nullptr;
+    double fastestTime = std::numeric_limits<double>::infinity(), bestDistance = fastestTime;
+    for (const auto& r : results) {
+        if (r.completed && r.isValid && r.executionTimeMs < fastestTime) { fastestTime = r.executionTimeMs; fastest = r.algorithm; }
+        if (r.isValid && r.totalDistance < bestDistance) { bestDistance = r.totalDistance; best = r.algorithm; }
+        if (r.completed && r.isValid && r.isOptimal) optimal = r.totalDistance;
+        if (r.algorithm == "two_opt" && r.isValid) improvement = r.metrics.initialDistance > 0 ? 100*(r.metrics.initialDistance-r.totalDistance)/r.metrics.initialDistance : 0;
+    }
+    Json output = Json::array();
+    for (const auto& r : results) {
+        auto item = result_json(in,r); item["errorPercent"] = nullptr;
+        if (!optimal.is_null() && r.isValid) {
+            const double opt = optimal.get<double>();
+            item["errorPercent"] = opt > 0 ? Json(std::max(0.0,100*(r.totalDistance-opt)/opt)) : (r.totalDistance == 0 ? Json(0) : Json(nullptr));
+        }
+        output.push_back(std::move(item));
+    }
+    return {{"results",output},{"fastestAlgorithm",fastest},{"bestAlgorithm",best},{"optimalDistance",optimal},{"twoOptImprovementPercent",improvement}};
+}
+}
