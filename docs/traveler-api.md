@@ -64,7 +64,7 @@ Métricas:
 - Held-Karp: `statesEvaluated` (estados válidos visitados, incluidos los iniciales).
 - Brute Force: `permutationsEvaluated` (tours completos evaluados).
 - NN: `candidateEvaluations` (candidatos no visitados evaluados).
-- 2-Opt: las de NN y `passes`, `swapsEvaluated`, `swapsAccepted`, `initialDistance`, `initialTimeMs`, `optimizationTimeMs`, `improvementPercent`. `executionTimeMs` incluye el enfoque completo. `termination` distingue `local_optimum`, `iteration_limit`, `time_limit`; el límite de iteraciones no implica óptimo local.
+- 2-Opt: las de NN y `passes`, `swapsEvaluated`, `swapsAccepted`, `initialDistance`, `initialTimeMs`, `optimizationTimeMs`, `improvementPercent`, `improvementAbsolute`, `numericalRestorations`. `executionTimeMs` incluye el enfoque completo. `termination` distingue `local_optimum`, `iteration_limit`, `time_limit` y `numerical_guard`. El óptimo local se refiere únicamente al vecindario 2-Opt y la tolerancia numérica documentada; no es un óptimo global. Una reversión numérica conserva métricas y ruta consistentes.
 
 Los tiempos y conteos se obtienen de la ejecución; no se fijan valores ilustrativos como respuestas.
 
@@ -77,6 +77,10 @@ Mismo contrato de instancia y límites que solve; sustituir `algorithm` por `alg
 ```
 
 Devuelve `results` con resultados individuales y campo adicional `errorPercent`, `fastestAlgorithm` entre ejecuciones completas válidas, `bestAlgorithm` entre rutas válidas encontradas, `optimalDistance` (solo si un exacto completó) y `twoOptImprovementPercent` respecto a la ruta NN inicial del enfoque combinado. Sin óptimo conocido, `optimalDistance` y cada `errorPercent` son `null`. Si el óptimo vale cero, el error solo se define como cero para rutas de costo cero. Los algoritmos se ejecutan secuencialmente sobre exactamente la misma matriz. Cada algoritmo dispone de su propio presupuesto; cuatro algoritmos pueden consumir aproximadamente 20 segundos más transporte.
+
+La fase 2 agrega `experimentalInconsistency`: si exactos completos discrepan fuera de la tolerancia relativa con n aristas, se retiran la referencia y los errores porcentuales. `errorPercentReason` explica un porcentaje indefinido por denominador cero o magnitud no representable. Los campos existentes se conservan; estas extensiones son aditivas.
+
+El perfil web conserva estrictamente sus techos de 18/11/200 ciudades, 5000 ms y 64 MiB. `profile: "experimental"` en la raíz o en `limits` no puede habilitar recursos experimentales y se rechaza cuando corresponde al contrato. Los límites superiores experimentales solo están disponibles en `traveler_benchmark`; no se crean endpoints nuevos para ejecutarlo. La importación de resultados en la pestaña Experimentación es local al navegador.
 
 ## Errores y concurrencia
 

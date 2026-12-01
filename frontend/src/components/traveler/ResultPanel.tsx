@@ -1,4 +1,5 @@
 import { Algorithm, City, Result } from "../../types/traveler";
+import { formatNumber } from "./formatNumber";
 export function ResultPanel({
   result,
   algorithm,
@@ -20,11 +21,7 @@ export function ResultPanel({
       <div className="tsp-stats">
         <div>
           <span>Distancia</span>
-          <strong>
-            {result.totalDistance?.toLocaleString(undefined, {
-              maximumFractionDigits: 6,
-            }) ?? "—"}
-          </strong>
+          <strong>{formatNumber(result.totalDistance)}</strong>
         </div>
         <div>
           <span>Tiempo C++</span>
@@ -61,7 +58,9 @@ export function ResultPanel({
             <div key={key}>
               <dt>{key}</dt>
               <dd>
-                {value.toLocaleString(undefined, { maximumFractionDigits: 6 })}
+                {value?.toLocaleString(undefined, {
+                  maximumFractionDigits: 6,
+                }) ?? "—"}
               </dd>
             </div>
           ))}

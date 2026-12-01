@@ -7,6 +7,7 @@ TspResult nearest_neighbor(const TspInstance& in, const Limits&, Deadline deadli
     const auto n = in.cities.size(), start = start_index(in);
     std::vector<bool> visited(n); visited[start] = true;
     std::vector<std::size_t> path{start};
+    path.reserve(n+1);
     while (path.size() < n) {
         if (Clock::now() >= deadline) { timeout(r); return r; }
         std::size_t best = n; double distance = std::numeric_limits<double>::infinity();

@@ -1,22 +1,26 @@
 #include "validator.hpp"
+#include "numeric.hpp"
+#include "resources.hpp"
+#include "city_index.hpp"
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
 #include <unordered_set>
 namespace proyecto::traveler {
 void validate_limits(const Limits& l) {
-    if (l.heldKarpCities < 2 || l.heldKarpCities > 18 || l.bruteForceCities < 2 || l.bruteForceCities > 11 ||
+    const bool experimental = l.profile == ExecutionProfile::Experimental;
+    if (l.heldKarpCities < 2 || l.heldKarpCities > (experimental ? 22 : 18) || l.bruteForceCities < 2 || l.bruteForceCities > (experimental ? 13 : 11) ||
         l.maxPasses < 1 || l.maxPasses > 10000 || !std::isfinite(l.timeBudgetMs) || l.timeBudgetMs <= 0 ||
-        l.timeBudgetMs > 5000 || l.memoryBudgetBytes < 1 || l.memoryBudgetBytes > 64 * 1024 * 1024)
-        throw std::invalid_argument("Invalid limits (hard caps: 18/11 cities, 5000 ms, 64 MiB, 10000 passes)");
+        l.timeBudgetMs > (experimental ? 30000 : 5000) || l.memoryBudgetBytes < 1 || l.memoryBudgetBytes > (experimental ? 512u : 64u) * 1024 * 1024)
+        throw std::invalid_argument("Invalid execution profile limits");
 }
 std::size_t start_index(const TspInstance& in) {
     for (std::size_t i = 0; i < in.cities.size(); ++i) if (in.cities[i].id == in.startCityId) return i;
     throw std::invalid_argument("Unknown startCityId");
 }
-void validate_instance(const TspInstance& in) {
+void validate_instance(const TspInstance& in, ExecutionProfile profile) {
     const auto n = in.cities.size();
-    if (n < 2 || n > 200) throw std::invalid_argument("cityCount must be between 2 and 200");
+    if (n < 2 || n > maximum_cities(profile)) throw std::invalid_argument("cityCount exceeds execution profile");
     std::unordered_set<int> ids;
     for (const auto& c : in.cities) {
         if (!ids.insert(c.id).second) throw std::invalid_argument("Duplicate city ID");
@@ -34,13 +38,14 @@ void validate_instance(const TspInstance& in) {
     }
 }
 double route_distance(const TspInstance& in, const std::vector<int>& route) {
-    double sum = 0;
+    const auto indices = city_index(in);
+    long double sum = 0;
     for (std::size_t k = 1; k < route.size(); ++k) {
-        auto index = [&](int id) { for (std::size_t i = 0; i < in.cities.size(); ++i) if (in.cities[i].id == id) return i;
+        auto index = [&](int id) { auto it = indices.find(id); if (it != indices.end()) return it->second;
             throw std::invalid_argument("Unknown route city"); };
         sum += in.distances[index(route[k-1])][index(route[k])];
     }
-    return sum;
+    return static_cast<double>(sum);
 }
 bool validate_result(const TspInstance& in, const TspResult& r) {
     if (r.route.size() != in.cities.size() + 1 || r.route.front() != in.startCityId || r.route.back() != in.startCityId ||
@@ -49,6 +54,6 @@ bool validate_result(const TspInstance& in, const TspResult& r) {
     if (ids.size() != in.cities.size()) return false;
     for (const auto& c : in.cities) if (!ids.count(c.id)) return false;
     const double sum = route_distance(in, r.route);
-    return std::abs(sum-r.totalDistance) <= 1e-9 * std::max(1.0, sum);
+    return numeric::close(sum,r.totalDistance,in.cities.size());
 }
 }

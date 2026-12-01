@@ -54,6 +54,11 @@ int main(int argc, char** argv) {
         check(request(port,"/api/traveler/solve","{",true).status == 400);
         in["distances"][0][1] = -1; check(request(port,"/api/traveler/solve",in.dump(),true).status == 400);
         check(request(port,"/api/traveler/generate",R"({"cityCount":201})",true).status == 400);
+        check(request(port,"/api/traveler/generate",R"({"cityCount":201,"profile":"experimental"})",true).status == 400);
+        Json webSafety = {{"inputMode","coordinates"},{"cities",generated.body["cities"]},{"startCityId",0},{"algorithm","held_karp"},{"limits",{{"profile","experimental"},{"heldKarpCities",22}}}};
+        check(request(port,"/api/traveler/solve",webSafety.dump(),true).status == 400);
+        webSafety["limits"] = {{"timeBudgetMs",30000}}; check(request(port,"/api/traveler/solve",webSafety.dump(),true).status == 400);
+        webSafety["limits"] = {{"memoryBudgetBytes",512*1024*1024}}; check(request(port,"/api/traveler/solve",webSafety.dump(),true).status == 400);
         auto bigger = request(port,"/api/traveler/generate",R"({"cityCount":19})",true);
         in["cities"] = bigger.body["cities"]; in["inputMode"] = "coordinates";
         auto skipped = request(port,"/api/traveler/solve",in.dump(),true);

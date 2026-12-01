@@ -1,13 +1,14 @@
 #include "generator.hpp"
 #include "distance_matrix.hpp"
 #include "validator.hpp"
+#include "resources.hpp"
 #include <algorithm>
 #include <cmath>
 #include <random>
 #include <stdexcept>
 namespace proyecto::traveler {
-TspInstance generate(const Generation& p) {
-    if (p.cityCount < 2 || p.cityCount > 200 || !std::isfinite(p.coordinateMin) || !std::isfinite(p.coordinateMax) ||
+TspInstance generate(const Generation& p, ExecutionProfile profile) {
+    if (p.cityCount < 2 || p.cityCount > static_cast<int>(maximum_cities(profile)) || !std::isfinite(p.coordinateMin) || !std::isfinite(p.coordinateMax) ||
         p.coordinateMin >= p.coordinateMax || std::abs(p.coordinateMin) > 1e9 || std::abs(p.coordinateMax) > 1e9)
         throw std::invalid_argument("Invalid generation range or cityCount");
     if (p.distribution != "uniform" && p.distribution != "circular" && p.distribution != "clusters")
@@ -31,6 +32,6 @@ TspInstance generate(const Generation& p) {
         } else { x = p.coordinateMin+span*unit(); y = p.coordinateMin+span*unit(); }
         in.cities.push_back({i, "C"+std::to_string(i), x, y});
     }
-    build_distances(in); validate_instance(in); return in;
+    build_distances(in); validate_instance(in,profile); return in;
 }
 }

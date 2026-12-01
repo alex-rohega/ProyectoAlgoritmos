@@ -5,10 +5,15 @@
 #include "traveler/algorithms/nearest_neighbor.hpp"
 #include "traveler/algorithms/two_opt.hpp"
 #include "traveler/utils/validator.hpp"
+#include "traveler/utils/resources.hpp"
 #include <stdexcept>
 namespace proyecto::traveler {
 TspResult solve(const TspInstance& in, const std::string& algorithm, const Limits& limits) {
-    validate_instance(in); validate_limits(limits);
+    validate_instance(in,limits.profile); validate_limits(limits);
+    if (estimate_resources(in.cities.size(),"nearest_neighbor").matrixBytes > limits.memoryBudgetBytes) {
+        TspResult r; r.algorithm = algorithm; r.status = "skipped"; r.completed = false;
+        r.reason = "Input matrix exceeds memory budget"; return r;
+    }
     using Solver = TspResult (*)(const TspInstance&, const Limits&, Deadline);
     Solver solver = nullptr;
     if (algorithm == "held_karp") solver = held_karp;

@@ -39,8 +39,9 @@ export interface Result {
   executionTimeMs: number;
   isOptimal: boolean;
   isValid: boolean;
-  metrics: Record<string, number>;
+  metrics: Record<string, number | null>;
   errorPercent?: number | null;
+  errorPercentReason?: string;
 }
 export interface Comparison {
   results: Result[];
@@ -48,6 +49,7 @@ export interface Comparison {
   bestAlgorithm: AlgorithmId | null;
   optimalDistance: number | null;
   twoOptImprovementPercent: number | null;
+  experimentalInconsistency?: boolean;
 }
 export interface Generation {
   cityCount: number;

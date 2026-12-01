@@ -303,3 +303,73 @@
       color 0.15s;
   }
 }
+.tsp-tabs {
+  display: flex;
+  gap: 12px;
+  max-width: 1500px;
+  margin: 0 auto 24px;
+}
+.traveler-lab .tsp-tabs button[aria-pressed="true"] {
+  border-color: #f59e0b;
+  color: #f59e0b;
+}
+.tsp-experiment {
+  max-width: 1500px;
+  margin: auto;
+  display: grid;
+  gap: 20px;
+}
+.tsp-experiment-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.tsp-chart svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.tsp-chart h3 {
+  font-size: 16px;
+}
+.tsp-chart-legend {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 11px;
+}
+.tsp-experiment-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.tsp-experiment-filters p {
+  grid-column: 1/-1;
+  font-size: 12px;
+}
+.tsp-experiment pre {
+  max-height: 300px;
+  overflow: auto;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tsp-experiment a {
+  color: #2dd4bf;
+  font-size: 12px;
+}
+.tsp-experiment code {
+  color: #f6bb55;
+}
+.tsp-experiment h3 {
+  margin-top: 0;
+}
+@media (max-width: 900px) {
+  .tsp-experiment-charts {
+    grid-template-columns: 1fr;
+  }
+  .tsp-experiment-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+}

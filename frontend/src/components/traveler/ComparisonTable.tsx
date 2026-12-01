@@ -1,4 +1,5 @@
 import { Algorithm, Comparison, Result } from "../../types/traveler";
+import { formatNumber } from "./formatNumber";
 export function ComparisonTable({
   comparison,
   algorithms,
@@ -13,6 +14,12 @@ export function ComparisonTable({
   return (
     <section className="tsp-panel">
       <h2>Comparación</h2>
+      {comparison.experimentalInconsistency && (
+        <p className="tsp-error">
+          Los algoritmos exactos reportaron costos inconsistentes. Se retiró la
+          referencia óptima; revisa la matriz y ambas rutas.
+        </p>
+      )}
       <p className="tsp-muted">
         Más rápido (completados): {name(comparison.fastestAlgorithm)} · Menor
         distancia encontrada: {name(comparison.bestAlgorithm)}
@@ -51,7 +58,7 @@ export function ComparisonTable({
                 <td>
                   {algorithms.find((a) => a.id === r.algorithm)?.category}
                 </td>
-                <td>{r.totalDistance?.toFixed(4) ?? "—"}</td>
+                <td>{formatNumber(r.totalDistance)}</td>
                 <td>{r.executionTimeMs.toFixed(6)}</td>
                 <td>
                   {r.errorPercent == null

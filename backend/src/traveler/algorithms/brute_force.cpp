@@ -8,6 +8,9 @@ TspResult brute_force(const TspInstance& in, const Limits& limits, Deadline dead
         r.status = "skipped"; r.completed = false; r.reason = "Brute Force city limit"; return r;
     }
     auto order = other_indices(in); const auto start = start_index(in);
+    r.route.reserve(in.cities.size()+1);
+    r.metrics.theoreticalPermutations = 1;
+    for (std::size_t i = 2; i < in.cities.size(); ++i) r.metrics.theoreticalPermutations *= i; // n<=13: 12! fits uint64.
     double best = std::numeric_limits<double>::infinity();
     // Deliberately exhaustive: no bounds, symmetry pruning or early cost cuts.
     do {

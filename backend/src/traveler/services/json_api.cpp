@@ -3,6 +3,7 @@
 #include "traveler/utils/distance_matrix.hpp"
 #include "traveler/utils/generator.hpp"
 #include "traveler/utils/validator.hpp"
+#include "traveler/utils/numeric.hpp"
 #include <cmath>
 #include <limits>
 #include <set>
@@ -27,8 +28,10 @@ double number(const Json& j, const char* key, double fallback) {
 }
 Limits parse_limits(const Json& j) {
     Limits l;
+    if (j.contains("profile") && j.at("profile") != "web") throw std::invalid_argument("Experimental profile is CLI-only");
     if (j.contains("limits")) {
         const auto& p = j.at("limits"); if (!p.is_object()) throw std::invalid_argument("limits must be an object");
+        if (p.contains("profile") && p.at("profile") != "web") throw std::invalid_argument("Experimental profile is CLI-only");
         l.heldKarpCities = integer(p,"heldKarpCities",18,2,18);
         l.bruteForceCities = integer(p,"bruteForceCities",11,2,11);
         l.maxPasses = integer(p,"maxPasses",100,1,10000);
@@ -73,7 +76,10 @@ Json result_json(const TspInstance& in, const TspResult& r) {
         metrics["passes"] = r.metrics.passes; metrics["swapsEvaluated"] = r.metrics.swapsEvaluated;
         metrics["swapsAccepted"] = r.metrics.swapsAccepted; metrics["initialDistance"] = r.metrics.initialDistance;
         metrics["initialTimeMs"] = r.metrics.initialTimeMs; metrics["optimizationTimeMs"] = r.metrics.optimizationTimeMs;
-        metrics["improvementPercent"] = r.metrics.initialDistance > 0 ? 100*(r.metrics.initialDistance-r.totalDistance)/r.metrics.initialDistance : 0;
+        const auto improvement = numeric::percent(r.metrics.initialDistance-r.totalDistance,r.metrics.initialDistance);
+        metrics["improvementPercent"] = improvement ? Json(*improvement) : Json(nullptr);
+        metrics["numericalRestorations"] = r.metrics.numericalRestorations;
+        metrics["improvementAbsolute"] = r.metrics.improvementAbsolute;
     }
     return {{"algorithm",r.algorithm},{"status",r.status},{"completed",r.completed},{"reason",r.reason},{"termination",r.termination},
         {"cityCount",in.cities.size()},{"route",r.route},{"totalDistance",r.isValid ? Json(r.totalDistance) : Json(nullptr)},
@@ -90,6 +96,7 @@ Json algorithms_json() {
 }
 Json process_request(const std::string& operation, const Json& j) {
     if (!j.is_object()) throw std::invalid_argument("Request must be an object");
+    if (j.contains("profile") && j.at("profile") != "web") throw std::invalid_argument("Experimental profile is CLI-only");
     if (operation == "generate") {
         Generation p; p.cityCount = integer(j,"cityCount",10,2,200);
         if (j.contains("seed")) {
@@ -120,18 +127,24 @@ Json process_request(const std::string& operation, const Json& j) {
     for (const auto& r : results) {
         if (r.completed && r.isValid && r.executionTimeMs < fastestTime) { fastestTime = r.executionTimeMs; fastest = r.algorithm; }
         if (r.isValid && r.totalDistance < bestDistance) { bestDistance = r.totalDistance; best = r.algorithm; }
-        if (r.completed && r.isValid && r.isOptimal) optimal = r.totalDistance;
-        if (r.algorithm == "two_opt" && r.isValid) improvement = r.metrics.initialDistance > 0 ? 100*(r.metrics.initialDistance-r.totalDistance)/r.metrics.initialDistance : 0;
+        if (r.completed && r.isValid && r.isOptimal && optimal.is_null()) optimal = r.totalDistance;
+        if (r.algorithm == "two_opt" && r.isValid) { auto p = numeric::percent(r.metrics.initialDistance-r.totalDistance,r.metrics.initialDistance); if (p) improvement = *p; }
     }
+    bool inconsistent = false;
+    for (const auto& r : results) if (r.completed && r.isValid && r.isOptimal && !optimal.is_null() &&
+        !numeric::close(r.totalDistance,optimal.get<double>(),in.cities.size())) inconsistent = true;
+    if (inconsistent) optimal = nullptr;
     Json output = Json::array();
     for (const auto& r : results) {
         auto item = result_json(in,r); item["errorPercent"] = nullptr;
         if (!optimal.is_null() && r.isValid) {
             const double opt = optimal.get<double>();
-            item["errorPercent"] = opt > 0 ? Json(std::max(0.0,100*(r.totalDistance-opt)/opt)) : (r.totalDistance == 0 ? Json(0) : Json(nullptr));
+            const auto gap = numeric::percent(static_cast<long double>(r.totalDistance)-opt,opt);
+            item["errorPercent"] = gap ? Json(*gap) : Json(nullptr);
+            if (!gap) item["errorPercentReason"] = "Zero optimum with positive cost, or unrepresentable percentage";
         }
         output.push_back(std::move(item));
     }
-    return {{"results",output},{"fastestAlgorithm",fastest},{"bestAlgorithm",best},{"optimalDistance",optimal},{"twoOptImprovementPercent",improvement}};
+    return {{"results",output},{"fastestAlgorithm",fastest},{"bestAlgorithm",best},{"optimalDistance",optimal},{"twoOptImprovementPercent",improvement},{"experimentalInconsistency",inconsistent}};
 }
 }
