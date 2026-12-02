@@ -57,6 +57,7 @@ Config parse_config(const std::vector<std::string>& args) {
         else if (key == "--start-index") c.startIndex = static_cast<int>(integer(value,1999));
         else if (key == "--timeout-ms") c.limits.timeBudgetMs = number(value);
         else if (key == "--memory-mib") c.limits.memoryBudgetBytes = static_cast<std::size_t>(integer(value,512))*1024*1024;
+        else if (key == "--total-memory-mib") c.limits.totalMemoryBudgetBytes = static_cast<std::size_t>(integer(value,512))*1024*1024;
         else if (key == "--max-passes") c.limits.maxPasses = static_cast<int>(integer(value,10000));
         else if (key == "--total-budget-ms") c.totalBudgetMs = number(value);
         else if (key == "--output") c.output = value;
@@ -83,7 +84,8 @@ std::string help() {
         "  --algorithms held_karp,brute_force,nearest_neighbor,two_opt\n"
         "  --sizes 5,8,10 --distributions uniform,circular,clusters,equal,adversarial,two_opt_favorable,scaled\n"
         "  --seeds 42,43 --repetitions 3 --warmup 1 --batch-size 1 --start-index 0\n"
-        "  --timeout-ms 5000 --memory-mib 512 --max-passes 100 --total-budget-ms 120000\n"
+        "  --timeout-ms 5000 --memory-mib 512 --total-memory-mib 512 (optional combined cap)\n"
+        "  --max-passes 100 --total-budget-ms 120000\n"
         "  --measure-memory (separate Linux fork/wait4 rerun; includes process baseline)\n"
         "  --output results/traveler --help\n";
 }

@@ -5,7 +5,7 @@ namespace proyecto::traveler {
 TspResult brute_force(const TspInstance& in, const Limits& limits, Deadline deadline) {
     TspResult r; r.algorithm = "brute_force"; validate_limits(limits);
     if (in.cities.size() < 2 || in.cities.size() > static_cast<std::size_t>(limits.bruteForceCities)) {
-        r.status = "skipped"; r.completed = false; r.reason = "Brute Force city limit"; return r;
+        skip(r,"city_limit","Brute Force city limit"); return r;
     }
     auto order = other_indices(in); const auto start = start_index(in);
     r.route.reserve(in.cities.size()+1);

@@ -8,7 +8,7 @@ TspResult held_karp(const TspInstance& in, const Limits& limits, Deadline deadli
     validate_limits(limits);
     const auto n = in.cities.size();
     if (n < 2 || n > static_cast<std::size_t>(limits.heldKarpCities)) {
-        r.status = "skipped"; r.completed = false; r.reason = "Held-Karp city limit"; return r;
+        skip(r,"city_limit","Held-Karp city limit"); return r;
     }
     const auto vertices = other_indices(in); const auto m = vertices.size(), start = start_index(in);
     // Only non-origin vertices appear in masks. dp[mask*m+j] is the cheapest
@@ -17,8 +17,8 @@ TspResult held_karp(const TspInstance& in, const Limits& limits, Deadline deadli
     r.metrics.subsets = resources.subsets; r.metrics.dpBytes = resources.dpBytes;
     r.metrics.predecessorBytes = resources.predecessorBytes;
     const std::size_t subsets = resources.subsets, entries = resources.states;
-    if (resources.auxiliaryBytes > limits.memoryBudgetBytes) {
-        r.status = "skipped"; r.completed = false; r.reason = "Held-Karp memory budget"; return r;
+    if (const std::string reason = memory_limit_reason(resources,limits); !reason.empty()) {
+        skip(r,reason,"Held-Karp estimated memory exceeds configured budget"); return r;
     }
     std::vector<double> dp(entries, std::numeric_limits<double>::infinity());
     std::vector<std::int8_t> parent(entries, -1);

@@ -4,7 +4,11 @@
 #include <algorithm>
 #include <numeric>
 namespace proyecto::traveler {
-inline void timeout(TspResult& r) { r.status = "timeout"; r.completed = false; r.isOptimal = false; r.reason = "Time budget exhausted"; r.termination = "time_limit"; }
+inline void timeout(TspResult& r) { r.status = "timeout"; r.completed = false; r.isOptimal = false; r.reason = "Time budget exhausted"; r.reasonCode = "time_limit"; r.termination = "time_limit"; }
+inline void skip(TspResult& r, const std::string& code, const std::string& message) {
+    r.status = "skipped"; r.completed = false; r.started = false; r.isOptimal = false;
+    r.termination = "not_started"; r.reasonCode = code; r.reason = message;
+}
 inline std::vector<std::size_t> other_indices(const TspInstance& in) {
     std::vector<std::size_t> out;
     out.reserve(in.cities.size()-1);

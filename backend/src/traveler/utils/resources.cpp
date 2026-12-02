@@ -3,15 +3,17 @@
 #include <stdexcept>
 #include <unordered_map>
 namespace proyecto::traveler {
-namespace {
-std::size_t multiply(std::size_t a, std::size_t b) {
+std::size_t checked_size_multiply(std::size_t a, std::size_t b) {
     if (b && a > std::numeric_limits<std::size_t>::max()/b) throw std::invalid_argument("Resource size overflow");
     return a*b;
 }
-std::size_t add(std::size_t a, std::size_t b) {
+std::size_t checked_size_add(std::size_t a, std::size_t b) {
     if (a > std::numeric_limits<std::size_t>::max()-b) throw std::invalid_argument("Resource size overflow");
     return a+b;
 }
+namespace {
+std::size_t multiply(std::size_t a, std::size_t b) { return checked_size_multiply(a,b); }
+std::size_t add(std::size_t a, std::size_t b) { return checked_size_add(a,b); }
 }
 std::size_t maximum_cities(ExecutionProfile profile) { return profile == ExecutionProfile::Web ? 200 : 2000; }
 ResourceEstimate estimate_resources(std::size_t n, const std::string& algorithm) {
@@ -39,6 +41,13 @@ ResourceEstimate estimate_resources(std::size_t n, const std::string& algorithm)
         e.auxiliaryBytes = add(add(multiply(2,route),multiply(2,path)),add(hash,4*sizeof(std::vector<double>)+sizeof(std::unordered_map<int,std::size_t>)));
     }
     else throw std::invalid_argument("Unknown algorithm");
+    e.totalBytes = checked_size_add(e.matrixBytes,e.auxiliaryBytes);
     return e;
+}
+const char* memory_limit_reason(const ResourceEstimate& e, const Limits& limits) {
+    if (e.matrixBytes > limits.memoryBudgetBytes) return "matrix_memory_limit";
+    if (e.auxiliaryBytes > limits.memoryBudgetBytes) return "auxiliary_memory_limit";
+    if (limits.totalMemoryBudgetBytes && e.totalBytes > *limits.totalMemoryBudgetBytes) return "total_memory_limit";
+    return "";
 }
 }

@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <string>
 #include <vector>
+#include <optional>
 
 namespace proyecto::traveler {
 struct City { int id; std::string name; double x = 0, y = 0; };
@@ -16,6 +17,9 @@ struct Limits {
     int heldKarpCities = 18, bruteForceCities = 11, maxPasses = 100;
     double timeBudgetMs = 5000;
     std::size_t memoryBudgetBytes = 64 * 1024 * 1024;
+    // Existing per-component estimate cap is preserved. Optional combined cap
+    // counts the shared input matrix once plus the selected algorithm's auxiliary data.
+    std::optional<std::size_t> totalMemoryBudgetBytes;
     ExecutionProfile profile = ExecutionProfile::Web;
     static Limits experimental() {
         Limits l; l.profile = ExecutionProfile::Experimental; l.heldKarpCities = 22;
@@ -32,9 +36,13 @@ struct Metrics {
 };
 struct TspResult {
     std::string algorithm, status = "completed", reason, termination = "finished";
+    std::string reasonCode;
     std::vector<int> route;
     double totalDistance = 0, executionTimeMs = 0;
     bool isOptimal = false, completed = true, isValid = false;
+    bool started = false;
+    std::optional<std::size_t> inputMatrixMemoryBytes, estimatedAuxiliaryMemoryBytes, estimatedTotalMemoryBytes;
+    std::optional<std::size_t> memoryBudgetBytes, totalMemoryBudgetBytes;
     Metrics metrics;
 };
 using Clock = std::chrono::steady_clock;

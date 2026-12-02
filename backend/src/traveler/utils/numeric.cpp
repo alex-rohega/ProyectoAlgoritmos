@@ -23,4 +23,27 @@ std::optional<double> percent(long double difference, long double reference) {
     if (!std::isfinite(value) || std::abs(value) > std::numeric_limits<double>::max()) return std::nullopt;
     return static_cast<double>(value);
 }
+OptimalityGap calculate_optimality_gap(double distance, std::optional<double> optimum, std::size_t additions) {
+    if (!std::isfinite(distance) || distance < 0 || (optimum && (!std::isfinite(*optimum) || *optimum < 0)))
+        return {std::nullopt,GapStatus::InvalidInput,"Costs must be finite and non-negative"};
+    if (!optimum) return {std::nullopt,GapStatus::UnknownOptimum,"No consistent completed exact reference"};
+    if (close(distance,*optimum,additions)) return {0.0,GapStatus::Equivalent,"Costs equivalent within the relative numerical policy"};
+    if (distance < *optimum) return {std::nullopt,GapStatus::Inconsistent,"Valid tour is significantly cheaper than the claimed optimum"};
+    if (*optimum == 0) return {std::nullopt,GapStatus::ZeroReference,"Positive distance with zero optimum: percentage undefined"};
+    auto value = percent(static_cast<long double>(distance)-*optimum,*optimum);
+    if (!value) return {std::nullopt,GapStatus::Unrepresentable,"Percentage cannot be represented as a finite double"};
+    return {value,GapStatus::Valid,""};
+}
+const char* gap_status_name(GapStatus status) {
+    switch (status) {
+        case GapStatus::Valid: return "valid";
+        case GapStatus::Equivalent: return "equivalent";
+        case GapStatus::UnknownOptimum: return "unknown_optimum";
+        case GapStatus::ZeroReference: return "zero_reference";
+        case GapStatus::Inconsistent: return "mathematical_inconsistency";
+        case GapStatus::InvalidInput: return "invalid_input";
+        case GapStatus::Unrepresentable: return "unrepresentable";
+    }
+    return "invalid_input";
+}
 }

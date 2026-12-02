@@ -37,6 +37,7 @@ Limits parse_limits(const Json& j) {
         l.maxPasses = integer(p,"maxPasses",100,1,10000);
         l.timeBudgetMs = number(p,"timeBudgetMs",5000);
         l.memoryBudgetBytes = static_cast<std::size_t>(integer(p,"memoryBudgetBytes",64*1024*1024,1,64*1024*1024));
+        if (p.contains("totalMemoryBudgetBytes")) l.totalMemoryBudgetBytes = static_cast<std::size_t>(integer(p,"totalMemoryBudgetBytes",64*1024*1024,1,64*1024*1024));
     }
     validate_limits(l); return l;
 }
@@ -83,7 +84,13 @@ Json result_json(const TspInstance& in, const TspResult& r) {
     }
     return {{"algorithm",r.algorithm},{"status",r.status},{"completed",r.completed},{"reason",r.reason},{"termination",r.termination},
         {"cityCount",in.cities.size()},{"route",r.route},{"totalDistance",r.isValid ? Json(r.totalDistance) : Json(nullptr)},
-        {"executionTimeMs",r.executionTimeMs},{"isOptimal",r.isOptimal},{"isValid",r.isValid},{"metrics",metrics}};
+        {"executionTimeMs",r.started ? Json(r.executionTimeMs) : Json(nullptr)},{"started",r.started},{"reasonCode",r.reasonCode},
+        {"inputMatrixMemoryBytes",r.inputMatrixMemoryBytes ? Json(*r.inputMatrixMemoryBytes) : Json(nullptr)},
+        {"estimatedAuxiliaryMemoryBytes",r.estimatedAuxiliaryMemoryBytes ? Json(*r.estimatedAuxiliaryMemoryBytes) : Json(nullptr)},
+        {"estimatedTotalMemoryBytes",r.estimatedTotalMemoryBytes ? Json(*r.estimatedTotalMemoryBytes) : Json(nullptr)},
+        {"memoryBudgetBytes",r.memoryBudgetBytes ? Json(*r.memoryBudgetBytes) : Json(nullptr)},
+        {"totalMemoryBudgetBytes",r.totalMemoryBudgetBytes ? Json(*r.totalMemoryBudgetBytes) : Json(nullptr)},
+        {"isOptimal",r.isOptimal},{"isValid",r.isValid},{"metrics",metrics}};
 }
 }
 Json algorithms_json() {
@@ -133,18 +140,21 @@ Json process_request(const std::string& operation, const Json& j) {
     bool inconsistent = false;
     for (const auto& r : results) if (r.completed && r.isValid && r.isOptimal && !optimal.is_null() &&
         !numeric::close(r.totalDistance,optimal.get<double>(),in.cities.size())) inconsistent = true;
+    const Json referenceDistance = optimal;
+    for (const auto& r : results) if (r.isValid && !optimal.is_null() &&
+        numeric::calculate_optimality_gap(r.totalDistance,optimal.get<double>(),in.cities.size()).status == numeric::GapStatus::Inconsistent) inconsistent = true;
     if (inconsistent) optimal = nullptr;
     Json output = Json::array();
     for (const auto& r : results) {
         auto item = result_json(in,r); item["errorPercent"] = nullptr;
-        if (!optimal.is_null() && r.isValid) {
-            const double opt = optimal.get<double>();
-            const auto gap = numeric::percent(static_cast<long double>(r.totalDistance)-opt,opt);
-            item["errorPercent"] = gap ? Json(*gap) : Json(nullptr);
-            if (!gap) item["errorPercentReason"] = "Zero optimum with positive cost, or unrepresentable percentage";
-        }
+        const auto gap = numeric::calculate_optimality_gap(r.totalDistance,optimal.is_null() ? std::nullopt : std::optional<double>(optimal.get<double>()),in.cities.size());
+        if (r.isValid && !inconsistent) item["errorPercent"] = gap.value ? Json(*gap.value) : Json(nullptr);
+        item["errorPercentStatus"] = inconsistent ? "inconsistent_reference" : (!r.isValid ? "no_valid_route" : numeric::gap_status_name(gap.status));
+        item["errorPercentReason"] = inconsistent ? "Reference withdrawn: significant cost inconsistency" : (!r.isValid ? "No valid tour" : gap.reason);
+        if (inconsistent) { item["reportedIsOptimal"] = r.isOptimal; item["isOptimal"] = false; }
         output.push_back(std::move(item));
     }
-    return {{"results",output},{"fastestAlgorithm",fastest},{"bestAlgorithm",best},{"optimalDistance",optimal},{"twoOptImprovementPercent",improvement},{"experimentalInconsistency",inconsistent}};
+    return {{"results",output},{"fastestAlgorithm",fastest},{"bestAlgorithm",best},{"optimalDistance",optimal},{"twoOptImprovementPercent",improvement},
+        {"experimentalInconsistency",inconsistent},{"referenceDistance",inconsistent ? referenceDistance : Json(nullptr)}};
 }
 }

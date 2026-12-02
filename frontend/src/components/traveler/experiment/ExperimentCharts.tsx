@@ -179,6 +179,19 @@ export function ExperimentCharts({ rows }: { rows: ExperimentRow[] }) {
     field: string,
     balanced = false,
   ): number | null => {
+    if (
+      [
+        "total_distance",
+        "initial_distance",
+        "optimality_gap_percent",
+        "improvement_percent",
+      ].includes(field)
+    )
+      input = input.filter(
+        (row) =>
+          row.experimental_inconsistency !== true &&
+          row.quality_valid !== false,
+      );
     if (!balanced)
       return describe(input.map((r) => r[field]).filter(finite))[stat];
     const instances = new Map<string, number[]>();
@@ -294,6 +307,12 @@ export function ExperimentCharts({ rows }: { rows: ExperimentRow[] }) {
               <option value="estimated_auxiliary_memory_bytes">
                 Auxiliar estimada
               </option>
+              <option value="input_matrix_memory_bytes">
+                Matriz de entrada estimada
+              </option>
+              <option value="estimated_total_memory_bytes">
+                Total estimado: matriz + auxiliar
+              </option>
               <option value="peak_process_memory_bytes">
                 Pico RSS medido del proceso (otra ejecución)
               </option>
@@ -304,7 +323,11 @@ export function ExperimentCharts({ rows }: { rows: ExperimentRow[] }) {
             unit={
               memory === "peak_process_memory_bytes"
                 ? "bytes RSS del proceso, incluye base"
-                : "bytes auxiliares estimados, excluye matriz"
+                : memory === "estimated_total_memory_bytes"
+                  ? "bytes totales estimados; matriz contabilizada una vez"
+                  : memory === "input_matrix_memory_bytes"
+                    ? "bytes estimados de la matriz compartida"
+                    : "bytes auxiliares estimados, excluye matriz"
             }
             series={make(memory)}
           />

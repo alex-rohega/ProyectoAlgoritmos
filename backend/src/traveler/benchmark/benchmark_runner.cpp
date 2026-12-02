@@ -5,6 +5,7 @@
 #include "traveler/services/tsp_service.hpp"
 #include "traveler/utils/resources.hpp"
 #include "traveler/utils/numeric.hpp"
+#include "traveler/algorithms/common.hpp"
 #include <algorithm>
 #include <cmath>
 #include <ctime>
@@ -19,7 +20,7 @@ namespace proyecto::traveler::benchmark {
 namespace {
 Json metadata() {
     Json j = {{"compiler",__VERSION__},{"cplusplus",__cplusplus},{"build_mode",TRAVELER_BUILD_MODE},{"sanitizers",TRAVELER_SANITIZERS},
-        {"implementation_version","traveler-phase2-1"},{"numeric_policy","8*gamma_(additions+2)*scale; double epsilon; long double intermediates; no absolute floor"},
+        {"implementation_version","traveler-phase2.1-1"},{"numeric_policy","8*gamma_(additions+2)*scale; equivalent optimality gaps are zero; significant lower costs invalidate reference"},
         {"estimated_memory_policy","nominal vector payloads and headers; nominal libstdc++ hash nodes/buckets for 2-Opt; excludes allocator metadata, stack bookkeeping, HTTP, JSON and shared input matrix"},
         {"clock_period_numerator",Clock::period::num},{"clock_period_denominator",Clock::period::den},{"cpu_model",nullptr},{"ram_available_bytes",nullptr},
         {"memory_method","optional separate Linux fork + wait4 ru_maxrss; process RSS including inherited baseline, not exclusive auxiliary memory"}};
@@ -40,6 +41,8 @@ Json configuration(const Config& c) {
     return {{"schema_version",1},{"preset",c.preset},{"execution_profile",c.limits.profile == ExecutionProfile::Web ? "web" : "experimental"},
         {"algorithms",c.algorithms},{"sizes",c.sizes},{"distributions",c.distributions},{"seeds",c.seeds},{"repetitions",c.repetitions},{"warmup",c.warmup},
         {"batch_size",c.batchSize},{"start_index",c.startIndex},{"time_budget_ms",c.limits.timeBudgetMs},{"memory_budget_bytes",c.limits.memoryBudgetBytes},
+        {"total_memory_budget_bytes",c.limits.totalMemoryBudgetBytes ? Json(*c.limits.totalMemoryBudgetBytes) : Json(nullptr)},
+        {"memory_budget_semantics","existing per-component cap; optional independent combined matrix+auxiliary cap"},
         {"held_karp_limit",c.limits.heldKarpCities},{"brute_force_limit",c.limits.bruteForceCities},{"max_passes",c.limits.maxPasses},
         {"total_budget_ms",c.totalBudgetMs},{"measure_memory",c.measureMemory},{"output",c.output.string()}};
 }
@@ -47,13 +50,16 @@ Json sample(const Config& c, const Exporter& out, const TspInstance* in, const S
     Json row = {{"experiment_id",out.experimentId},{"instance_id","instance_"+std::to_string(instanceNumber)},{"algorithm",r.algorithm},{"city_count",n},
         {"distribution",scenario.name},{"scale",scenario.scale},{"seed",seed},{"start_city_id",in ? Json(in->startCityId) : Json(nullptr)},{"repetition",repetition},
         {"execution_time_ms",internal > 0 && r.status != "skipped" ? Json(r.executionTimeMs) : Json(nullptr)},{"total_distance",r.isValid ? Json(r.totalDistance) : Json(nullptr)},
-        {"route",r.route},{"status",r.status},{"termination",r.termination},{"reason",r.reason},{"is_valid",r.isValid},{"is_optimal",r.isOptimal},
+        {"route",r.route},{"status",r.status},{"termination",r.termination},{"reason",r.reason},{"reason_code",r.reasonCode},{"started",r.started},{"is_valid",r.isValid},{"is_optimal",r.isOptimal},
         {"time_budget_ms",timeBudget},{"memory_budget_bytes",c.limits.memoryBudgetBytes},{"internal_executions",internal},{"measurement_kind",c.batchSize > 1 ? "grouped_mean_of_core_timers" : "single"},
         {"optimal_distance",nullptr},{"optimality_gap_percent",nullptr},{"peak_process_memory_bytes",nullptr},{"memory_measurement_status","not_requested"}};
     for (const auto& key : raw_columns()) if (!row.contains(key)) row[key] = nullptr;
+    row["total_memory_budget_bytes"] = c.limits.totalMemoryBudgetBytes ? Json(*c.limits.totalMemoryBudgetBytes) : Json(nullptr);
     try { const auto e = estimate_resources(static_cast<std::size_t>(n),r.algorithm); row["estimated_auxiliary_memory_bytes"] = e.auxiliaryBytes; row["matrix_memory_bytes"] = e.matrixBytes;
+        row["estimated_total_memory_bytes"] = e.totalBytes;
         if (r.algorithm == "held_karp") { row["subsets"] = e.subsets; row["dp_table_bytes"] = e.dpBytes; row["predecessor_table_bytes"] = e.predecessorBytes; }
     } catch (const std::invalid_argument&) { row["matrix_memory_bytes"] = estimate_resources(static_cast<std::size_t>(n),"nearest_neighbor").matrixBytes; }
+    row["input_matrix_memory_bytes"] = row["matrix_memory_bytes"];
     if (internal == 0 || r.status == "skipped") return row;
     if (r.algorithm == "held_karp") { row["states_evaluated"] = r.metrics.statesEvaluated; row["transitions_evaluated"] = r.metrics.transitionsEvaluated; }
     if (r.algorithm == "brute_force") {
@@ -81,9 +87,11 @@ Json run(const Config& c) {
     const auto begin = Clock::now(); int instanceNumber = 0;
     auto remaining = [&] { return c.totalBudgetMs-milliseconds(begin,Clock::now()); };
     for (int n : c.sizes) for (const auto& scenario : scenarios(c.distributions)) for (auto seed : c.seeds) {
-        ++instanceNumber; std::optional<TspInstance> instance; std::string preparationFailure;
+        ++instanceNumber; std::optional<TspInstance> instance; std::string preparationFailure, preparationCode = "experiment_budget";
+        const auto matrixBytes = estimate_resources(static_cast<std::size_t>(n),"nearest_neighbor").matrixBytes;
         if (remaining() <= 0) preparationFailure = "Total experiment time budget exhausted";
-        else if (estimate_resources(static_cast<std::size_t>(n),"nearest_neighbor").matrixBytes > c.limits.memoryBudgetBytes) preparationFailure = "Input matrix exceeds memory budget before allocation";
+        else if (matrixBytes > c.limits.memoryBudgetBytes) { preparationFailure = "Input matrix exceeds memory budget before allocation"; preparationCode = "matrix_memory_limit"; }
+        else if (c.limits.totalMemoryBudgetBytes && matrixBytes > *c.limits.totalMemoryBudgetBytes) { preparationFailure = "Input matrix exceeds total memory budget before allocation"; preparationCode = "total_memory_limit"; }
         else { instance = experiment_instance(n,seed,scenario,c.limits.profile,c.startIndex); }
         Json cityList = Json::array(); if (instance) for (const auto& city : instance->cities) cityList.push_back({{"id",city.id},{"name",city.name},{"x",city.x},{"y",city.y}});
         exporter.instance({{"instance_id","instance_"+std::to_string(instanceNumber)},{"city_count",n},{"distribution",scenario.name},{"scale",scenario.scale},{"seed",seed},
@@ -97,19 +105,24 @@ Json run(const Config& c) {
                 const auto& algorithm = c.algorithms[(position+rotation)%c.algorithms.size()];
                 auto limits = c.limits; limits.timeBudgetMs = std::min(limits.timeBudgetMs,std::max(0.000001,remaining()));
                 TspResult result; result.algorithm = algorithm; int executions = 0;
-                if (!instance || remaining() <= 0) { result.status = "skipped"; result.completed = false; result.reason = preparationFailure.empty() ? "Total experiment time budget exhausted" : preparationFailure; result.termination = "not_started"; }
+                if (!instance || remaining() <= 0) { skip(result,preparationFailure.empty() ? "experiment_budget" : preparationCode,preparationFailure.empty() ? "Total experiment time budget exhausted" : preparationFailure); }
                 else {
                     try {
                         long double times = 0;
                         const int batch = repetition < 0 ? 1 : c.batchSize;
                         for (int b = 0; b < batch; ++b) {
-                            if (remaining() <= 0) { result.status = "timeout"; result.completed = false; result.isOptimal = false; result.termination = "time_limit"; result.reason = "Total budget exhausted during grouped sample"; break; }
+                            if (remaining() <= 0) {
+                                if (executions == 0) skip(result,"experiment_budget","Total budget exhausted before grouped sample started");
+                                else { timeout(result); result.reason = "Total budget exhausted during grouped sample"; }
+                                break;
+                            }
                             limits.timeBudgetMs = std::min(c.limits.timeBudgetMs,std::max(0.000001,remaining()));
-                            result = solve(*instance,algorithm,limits); ++executions; times += result.executionTimeMs;
+                            result = solve(*instance,algorithm,limits); if (result.started) ++executions; times += result.executionTimeMs;
                             if (!result.completed || !result.isValid) break;
                         }
                         if (executions) result.executionTimeMs = static_cast<double>(times/executions);
-                    } catch (const std::exception& e) { result.status = "error"; result.completed = false; result.isOptimal = false; result.isValid = false; result.reason = e.what(); }
+                    } catch (const std::invalid_argument& e) { result.status = "error"; result.completed = false; result.isOptimal = false; result.isValid = false; result.termination = "invalid_input"; result.reasonCode = "invalid_input"; result.reason = e.what(); }
+                    catch (const std::exception& e) { result.status = "error"; result.completed = false; result.isOptimal = false; result.isValid = false; result.termination = "internal_error"; result.reasonCode = "internal_error"; result.reason = e.what(); }
                 }
                 if (repetition < 0) { exporter.log("Warmup "+algorithm+" "+result.status); continue; }
                 auto row = sample(c,exporter,instance ? &*instance : nullptr,scenario,n,seed,instanceNumber,repetition,result,executions,limits.timeBudgetMs);

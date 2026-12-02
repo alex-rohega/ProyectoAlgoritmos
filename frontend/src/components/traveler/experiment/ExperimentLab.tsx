@@ -49,7 +49,11 @@ export function ExperimentLab() {
         times = describe(done.map((r) => r.execution_time_ms!));
       const instanceMeans = new Map<string, number[]>();
       for (const row of done)
-        if (row.optimality_gap_percent !== null) {
+        if (
+          row.optimality_gap_percent !== null &&
+          row.experimental_inconsistency !== true &&
+          row.quality_valid !== false
+        ) {
           const key = row.experiment_id + row.instance_id;
           const list = instanceMeans.get(key) ?? [];
           list.push(row.optimality_gap_percent);
@@ -199,7 +203,23 @@ export function ExperimentLab() {
               {rows.filter((r) => r.status === "timeout").length} timeouts ·{" "}
               {rows.filter((r) => r.status === "skipped").length} omitidas ·{" "}
               {rows.filter((r) => r.status === "error").length} errores
+              {" · "}
+              {
+                rows.filter((r) => r.experimental_inconsistency === true).length
+              }{" "}
+              inconsistencias
             </p>
+            {rows.some(
+              (r) =>
+                r.experimental_inconsistency === true ||
+                r.quality_valid === false,
+            ) && (
+              <p className="tsp-error">
+                Hay referencias inconsistentes o datos de calidad no aplicables.
+                Se conservan las observaciones originales y se excluyen de los
+                promedios y gráficas de calidad.
+              </p>
+            )}
           </div>
           <div className="tsp-panel">
             <h3>Configuración y equipo</h3>

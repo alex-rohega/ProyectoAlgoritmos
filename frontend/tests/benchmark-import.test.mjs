@@ -141,3 +141,97 @@ test("rejects duplicate samples and invalid operation counts", () => {
     parseExperiment(pack({ ...fixture, passes: 1.5 }), "results.json"),
   );
 });
+
+test("legacy omissions preserve evidence but never invent a solver time", () => {
+  const row = parseExperiment(
+    pack({
+      ...fixture,
+      status: "skipped",
+      is_valid: false,
+      is_optimal: false,
+      route: [],
+      total_distance: null,
+    }),
+    "results.json",
+  ).rows[0];
+  assert.equal(row.termination, "not_started");
+  assert.equal(row.started, false);
+  assert.equal(row.execution_time_ms, null);
+  assert.equal(row.reported_execution_time_ms, fixture.execution_time_ms);
+  assert.equal(row.reported_termination, "finished");
+});
+test("a timeout may retain a valid incumbent but cannot prove optimality", () => {
+  const row = {
+    ...fixture,
+    status: "timeout",
+    termination: "time_limit",
+    is_optimal: false,
+  };
+  assert.equal(
+    parseExperiment(pack(row), "results.json").rows[0].is_valid,
+    true,
+  );
+  assert.throws(() =>
+    parseExperiment(pack({ ...row, is_optimal: true }), "results.json"),
+  );
+  assert.throws(() =>
+    parseExperiment(pack({ ...row, termination: "finished" }), "results.json"),
+  );
+});
+test("matrix aliases, combined estimate and independent budget are checked", () => {
+  const row = {
+    ...fixture,
+    started: true,
+    input_matrix_memory_bytes: 50,
+    matrix_memory_bytes: 50,
+    estimated_total_memory_bytes: 150,
+    total_memory_budget_bytes: 150,
+  };
+  assert.equal(
+    parseExperiment(pack(row), "results.json").rows[0]
+      .estimated_total_memory_bytes,
+    150,
+  );
+  for (const change of [
+    { matrix_memory_bytes: 51 },
+    { estimated_total_memory_bytes: 149 },
+    { total_memory_budget_bytes: 149 },
+    { input_matrix_memory_bytes: -1 },
+  ])
+    assert.throws(() =>
+      parseExperiment(pack({ ...row, ...change }), "results.json"),
+    );
+});
+test("withdrawn references exclude quality and retain the reported costs", () => {
+  const row = {
+    ...fixture,
+    is_optimal: false,
+    experimental_inconsistency: true,
+    optimal_distance: null,
+    optimality_gap_percent: null,
+    reference_distance: 3,
+  };
+  const imported = parseExperiment(pack(row), "results.json").rows[0];
+  assert.equal(imported.quality_valid, false);
+  assert.equal(imported.total_distance, 2);
+  assert.equal(imported.reference_distance, 3);
+  assert.throws(() =>
+    parseExperiment(
+      pack({ ...row, optimality_gap_percent: 0 }),
+      "results.json",
+    ),
+  );
+});
+test("old negative gaps are preserved as evidence and excluded from quality", () => {
+  const row = { ...fixture, optimality_gap_percent: -1e-14 };
+  const imported = parseExperiment(pack(row), "results.json").rows[0];
+  assert.equal(imported.optimality_gap_percent, -1e-14);
+  assert.equal(imported.quality_valid, false);
+  assert.equal(imported.optimality_gap_status, "legacy_negative_gap");
+  assert.throws(() =>
+    parseExperiment(
+      pack({ ...row, optimality_gap_status: "valid" }),
+      "results.json",
+    ),
+  );
+});

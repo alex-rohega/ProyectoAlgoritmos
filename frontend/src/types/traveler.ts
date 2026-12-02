@@ -36,7 +36,14 @@ export interface Result {
   cityCount: number;
   route: number[];
   totalDistance: number | null;
-  executionTimeMs: number;
+  executionTimeMs: number | null;
+  started?: boolean;
+  reasonCode?: string;
+  inputMatrixMemoryBytes?: number | null;
+  estimatedAuxiliaryMemoryBytes?: number | null;
+  estimatedTotalMemoryBytes?: number | null;
+  memoryBudgetBytes?: number | null;
+  totalMemoryBudgetBytes?: number | null;
   isOptimal: boolean;
   isValid: boolean;
   metrics: Record<string, number | null>;

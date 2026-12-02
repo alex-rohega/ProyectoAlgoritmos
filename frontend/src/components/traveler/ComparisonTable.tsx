@@ -16,8 +16,8 @@ export function ComparisonTable({
       <h2>Comparación</h2>
       {comparison.experimentalInconsistency && (
         <p className="tsp-error">
-          Los algoritmos exactos reportaron costos inconsistentes. Se retiró la
-          referencia óptima; revisa la matriz y ambas rutas.
+          Se detectaron costos inconsistentes con la referencia exacta. Se
+          retiró la referencia óptima; revisa la matriz y ambas rutas.
         </p>
       )}
       <p className="tsp-muted">
@@ -59,7 +59,11 @@ export function ComparisonTable({
                   {algorithms.find((a) => a.id === r.algorithm)?.category}
                 </td>
                 <td>{formatNumber(r.totalDistance)}</td>
-                <td>{r.executionTimeMs.toFixed(6)}</td>
+                <td>
+                  {r.executionTimeMs == null
+                    ? "—"
+                    : formatNumber(r.executionTimeMs)}
+                </td>
                 <td>
                   {r.errorPercent == null
                     ? "—"

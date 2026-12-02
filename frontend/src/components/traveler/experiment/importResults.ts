@@ -57,6 +57,10 @@ const numericFields = [
   "numerical_restorations",
   "estimated_auxiliary_memory_bytes",
   "matrix_memory_bytes",
+  "input_matrix_memory_bytes",
+  "estimated_total_memory_bytes",
+  "total_memory_budget_bytes",
+  "reference_distance",
   "peak_process_memory_bytes",
   "time_budget_ms",
   "memory_budget_bytes",
@@ -134,7 +138,14 @@ export function parseCsv(source: string): Record<string, unknown>[] {
           throw new Error(`Número inválido: ${key}, fila ${i + 2}.`);
         row[key] = value === "" ? null : Number(value);
       } else if (
-        ["is_valid", "is_optimal", "experimental_inconsistency"].includes(key)
+        [
+          "is_valid",
+          "is_optimal",
+          "experimental_inconsistency",
+          "quality_valid",
+          "started",
+          "reported_is_optimal",
+        ].includes(key)
       ) {
         if (value !== "" && value !== "true" && value !== "false")
           throw new Error(`Booleano inválido: ${key}.`);
@@ -200,6 +211,9 @@ export function validateRows(input: unknown): ExperimentRow[] {
       "numerical_restorations",
       "estimated_auxiliary_memory_bytes",
       "matrix_memory_bytes",
+      "input_matrix_memory_bytes",
+      "estimated_total_memory_bytes",
+      "total_memory_budget_bytes",
       "peak_process_memory_bytes",
       "internal_executions",
     ]) {
@@ -269,6 +283,64 @@ export function validateRows(input: unknown): ExperimentRow[] {
       (!item.is_valid || item.execution_time_ms === null)
     )
       fail("ejecución completa sin solución/tiempo válido.");
+    // Legacy imports remain readable; contradictory omitted timings are never
+    // treated as real executions. Original files remain available unchanged.
+    if (item.status === "skipped") {
+      if (item.termination === "finished") {
+        item.reported_termination = item.termination;
+        item.termination = "not_started";
+      }
+      if (
+        item.termination !== "not_started" ||
+        item.is_valid ||
+        (item.route as number[]).length
+      )
+        fail("omisión con estado o ruta contradictorios.");
+      if (item.execution_time_ms !== null)
+        item.reported_execution_time_ms = item.execution_time_ms;
+      item.execution_time_ms = null;
+      item.started = false;
+    }
+    if (item.status === "timeout" && item.termination !== "time_limit")
+      fail("timeout sin time_limit.");
+    if (
+      item.status === "completed" &&
+      ![
+        "finished",
+        "local_optimum",
+        "iteration_limit",
+        "numerical_guard",
+      ].includes(String(item.termination))
+    )
+      fail("terminación incompatible con completed.");
+    if (item.status === "error" && item.termination === "finished") {
+      item.reported_termination = item.termination;
+      item.termination = "internal_error";
+    }
+    if (item.started != null && typeof item.started !== "boolean")
+      fail("started debe ser booleano.");
+    if (
+      item.input_matrix_memory_bytes != null &&
+      item.matrix_memory_bytes != null &&
+      item.input_matrix_memory_bytes !== item.matrix_memory_bytes
+    )
+      fail("alias de memoria de matriz inconsistentes.");
+    if (
+      item.estimated_total_memory_bytes != null &&
+      item.input_matrix_memory_bytes != null &&
+      item.estimated_auxiliary_memory_bytes != null &&
+      item.estimated_total_memory_bytes !==
+        Number(item.input_matrix_memory_bytes) +
+          Number(item.estimated_auxiliary_memory_bytes)
+    )
+      fail("total estimado inconsistente.");
+    if (
+      item.started === true &&
+      item.total_memory_budget_bytes != null &&
+      Number(item.estimated_total_memory_bytes) >
+        Number(item.total_memory_budget_bytes)
+    )
+      fail("ejecución iniciada fuera del presupuesto total estimado.");
     if (
       item.is_optimal &&
       (!item.is_valid ||
@@ -278,6 +350,24 @@ export function validateRows(input: unknown): ExperimentRow[] {
       fail("optimalidad no demostrada.");
     if (item.optimality_gap_percent != null && item.optimal_distance == null)
       fail("error al óptimo sin referencia exacta.");
+    if (item.quality_valid != null && typeof item.quality_valid !== "boolean")
+      fail("quality_valid debe ser booleano.");
+    if (item.experimental_inconsistency === true) {
+      if (item.optimal_distance != null || item.optimality_gap_percent != null)
+        fail("referencia inconsistente usada para calidad.");
+      item.quality_valid = false;
+    }
+    if (
+      typeof item.optimality_gap_percent === "number" &&
+      item.optimality_gap_percent < 0
+    ) {
+      if (["valid", "equivalent"].includes(String(item.optimality_gap_status)))
+        fail("gap válido negativo.");
+      item.quality_valid = false;
+      item.optimality_gap_status = "legacy_negative_gap";
+      item.optimality_gap_reason =
+        "Gap negativo de archivo anterior: excluido de calidad; revalidar con C++ actualizado.";
+    }
     for (const key of [
       "optimality_gap_percent",
       "improvement_percent",

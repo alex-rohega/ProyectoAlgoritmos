@@ -16,6 +16,8 @@ Son techos, no promesas de finalización. La API no acepta `profile: experimenta
 
 Antes de generar se estima la matriz; antes de DP se comprueban bits, multiplicaciones, sumas, subconjuntos, estados y bytes. El presupuesto de matriz y el auxiliar se comprueban por separado frente al límite configurado; no se promete que sea un límite de RSS del proceso completo. La tabla de costos usa double y los predecesores int8. Con n=22 hay `2^21*21` entradas: 352321536 bytes DP y 44040192 bytes de predecesores, más rutas/contenedores. Estos son tamaños calculados, no memoria medida.
 
+Fase 2.1 conserva ese presupuesto por componente (`--memory-mib`, `memory_budget_bytes`) y añade `--total-memory-mib`, opcional, con el mismo techo del perfil. Su campo `total_memory_budget_bytes` limita de forma independiente `estimated_total_memory_bytes = input_matrix_memory_bytes + estimated_auxiliary_memory_bytes`. `matrix_memory_bytes` sigue disponible como alias de la entrada. La matriz compartida se cuenta una vez. No se aumenta ningún techo web. Una ejecución puede estar dentro del máximo de ciudades y omitirse por memoria.
+
 ## Comandos
 
 En Linux, desde la raíz:
@@ -37,6 +39,8 @@ Presets: `--profile quick` usa el plan pequeño anterior; `standard` usa tamaño
 Otras opciones: `--execution-profile web|experimental`, `--total-budget-ms`, `--memory-mib`, `--max-passes`, `--start-index`, `--batch-size`, `--measure-memory`. Límites de planificación: hasta 1000 repeticiones, 100 calentamientos, 100 ejecuciones internas por muestra y dos millones de ejecuciones internas en el plan conservador estimado. Dividir estudios mayores. Las listas vacías, duplicadas, desconocidas y números fuera de rango se rechazan.
 
 Para tamaños fuera del límite de un algoritmo, se guarda `skipped` y su motivo, incluso si otros algoritmos sí ejecutan esa instancia. Los presupuestos globales agotados generan registros omitidos; la generación no se inicia cuando ya no queda presupuesto. La finalización y exportación pueden extender el tiempo de pared por encima del presupuesto cooperativo de trabajo. No se ejecutan algoritmos paralelamente.
+
+Las omisiones usan `termination=not_started`, `started=false`, `internal_executions=0` y tiempo nulo (CSV vacío). `reason_code` identifica ciudad, matriz, auxiliar, total o `experiment_budget`. Los timeouts usan `time_limit`, sin optimalidad; un incumbente válido se conserva. Solo muestras completas válidas forman los estadísticos de tiempo. No se sustituye ausencia por cero.
 
 En el equipo de desarrollo también está disponible la imagen local de herramientas `codex-traveler-checks:local`. Desde PowerShell:
 
@@ -66,6 +70,8 @@ Durante la ejecución, los CSV/JSONL guardan cada muestra inmediatamente. Al fin
 
 Los números usan punto decimal; la serialización JSON conserva la precisión necesaria para reconstruir los doubles. El escape CSV admite comillas, comas y saltos de línea. No hay un registro de memoria inventada: las estimaciones se identifican como tales y el RSS no solicitado/no disponible es nulo.
 
+`optimality_gap_status/reason` provienen del módulo numérico compartido: equivalencias dan cero exacto; diferencias inferiores significativas invalidan la referencia. La consolidación revisa exactos e incumbentes heurísticos de todas las repeticiones y conserva evidencia original. Una inconsistencia anula óptimo/gap, marca `quality_valid=false` y excluye distancia, gap y mejora de los agregados de calidad; `inconsistent_results` hace visible el conteo. Los tiempos se conservan para muestras completas válidas.
+
 ## Visualización
 
 ```bash
@@ -78,3 +84,7 @@ node --test frontend/tests/benchmark-import.test.mjs
 En `/traveler`, abrir **Experimentación** e importar `results.json`, o `raw_results.csv` junto con `configuration.json` y `metadata.json`. La importación funciona sin backend y no sube archivos a ningún servicio. Se validan esquema, tipos, rutas declaradas válidas, estados, referencias y límites de 50 MiB por archivo / 100000 filas. Para archivos mayores, dividir las entradas. No se afirma que importar un CSV pruebe matemáticamente su procedencia o su costo: la validación numérica de la matriz se hizo en C++ y el visor comprueba estructura/coherencia.
 
 Hay filtros de algoritmo, tamaño, distribución, semilla y escala. Las seis familias de gráficas muestran tiempos reales; gaps conocidos; memoria estimada o RSS medido por separado; mejora 2-Opt; conteos con su unidad; y curvas teóricas normalizadas. Las curvas discontinuas no son tiempos reales ni predicciones. Los originales se descargan sin cambios. Los ceros no se dibujan en escala logarítmica y se avisa de ello; valores desconocidos no se convierten en cero.
+
+El selector de memoria separa matriz, auxiliar, total estimado y RSS. El importador conserva archivos anteriores: normaliza omisiones antiguas `skipped/finished` a `not_started` y tiempos a nulo, guardando los valores reportados; gaps negativos antiguos se conservan como evidencia pero quedan excluidos de calidad hasta revalidarlos con C++. Los archivos nuevos que afirman un gap válido negativo se rechazan. Se validan alias/suma de memoria y presupuestos combinados de ejecuciones iniciadas.
+
+La suite adicional `traveler_stabilization` cubre gaps, memoria, estados y exportaciones. Su modo `--verify <directorios...> --report <archivo.json>` reconstruye recorridos desde matrices e IDs exportados, comprueba exactos, no empeoramiento de 2-Opt, gaps negativos, memoria, estados, coincidencia CSV/JSON y medias/medianas temporales sin invocar el solver, validador de rutas ni estadísticas de producción. La evidencia de esta fase está en `traveler-final-validation.md`.

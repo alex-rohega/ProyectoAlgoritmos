@@ -25,7 +25,11 @@ export function ResultPanel({
         </div>
         <div>
           <span>Tiempo C++</span>
-          <strong>{result.executionTimeMs.toFixed(6)} ms</strong>
+          <strong>
+            {result.executionTimeMs == null
+              ? "—"
+              : `${formatNumber(result.executionTimeMs)} ms`}
+          </strong>
         </div>
         <div>
           <span>Visitadas</span>
@@ -54,6 +58,22 @@ export function ResultPanel({
       <details>
         <summary>Métricas reales</summary>
         <dl>
+          {result.estimatedTotalMemoryBytes != null && (
+            <>
+              <div>
+                <dt>Matriz de entrada (bytes)</dt>
+                <dd>{formatNumber(result.inputMatrixMemoryBytes)}</dd>
+              </div>
+              <div>
+                <dt>Auxiliar estimada (bytes)</dt>
+                <dd>{formatNumber(result.estimatedAuxiliaryMemoryBytes)}</dd>
+              </div>
+              <div>
+                <dt>Total estimado (bytes)</dt>
+                <dd>{formatNumber(result.estimatedTotalMemoryBytes)}</dd>
+              </div>
+            </>
+          )}
           {Object.entries(result.metrics).map(([key, value]) => (
             <div key={key}>
               <dt>{key}</dt>

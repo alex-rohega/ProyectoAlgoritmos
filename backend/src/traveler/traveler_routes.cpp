@@ -12,13 +12,13 @@ HttpResponse handle(const HttpRequest& request, const std::string& operation) {
         const auto response = process_request(operation,Json::parse(request.body));
         return HttpResponse::json(200,"OK",response.dump());
     } catch (const Json::exception& e) {
-        return HttpResponse::json(400,"Bad Request",Json({{"status","error"},{"error",e.what()}}).dump());
+        return HttpResponse::json(400,"Bad Request",Json({{"status","error"},{"termination","invalid_input"},{"reasonCode","invalid_input"},{"error",e.what()}}).dump());
     } catch (const std::invalid_argument& e) {
-        return HttpResponse::json(400,"Bad Request",Json({{"status","error"},{"error",e.what()}}).dump());
+        return HttpResponse::json(400,"Bad Request",Json({{"status","error"},{"termination","invalid_input"},{"reasonCode","invalid_input"},{"error",e.what()}}).dump());
     } catch (const std::exception&) {
-        return HttpResponse::json(500,"Internal Server Error",R"({"status":"error","error":"TSP execution failed"})");
+        return HttpResponse::json(500,"Internal Server Error",R"({"status":"error","termination":"internal_error","reasonCode":"internal_error","error":"TSP execution failed"})");
     } catch (...) {
-        return HttpResponse::json(500,"Internal Server Error",R"({"status":"error","error":"Unexpected TSP failure"})");
+        return HttpResponse::json(500,"Internal Server Error",R"({"status":"error","termination":"internal_error","reasonCode":"internal_error","error":"Unexpected TSP failure"})");
     }
 }
 }

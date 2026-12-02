@@ -55,7 +55,7 @@ Matriz manual:
 
 `id` y `startCityId` son enteros C++ de 32 bits, únicos/existente respectivamente. `name` es opcional (por defecto, ID como texto); `x`,`y` son obligatorios en modo coordenadas y opcionales en matriz. `distances` es obligatoria solo en modo matriz. No se requiere desigualdad triangular.
 
-Opciones `limits`, todas opcionales: `heldKarpCities` (2–18, defecto 18), `bruteForceCities` (2–11, defecto 11), `timeBudgetMs` (>0 y ≤5000, defecto 5000), `maxPasses` (1–10000, defecto 100), `memoryBudgetBytes` (1–67108864, defecto 67108864). Las cotas de memoria se aplican a los buffers DP de Held-Karp; no representan memoria medida.
+Opciones `limits`, todas opcionales: `heldKarpCities` (2–18, defecto 18), `bruteForceCities` (2–11, defecto 11), `timeBudgetMs` (>0 y ≤5000, defecto 5000), `maxPasses` (1–10000, defecto 100), `memoryBudgetBytes` (1–67108864, defecto 67108864) y `totalMemoryBudgetBytes` (1–67108864, sin límite combinado por defecto). Se conserva la semántica previa: `memoryBudgetBytes` limita por separado matriz y memoria auxiliar estimada. El nuevo presupuesto opcional limita su suma, sin contar dos veces la matriz compartida. Los requisitos se comprueban antes de reservar DP; no son límites de RSS físico del proceso.
 
 Respuesta: `algorithm`, `status`, `completed`, `reason`, `termination`, `cityCount`, `route` (IDs, origen repetido al final), `totalDistance` (número o null si no existe ruta válida), `executionTimeMs`, `isOptimal`, `isValid`, `metrics`. Estados: `completed`, `timeout`, `skipped`, `error`. Un algoritmo que exceda su tamaño/memoria se devuelve como `skipped` con HTTP 200. Un timeout es HTTP 200 y puede incluir la mejor ruta válida encontrada, sin optimalidad. No se muestra una ruta inválida como solución.
 
@@ -68,6 +68,8 @@ Métricas:
 
 Los tiempos y conteos se obtienen de la ejecución; no se fijan valores ilustrativos como respuestas.
 
+Extensiones aditivas de fase 2.1: `started`, `reasonCode`, `inputMatrixMemoryBytes`, `estimatedAuxiliaryMemoryBytes`, `estimatedTotalMemoryBytes`, `memoryBudgetBytes`, `totalMemoryBudgetBytes` (opcionales/nulos cuando no aplican). El total suma matriz y auxiliar estimadas; no se mide RSS en la API. Una omisión devuelve `status:skipped`, `termination:not_started`, `started:false`, `executionTimeMs:null`, sin optimalidad. `reasonCode` distingue `city_limit`, `matrix_memory_limit`, `auxiliary_memory_limit`, `total_memory_limit`. Un timeout usa `time_limit` y puede conservar ruta válida sin prueba de optimalidad. `completed` usa `finished`, `local_optimum`, `iteration_limit` o `numerical_guard`; esta última conserva la ruta anterior a una actualización numéricamente no descendente.
+
 ## POST /api/traveler/compare
 
 Mismo contrato de instancia y límites que solve; sustituir `algorithm` por `algorithms`, array de 1 a 4 IDs distintos:
@@ -78,13 +80,15 @@ Mismo contrato de instancia y límites que solve; sustituir `algorithm` por `alg
 
 Devuelve `results` con resultados individuales y campo adicional `errorPercent`, `fastestAlgorithm` entre ejecuciones completas válidas, `bestAlgorithm` entre rutas válidas encontradas, `optimalDistance` (solo si un exacto completó) y `twoOptImprovementPercent` respecto a la ruta NN inicial del enfoque combinado. Sin óptimo conocido, `optimalDistance` y cada `errorPercent` son `null`. Si el óptimo vale cero, el error solo se define como cero para rutas de costo cero. Los algoritmos se ejecutan secuencialmente sobre exactamente la misma matriz. Cada algoritmo dispone de su propio presupuesto; cuatro algoritmos pueden consumir aproximadamente 20 segundos más transporte.
 
-La fase 2 agrega `experimentalInconsistency`: si exactos completos discrepan fuera de la tolerancia relativa con n aristas, se retiran la referencia y los errores porcentuales. `errorPercentReason` explica un porcentaje indefinido por denominador cero o magnitud no representable. Los campos existentes se conservan; estas extensiones son aditivas.
+`experimentalInconsistency` se activa si exactos completos discrepan o una ruta válida tiene costo significativamente inferior al óptimo afirmado. Se retiran la referencia y los porcentajes; `referenceDistance` conserva la referencia retirada, y los resultados mantienen rutas/costos y `reportedIsOptimal` como evidencia. `errorPercentStatus` y `errorPercentReason` distinguen `valid`, `equivalent` (exactamente cero), `unknown_optimum`, `zero_reference`, `invalid_input`, `unrepresentable`, `no_valid_route` e `inconsistent_reference`. Se usa la función central de gaps con tolerancia relativa; no se ocultan inconsistencias mediante un clamp.
 
 El perfil web conserva estrictamente sus techos de 18/11/200 ciudades, 5000 ms y 64 MiB. `profile: "experimental"` en la raíz o en `limits` no puede habilitar recursos experimentales y se rechaza cuando corresponde al contrato. Los límites superiores experimentales solo están disponibles en `traveler_benchmark`; no se crean endpoints nuevos para ejecutarlo. La importación de resultados en la pestaña Experimentación es local al navegador.
 
 ## Errores y concurrencia
 
 HTTP 400 con `{ "status":"error", "error":"..." }`: JSON incorrecto, tipos inválidos, IDs duplicados, origen ausente, matriz asimétrica, fuera de rango, etc. HTTP 429 si ya se procesa otra solicitud Traveler de trabajo; se debe reintentar después. HTTP 500 ante una excepción interna. El frontend permite 10 segundos adicionales de transporte al presupuesto total y no reutiliza el timeout de dos segundos del lobby. No hay datos ficticios cuando falta el backend.
+
+Los errores 400 añaden `termination:invalid_input` y `reasonCode:invalid_input`; los 500 usan `internal_error`. Un recorrido fallido tras la validación del núcleo usa `error/numerical_error` con `reasonCode:invalid_route`. HTTP 429 sigue siendo un rechazo de solicitud por concurrencia, sin ejecución algorítmica.
 
 Prueba rápida:
 

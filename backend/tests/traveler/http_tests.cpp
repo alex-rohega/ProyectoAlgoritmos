@@ -63,6 +63,13 @@ int main(int argc, char** argv) {
         in["cities"] = bigger.body["cities"]; in["inputMode"] = "coordinates";
         auto skipped = request(port,"/api/traveler/solve",in.dump(),true);
         check(skipped.status == 200 && skipped.body["status"] == "skipped" && skipped.body["isOptimal"] == false);
+        check(skipped.body["termination"] == "not_started" && skipped.body["executionTimeMs"].is_null() && skipped.body["started"] == false);
+        Json memoryInput = {{"inputMode","coordinates"},{"cities",generated.body["cities"]},{"startCityId",0},{"algorithm","held_karp"},{"limits",{{"totalMemoryBudgetBytes",1}}}};
+        auto memorySkip = request(port,"/api/traveler/solve",memoryInput.dump(),true);
+        check(memorySkip.status == 200 && memorySkip.body["status"] == "skipped" && memorySkip.body["reasonCode"] == "total_memory_limit" && memorySkip.body["executionTimeMs"].is_null());
+        check(memorySkip.body["estimatedTotalMemoryBytes"].get<std::uint64_t>() == memorySkip.body["inputMatrixMemoryBytes"].get<std::uint64_t>()+memorySkip.body["estimatedAuxiliaryMemoryBytes"].get<std::uint64_t>());
+        memoryInput["limits"] = {{"totalMemoryBudgetBytes",512*1024*1024}}; check(request(port,"/api/traveler/solve",memoryInput.dump(),true).status == 400);
+        auto malformed = request(port,"/api/traveler/solve","{",true); check(malformed.body["termination"] == "invalid_input");
         auto busyInput = request(port,"/api/traveler/generate",R"({"cityCount":11})",true);
         in["cities"] = busyInput.body["cities"]; in["algorithm"] = "brute_force"; in["limits"] = {{"timeBudgetMs",200}};
         std::atomic<int> waiting{0}; std::atomic<bool> go{false};
