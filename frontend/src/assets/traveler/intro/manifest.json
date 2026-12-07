@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "generator": "Built-in image_gen; original project assets",
   "atlases": {
     "character": {
@@ -36,6 +36,26 @@
       "file": "environment.webp",
       "width": 1671,
       "height": 941
+    },
+    "pressBodies": {
+      "file": "press-bodies-v2.webp",
+      "width": 1254,
+      "height": 1254
+    },
+    "pressArms": {
+      "file": "press-arms-v2.webp",
+      "width": 1774,
+      "height": 887
+    },
+    "mouths": {
+      "file": "mouths-v2.webp",
+      "width": 1774,
+      "height": 887
+    },
+    "turns": {
+      "file": "turns-v2.webp",
+      "width": 1254,
+      "height": 1254
     }
   },
   "sprites": {
@@ -397,6 +417,294 @@
         499,
         649,
         411
+      ]
+    },
+    "press-body-0": {
+      "atlas": "pressBodies",
+      "rect": [
+        103,
+        15,
+        174,
+        608
+      ]
+    },
+    "press-body-1": {
+      "atlas": "pressBodies",
+      "rect": [
+        406,
+        18,
+        157,
+        605
+      ]
+    },
+    "press-body-2": {
+      "atlas": "pressBodies",
+      "rect": [
+        691,
+        16,
+        173,
+        607
+      ]
+    },
+    "press-body-3": {
+      "atlas": "pressBodies",
+      "rect": [
+        987,
+        25,
+        163,
+        599
+      ]
+    },
+    "press-body-4": {
+      "atlas": "pressBodies",
+      "rect": [
+        101,
+        632,
+        184,
+        618
+      ]
+    },
+    "press-body-5": {
+      "atlas": "pressBodies",
+      "rect": [
+        397,
+        644,
+        173,
+        606
+      ]
+    },
+    "press-body-6": {
+      "atlas": "pressBodies",
+      "rect": [
+        690,
+        630,
+        188,
+        620
+      ]
+    },
+    "press-body-7": {
+      "atlas": "pressBodies",
+      "rect": [
+        997,
+        636,
+        166,
+        614
+      ]
+    },
+    "press-gear-0": {
+      "atlas": "pressArms",
+      "rect": [
+        22,
+        39,
+        358,
+        370
+      ]
+    },
+    "press-gear-1": {
+      "atlas": "pressArms",
+      "rect": [
+        464,
+        113,
+        372,
+        298
+      ]
+    },
+    "press-gear-2": {
+      "atlas": "pressArms",
+      "rect": [
+        893,
+        31,
+        421,
+        380
+      ]
+    },
+    "press-gear-3": {
+      "atlas": "pressArms",
+      "rect": [
+        1353,
+        75,
+        334,
+        334
+      ]
+    },
+    "press-gear-4": {
+      "atlas": "pressArms",
+      "rect": [
+        25,
+        466,
+        409,
+        386
+      ]
+    },
+    "press-gear-5": {
+      "atlas": "pressArms",
+      "rect": [
+        467,
+        479,
+        388,
+        371
+      ]
+    },
+    "press-gear-6": {
+      "atlas": "pressArms",
+      "rect": [
+        898,
+        500,
+        420,
+        344
+      ]
+    },
+    "press-gear-7": {
+      "atlas": "pressArms",
+      "rect": [
+        1338,
+        499,
+        410,
+        346
+      ]
+    },
+    "mouth-closed": {
+      "atlas": "mouths",
+      "rect": [
+        34,
+        114,
+        378,
+        268
+      ]
+    },
+    "mouth-parted": {
+      "atlas": "mouths",
+      "rect": [
+        477,
+        114,
+        381,
+        271
+      ]
+    },
+    "mouth-a": {
+      "atlas": "mouths",
+      "rect": [
+        920,
+        109,
+        376,
+        287
+      ]
+    },
+    "mouth-e": {
+      "atlas": "mouths",
+      "rect": [
+        1363,
+        113,
+        379,
+        271
+      ]
+    },
+    "mouth-o": {
+      "atlas": "mouths",
+      "rect": [
+        37,
+        553,
+        374,
+        282
+      ]
+    },
+    "mouth-smile": {
+      "atlas": "mouths",
+      "rect": [
+        477,
+        556,
+        380,
+        273
+      ]
+    },
+    "mouth-teeth": {
+      "atlas": "mouths",
+      "rect": [
+        919,
+        556,
+        381,
+        273
+      ]
+    },
+    "mouth-laugh": {
+      "atlas": "mouths",
+      "rect": [
+        1363,
+        550,
+        380,
+        286
+      ]
+    },
+    "head-left": {
+      "atlas": "turns",
+      "rect": [
+        175,
+        23,
+        328,
+        485
+      ]
+    },
+    "head-back": {
+      "atlas": "turns",
+      "rect": [
+        741,
+        26,
+        334,
+        462
+      ]
+    },
+    "torso-left": {
+      "atlas": "turns",
+      "rect": [
+        117,
+        627,
+        410,
+        586
+      ]
+    },
+    "torso-back": {
+      "atlas": "turns",
+      "rect": [
+        717,
+        627,
+        406,
+        589
+      ]
+    },
+    "calf-left": {
+      "atlas": "character",
+      "rect": [
+        726,
+        947,
+        112,
+        232
+      ]
+    },
+    "shoe-left": {
+      "atlas": "character",
+      "rect": [
+        726,
+        1164,
+        112,
+        80
+      ]
+    },
+    "calf-right": {
+      "atlas": "character",
+      "rect": [
+        1040,
+        947,
+        114,
+        232
+      ]
+    },
+    "shoe-right": {
+      "atlas": "character",
+      "rect": [
+        1040,
+        1164,
+        114,
+        80
       ]
     }
   }

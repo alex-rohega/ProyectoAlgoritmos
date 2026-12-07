@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { CinematicController } from '../../../game/travelerIntro/CinematicController';
-import { loadIntroAssets, type IntroAssets } from '../../../game/travelerIntro/AssetLoader';
+import { INTRO_ASSET_COUNT,loadIntroAssets, type IntroAssets } from '../../../game/travelerIntro/AssetLoader';
 import { AudioManager, type AudioLevels } from '../../../game/travelerIntro/AudioManager';
 import { DIALOGUES, SCENE_NAMES } from '../../../game/travelerIntro/introConfig';
 import { CinematicCanvas } from './CinematicCanvas';
@@ -16,7 +16,7 @@ export function TravelerIntro({ onFinish }: { onFinish: () => void }) {
   const [controller] = useState(() => new CinematicController(window.matchMedia('(prefers-reduced-motion: reduce)').matches));
   const s = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
   const [assets, setAssets] = useState<IntroAssets | null>(null);
-  const [progress, setProgress] = useState([0, 6]);
+  const [progress, setProgress] = useState([0, INTRO_ASSET_COUNT]);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
   const [levels, setLevels] = useState<AudioLevels>({ muted: false, music: .45, effects: .65 });
@@ -41,7 +41,7 @@ export function TravelerIntro({ onFinish }: { onFinish: () => void }) {
   useEffect(() => { audio.current?.setLevels(levels); }, [levels]);
   useEffect(() => { audio.current?.setPaused(s.paused); }, [s.paused]);
   useEffect(() => {
-    const abort = new AbortController(); setProgress([0, 6]); setError('');
+    const abort = new AbortController(); setProgress([0, INTRO_ASSET_COUNT]); setError('');
     void loadIntroAssets((count, total) => { if (!abort.signal.aborted) setProgress([count, total]); }, abort.signal)
       .then(next => { if (!abort.signal.aborted) setAssets(next); })
       .catch(e => { if (!abort.signal.aborted) setError(e instanceof Error ? e.message : 'No se pudieron cargar las ilustraciones.'); });
@@ -71,13 +71,13 @@ export function TravelerIntro({ onFinish }: { onFinish: () => void }) {
     window.addEventListener('keydown', key, true);
     return () => window.removeEventListener('keydown', key, true);
   }, [assets, controller, s.started, s.paused, skipOpen, closeSkip, start]);
-  return <main className={`traveler-intro ${s.reducedMotion ? 'ti-reduced' : ''} ${s.missionReady ? 'ti-final' : ''}`} aria-label="Introducción de Traveler">
+  return <main className={`traveler-intro ${s.reducedMotion ? 'ti-reduced' : ''} ${s.reducedEffects?'ti-effects-reduced':''} ${s.missionReady ? 'ti-final' : ''}`} aria-label="Introducción de Traveler">
     <div className="ti-content" inert={skipOpen || undefined}>
       {assets ? <>
         <div className="ti-stage" onClick={() => controller.advance()}><CinematicCanvas assets={assets} controller={controller} audio={audio} /></div>
         <div className="ti-letterbox ti-letterbox-top" /><div className="ti-letterbox ti-letterbox-bottom" />
         <header className="ti-header"><div className="ti-brand"><span aria-hidden="true">✦</span><div>TRAVELER<small>THE FREQUENT FLYER CHALLENGE</small></div></div>
-          <CinematicControls started={s.started} paused={s.paused} levels={levels} onLevels={setLevels} onPause={() => controller.setPaused(!s.paused)} onRestart={() => { audio.current?.restart(); controller.restart(); }} onSkip={finish} />
+          <CinematicControls started={s.started} paused={s.paused} levels={levels} onLevels={setLevels} flashMode={s.flashMode} onFlashes={mode=>controller.setFlashMode(mode)} reducedEffects={s.reducedEffects} onReducedEffects={value=>controller.setReducedEffects(value)} onPause={() => controller.setPaused(!s.paused)} onRestart={() => { audio.current?.restart(); controller.restart(); }} onSkip={finish} />
         </header>
         {!s.started && <section className="ti-gate">
           <p className="ti-eyebrow"><span /> UNA MISIÓN FUERA DE LO COMÚN</p><h1>EL MUNDO<br />ES SUYO.<br /><em>La ruta es tuya.</em></h1>

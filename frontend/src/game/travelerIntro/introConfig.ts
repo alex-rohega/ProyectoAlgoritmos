@@ -15,7 +15,8 @@ export const DIALOGUES: readonly (readonly string[])[] = [
   ['En lo que vos resolvés eso, andaré en mi avión privado por el mundo para ver si funciona.', '¡Suerte! Y procurá que mi ruta sea más corta que tu explicación.'],
   [],
 ];
-export const SCENE_LEAD = [7, 1.1, 4.6, 0.8, 2.6, 12] as const;
+export const SCENE_LEAD = [13.4, 1.1, 4.6, 0.8, 6.8, 12] as const;
+export const BOARDING={walkStart:1.4,walkEnd:12.4,stairsStart:13.1,stepDuration:.58,entryStart:17.8,entryEnd:18.7,doorClose:19,end:20.1} as const;
 export const ALGORITHM_NAMES = ['Held-Karp', 'Brute Force', 'Nearest Neighbor', 'Nearest Neighbor + 2-Opt', 'Kenny Recursive'];
 export const clamp = (n: number, min = 0, max = 1) => Math.min(max, Math.max(min, n));
 export const smooth = (n: number) => { const p = clamp(n); return p * p * (3 - 2 * p); };

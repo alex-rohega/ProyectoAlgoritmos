@@ -1,4 +1,4 @@
-import { DIALOGUES, SCENE_LEAD, clamp } from './introConfig';
+import { BOARDING,DIALOGUES, SCENE_LEAD, clamp } from './introConfig';
 
 export interface IntroSnapshot {
   started: boolean;
@@ -15,6 +15,10 @@ export interface IntroSnapshot {
   leavingTime: number;
   missionReady: boolean;
   reducedMotion: boolean;
+  runTime: number;
+  runId: number;
+  flashMode: 'off' | 'reduced' | 'normal';
+  reducedEffects: boolean;
 }
 
 /** Pure sequence clock. The canvas owns the single RAF; dialogs never auto-advance. */
@@ -32,14 +36,16 @@ export class CinematicController {
   private initial(reducedMotion: boolean): IntroSnapshot {
     return { started: false, paused: false, scene: 0, sceneTime: 0, beatTime: 0,
       dialogueIndex: 0, text: '', visibleCharacters: 0, dialogueVisible: false,
-      typing: false, leaving: false, leavingTime: 0, missionReady: false, reducedMotion };
+      typing: false, leaving: false, leavingTime: 0, missionReady: false, reducedMotion,runTime:0,runId:0,flashMode:'normal',reducedEffects:false };
   }
   subscribe = (fn: () => void) => { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; };
   getSnapshot = () => this.published;
   getFrame = () => this.state;
   private publish() { this.published = { ...this.state }; this.listeners.forEach(fn => fn()); }
   start() { this.state.started = true; this.publish(); }
-  restart() { this.state = this.initial(this.state.reducedMotion); this.manualPause = false; this.state.paused = this.hidden; this.start(); }
+  restart() { const old=this.state;this.state = {...this.initial(old.reducedMotion),runId:old.runId+1,flashMode:old.flashMode,reducedEffects:old.reducedEffects}; this.manualPause = false; this.state.paused = this.hidden; this.start(); }
+  setFlashMode(value:IntroSnapshot['flashMode']){this.state.flashMode=value;this.publish();}
+  setReducedEffects(value:boolean){this.state.reducedEffects=value;this.publish();}
   setReducedMotion(value: boolean) { this.state.reducedMotion = value; this.publish(); }
   setPaused(value: boolean) { this.manualPause = value; this.syncPause(); }
   setHidden(value: boolean) { this.hidden = value; this.syncPause(); }
@@ -69,9 +75,10 @@ export class CinematicController {
     if (!s.started || s.paused || s.missionReady) return;
     const dt = clamp(delta, 0, 0.1); // Discard stalls rather than skipping unread dialog or choreography.
     s.sceneTime += dt;
+    s.runTime += dt;
     if (s.leaving) {
       s.leavingTime += dt;
-      if (s.leavingTime >= 8.5) this.nextScene();
+      if (s.leavingTime >= BOARDING.end) this.nextScene();
     } else if (s.sceneTime >= SCENE_LEAD[s.scene]) {
       if (s.scene === 0) this.nextScene();
       else if (s.scene === 5) { s.missionReady = true; this.publish(); return; }

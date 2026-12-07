@@ -14,7 +14,7 @@ const toDialogue = c => { tick(c, config.SCENE_LEAD[c.getFrame().scene] + .2); a
 
 test('starts only after interaction, runs the six scenes in order, and waits at every dialog', () => {
   const c = new CinematicController(); tick(c, 60); assert.equal(c.getFrame().sceneTime, 0);
-  c.start(); tick(c, 7.1); assert.equal(c.getFrame().scene, 1);
+  c.start(); tick(c, config.SCENE_LEAD[0]+.1); assert.equal(c.getFrame().scene, 1);
   for (const scene of [1, 2, 3, 4]) {
     assert.equal(c.getFrame().scene, scene); toDialogue(c);
     for (let i = 0; i < config.DIALOGUES[scene].length; i++) {
@@ -23,13 +23,13 @@ test('starts only after interaction, runs the six scenes in order, and waits at 
       c.advance();
     }
   }
-  assert.equal(c.getFrame().leaving, true); tick(c, 8.6); assert.equal(c.getFrame().scene, 5);
+  assert.equal(c.getFrame().leaving, true); tick(c, config.BOARDING.end+.1); assert.equal(c.getFrame().scene, 5);
   tick(c, 12.1); assert.equal(c.getFrame().missionReady, true); assert.equal(c.getSnapshot().missionReady, true);
   const time = c.getFrame().sceneTime; tick(c, 30); assert.equal(c.getFrame().sceneTime, time);
 });
 test('first interaction completes typing; second advances, and early interactions cannot skip choreography', () => {
   const c = new CinematicController(); c.start(); c.advance(); assert.equal(c.getFrame().scene, 0);
-  tick(c, 7.1); toDialogue(c); assert.equal(c.getFrame().typing, true);
+  tick(c, config.SCENE_LEAD[0]+.1); toDialogue(c); assert.equal(c.getFrame().typing, true);
   c.advance(); assert.equal(c.getFrame().typing, false); assert.equal(c.getFrame().visibleCharacters, c.getFrame().text.length); assert.equal(c.getFrame().scene, 1);
   c.advance(); assert.equal(c.getFrame().scene, 2);
 });
