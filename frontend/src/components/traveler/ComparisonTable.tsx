@@ -1,13 +1,16 @@
 import { Algorithm, Comparison, Result } from "../../types/traveler";
 import { formatNumber } from "./formatNumber";
+import { ComparisonCharts } from "./ComparisonCharts";
 export function ComparisonTable({
   comparison,
   algorithms,
   onSelect,
+  unit = "u.",
 }: {
   comparison: Comparison;
   algorithms: Algorithm[];
   onSelect: (r: Result) => void;
+  unit?: string;
 }) {
   const name = (id: string | null) =>
     algorithms.find((a) => a.id === id)?.name ?? "—";
@@ -30,55 +33,68 @@ export function ComparisonTable({
         Mejora 2-Opt sobre su ruta inicial NN:{" "}
         {comparison.twoOptImprovementPercent?.toFixed(3) ?? "—"} %
       </p>
-      <div className="tsp-table-scroll">
-        <table>
-          <thead>
-            <tr>
-              {[
-                "Algoritmo",
-                "Tipo",
-                "Distancia",
-                "Tiempo (ms)",
-                "Error al óptimo",
-                "Optimalidad",
-                "Estado",
-              ].map((h) => (
-                <th key={h}>{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {comparison.results.map((r) => (
-              <tr key={r.algorithm}>
-                <td>
-                  <button disabled={!r.isValid} onClick={() => onSelect(r)}>
-                    {name(r.algorithm)}
-                  </button>
-                </td>
-                <td>
-                  {algorithms.find((a) => a.id === r.algorithm)?.category}
-                </td>
-                <td>{formatNumber(r.totalDistance)}</td>
-                <td>
-                  {r.executionTimeMs == null
-                    ? "—"
-                    : formatNumber(r.executionTimeMs)}
-                </td>
-                <td>
-                  {r.errorPercent == null
-                    ? "—"
-                    : `${r.errorPercent.toFixed(3)} %`}
-                </td>
-                <td>{r.isOptimal ? "Óptimo" : "No garantizado"}</td>
-                <td title={r.reason}>
-                  {r.status}
-                  {r.reason && <small>{r.reason}</small>}
-                </td>
+      <ComparisonCharts
+        comparison={comparison}
+        algorithms={algorithms}
+        unit={unit}
+        onSelect={onSelect}
+      />
+      <details className="flight-comparison-table" open>
+        <summary>Resultados numéricos y estados</summary>
+        <div className="tsp-table-scroll">
+          <table>
+            <thead>
+              <tr>
+                {[
+                  "Algoritmo",
+                  `Distancia (${unit})`,
+                  "Tiempo (ms)",
+                  "Error al óptimo",
+                  "Estado",
+                ].map((h) => (
+                  <th key={h}>{h}</th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {comparison.results.map((r) => (
+                <tr key={r.algorithm}>
+                  <td>
+                    <button onClick={() => onSelect(r)}>
+                      {name(r.algorithm)}
+                    {r.algorithm === 'kenny_recursive' && <span className="flight-kicker"> · Algoritmo propio</span>}
+                    </button>
+                    <small>
+                    {r.algorithm === 'kenny_recursive' ? 'Proyecto · ' : 'Referencia · '}
+                      {r.isOptimal
+                        ? "Óptimo demostrado"
+                        : algorithms.find((a) => a.id === r.algorithm)
+                              ?.category === "exact"
+                          ? "Exacto · sin certificación"
+                          : "Heurístico"}
+                    </small>
+                  </td>
+                  <td>{formatNumber(r.totalDistance)}</td>
+                  <td>
+                    {r.executionTimeMs == null
+                      ? "—"
+                      : formatNumber(r.executionTimeMs)}
+                  </td>
+                  <td>
+                    {r.errorPercent == null
+                      ? "—"
+                      : `${r.errorPercent.toFixed(3)} %`}
+                  </td>
+                  <td title={r.reason}>
+                    {r.status}
+                    {r.reason && <small>{r.reason}</small>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
     </section>
   );
 }

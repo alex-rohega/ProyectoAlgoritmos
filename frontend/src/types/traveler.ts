@@ -1,5 +1,5 @@
 export type AlgorithmId =
-  "held_karp" | "brute_force" | "nearest_neighbor" | "two_opt";
+  "held_karp" | "brute_force" | "nearest_neighbor" | "two_opt" | "kenny_recursive";
 export type InputMode = "coordinates" | "matrix";
 export interface City {
   id: number;
@@ -12,6 +12,8 @@ export interface Algorithm {
   name: string;
   description: string;
   category: "exact" | "heuristic";
+  author?: string;
+  label?: string;
   timeComplexity: string;
   spaceComplexity: string;
   optimalityGuarantee: string;

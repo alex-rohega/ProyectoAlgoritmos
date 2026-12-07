@@ -66,7 +66,7 @@ Json sample(const Config& c, const Exporter& out, const TspInstance* in, const S
         row["permutations_evaluated"] = r.metrics.permutationsEvaluated; row["theoretical_permutations"] = r.metrics.theoreticalPermutations;
         if (r.metrics.theoreticalPermutations) row["exploration_percent"] = 100.0*r.metrics.permutationsEvaluated/r.metrics.theoreticalPermutations;
     }
-    if (r.algorithm == "nearest_neighbor" || r.algorithm == "two_opt") row["candidate_evaluations"] = r.metrics.candidateEvaluations;
+    if (r.algorithm == "kenny_recursive" || r.algorithm == "nearest_neighbor" || r.algorithm == "two_opt") row["candidate_evaluations"] = r.metrics.candidateEvaluations;
     if (r.algorithm == "two_opt") {
         row["passes"] = r.metrics.passes; row["swaps_evaluated"] = r.metrics.swapsEvaluated; row["swaps_accepted"] = r.metrics.swapsAccepted;
         row["numerical_restorations"] = r.metrics.numericalRestorations;

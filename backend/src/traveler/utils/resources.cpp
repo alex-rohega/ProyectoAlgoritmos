@@ -30,7 +30,7 @@ ResourceEstimate estimate_resources(std::size_t n, const std::string& algorithm)
         e.dpBytes = multiply(e.states,sizeof(double)); e.predecessorBytes = multiply(e.states,sizeof(std::int8_t));
         e.auxiliaryBytes = add(add(e.dpBytes,e.predecessorBytes),add(add(multiply(n-1,sizeof(std::size_t)),path),add(route,5*sizeof(std::vector<double>))));
     } else if (algorithm == "brute_force") e.auxiliaryBytes = add(multiply(n-1,sizeof(std::size_t)),add(route,2*sizeof(std::vector<double>)));
-    else if (algorithm == "nearest_neighbor") {
+    else if (algorithm == "kenny_recursive") { e.auxiliaryBytes = add(add(multiply(n,sizeof(int)),path),add(route,add(3*sizeof(std::vector<int>),multiply(n,128)))); } else if (algorithm == "nearest_neighbor") {
         const auto bits = sizeof(unsigned long)*8;
         const auto visited = multiply((n+bits-1)/bits,sizeof(unsigned long));
         e.auxiliaryBytes = add(add(path,route),add(visited,sizeof(std::vector<bool>)+2*sizeof(std::vector<double>)));

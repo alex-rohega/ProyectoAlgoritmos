@@ -28,7 +28,7 @@ export interface ExperimentData {
   configuration: Record<string, unknown> | null;
   metadata: Record<string, unknown> | null;
 }
-const algorithms = ["held_karp", "brute_force", "nearest_neighbor", "two_opt"];
+const algorithms = ["held_karp", "brute_force", "nearest_neighbor", "two_opt", "kenny_recursive"];
 const numericFields = [
   "city_count",
   "scale",

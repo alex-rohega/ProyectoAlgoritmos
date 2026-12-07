@@ -161,66 +161,104 @@ export function ExperimentLab() {
       </div>
       {data && (
         <>
-          <div className="tsp-panel tsp-experiment-filters">
-            {Object.entries(filters).map(([key, value]) => (
-              <label key={key}>
+          <div
+            className="flight-result-strip"
+            aria-label="Resumen experimental"
+          >
+            <div>
+              <span>OBSERVACIONES</span>
+              <strong>{rows.length}</strong>
+            </div>
+            <div>
+              <span>COMPLETAS</span>
+              <strong>
+                {rows.filter((r) => r.status === "completed").length}
+              </strong>
+            </div>
+            <div>
+              <span>TIMEOUTS / OMITIDAS</span>
+              <strong>
+                {rows.filter((r) => r.status === "timeout").length} /{" "}
+                {rows.filter((r) => r.status === "skipped").length}
+              </strong>
+            </div>
+            <div>
+              <span>ERRORES / INCONSISTENCIAS</span>
+              <strong>
+                {rows.filter((r) => r.status === "error").length} /{" "}
                 {
-                  (
-                    {
-                      algorithm: "Algoritmo",
-                      city_count: "Ciudades",
-                      distribution: "Distribución",
-                      seed: "Semilla",
-                      scale: "Escala numérica",
-                    } as Record<string, string>
-                  )[key]
+                  rows.filter((r) => r.experimental_inconsistency === true)
+                    .length
                 }
-                <select
-                  value={value}
-                  onChange={(e) => {
-                    setFilters({ ...filters, [key]: e.target.value });
-                    setPage(0);
-                  }}
-                >
-                  <option value="all">Todos</option>
-                  {[...new Set(data.rows.map((r) => String(r[key])))]
-                    .sort((a, b) =>
-                      key === "city_count" || key === "seed" || key === "scale"
-                        ? Number(a) - Number(b)
-                        : a.localeCompare(b),
-                    )
-                    .map((v) => (
-                      <option key={v} value={v}>
-                        {v}
-                      </option>
-                    ))}
-                </select>
-              </label>
-            ))}
-            <p>
-              {rows.length} ejecuciones filtradas ·{" "}
-              {rows.filter((r) => r.status === "completed").length} completas ·{" "}
-              {rows.filter((r) => r.status === "timeout").length} timeouts ·{" "}
-              {rows.filter((r) => r.status === "skipped").length} omitidas ·{" "}
-              {rows.filter((r) => r.status === "error").length} errores
-              {" · "}
-              {
-                rows.filter((r) => r.experimental_inconsistency === true).length
-              }{" "}
-              inconsistencias
-            </p>
-            {rows.some(
-              (r) =>
-                r.experimental_inconsistency === true ||
-                r.quality_valid === false,
-            ) && (
-              <p className="tsp-error">
-                Hay referencias inconsistentes o datos de calidad no aplicables.
-                Se conservan las observaciones originales y se excluyen de los
-                promedios y gráficas de calidad.
-              </p>
-            )}
+              </strong>
+            </div>
           </div>
+          <details className="tsp-panel">
+            <summary>Filtros de observaciones</summary>
+            <div className="tsp-experiment-filters">
+              {Object.entries(filters).map(([key, value]) => (
+                <label key={key}>
+                  {
+                    (
+                      {
+                        algorithm: "Algoritmo",
+                        city_count: "Ciudades",
+                        distribution: "Distribución",
+                        seed: "Semilla",
+                        scale: "Escala numérica",
+                      } as Record<string, string>
+                    )[key]
+                  }
+                  <select
+                    value={value}
+                    onChange={(e) => {
+                      setFilters({ ...filters, [key]: e.target.value });
+                      setPage(0);
+                    }}
+                  >
+                    <option value="all">Todos</option>
+                    {[...new Set(data.rows.map((r) => String(r[key])))]
+                      .sort((a, b) =>
+                        key === "city_count" ||
+                        key === "seed" ||
+                        key === "scale"
+                          ? Number(a) - Number(b)
+                          : a.localeCompare(b),
+                      )
+                      .map((v) => (
+                        <option key={v} value={v}>
+                          {v}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+              ))}
+              <p>
+                {rows.length} ejecuciones filtradas ·{" "}
+                {rows.filter((r) => r.status === "completed").length} completas
+                · {rows.filter((r) => r.status === "timeout").length} timeouts ·{" "}
+                {rows.filter((r) => r.status === "skipped").length} omitidas ·{" "}
+                {rows.filter((r) => r.status === "error").length} errores
+                {" · "}
+                {
+                  rows.filter((r) => r.experimental_inconsistency === true)
+                    .length
+                }{" "}
+                inconsistencias
+              </p>
+              {rows.some(
+                (r) =>
+                  r.experimental_inconsistency === true ||
+                  r.quality_valid === false,
+              ) && (
+                <p className="tsp-error">
+                  Hay referencias inconsistentes o datos de calidad no
+                  aplicables. Se conservan las observaciones originales y se
+                  excluyen de los promedios y gráficas de calidad.
+                </p>
+              )}
+            </div>
+          </details>
           <div className="tsp-panel">
             <h3>Configuración y equipo</h3>
             <details>
@@ -240,8 +278,8 @@ export function ExperimentLab() {
               </pre>
             </details>
           </div>
-          <div className="tsp-panel">
-            <h3>Estadísticas verificables</h3>
+          <details className="tsp-panel">
+            <summary>Estadísticas verificables</summary>
             <p className="tsp-muted">
               Tiempos: solo ejecuciones completas válidas. Desviación estándar
               muestral; p95 por rango más próximo. Calidad: cada instancia pesa
@@ -299,7 +337,7 @@ export function ExperimentLab() {
                 </tbody>
               </table>
             </div>
-          </div>
+          </details>
           <p className="tsp-muted">
             Las gráficas agrupan las filas filtradas; selecciona una
             distribución/semilla para aislar instancias. Para escalabilidad
@@ -307,8 +345,8 @@ export function ExperimentLab() {
             permanecen ausentes.
           </p>
           <ExperimentCharts rows={rows} />
-          <div className="tsp-panel">
-            <h3>Ejecuciones originales</h3>
+          <details className="tsp-panel">
+            <summary>Ejecuciones originales</summary>
             <div className="tsp-buttons">
               <button
                 disabled={currentPage === 0}
@@ -373,7 +411,7 @@ export function ExperimentLab() {
                 </tbody>
               </table>
             </div>
-          </div>
+          </details>
         </>
       )}
     </section>

@@ -72,7 +72,7 @@ Json result_json(const TspInstance& in, const TspResult& r) {
     Json metrics;
     if (r.algorithm == "held_karp") metrics = {{"statesEvaluated",r.metrics.statesEvaluated}};
     if (r.algorithm == "brute_force") metrics = {{"permutationsEvaluated",r.metrics.permutationsEvaluated}};
-    if (r.algorithm == "nearest_neighbor" || r.algorithm == "two_opt") metrics = {{"candidateEvaluations",r.metrics.candidateEvaluations}};
+    if (r.algorithm == "kenny_recursive" || r.algorithm == "nearest_neighbor" || r.algorithm == "two_opt") metrics = {{"candidateEvaluations",r.metrics.candidateEvaluations}};
     if (r.algorithm == "two_opt") {
         metrics["passes"] = r.metrics.passes; metrics["swapsEvaluated"] = r.metrics.swapsEvaluated;
         metrics["swapsAccepted"] = r.metrics.swapsAccepted; metrics["initialDistance"] = r.metrics.initialDistance;
@@ -94,12 +94,13 @@ Json result_json(const TspInstance& in, const TspResult& r) {
 }
 }
 Json algorithms_json() {
-    return Json::array({
+    auto catalog = Json::array({ {{"id","kenny_recursive"},{"name","Kenny Recursive"},{"category","heuristic"},{"author","project"},{"label","Algoritmo propio"},{"description","Implementación recursiva que selecciona la ciudad no visitada más cercana hasta completar el recorrido y regresar al origen."},{"timeComplexity","O(n²)"},{"spaceComplexity","O(n)"},{"optimalityGuarantee","No global optimality guarantee"},{"maxCities",200}},
         {{"id","held_karp"},{"name","Held-Karp"},{"description","Subset dynamic programming with route reconstruction"},{"category","exact"},{"timeComplexity","O(n² · 2ⁿ)"},{"spaceComplexity","O(n · 2ⁿ)"},{"optimalityGuarantee","Optimal when completed, subject to floating-point precision"},{"maxCities",18}},
         {{"id","brute_force"},{"name","Brute Force"},{"description","Exhaustive permutations with fixed origin, without pruning"},{"category","exact"},{"timeComplexity","O(n · (n-1)!) = O(n!)"},{"spaceComplexity","O(n)"},{"optimalityGuarantee","Optimal only after exhaustive completion"},{"maxCities",11}},
         {{"id","nearest_neighbor"},{"name","Nearest Neighbor"},{"description","Closest unvisited city; ties resolved by city ID"},{"category","heuristic"},{"timeComplexity","O(n²)"},{"spaceComplexity","O(n)"},{"optimalityGuarantee","No global optimality guarantee"},{"maxCities",200}},
         {{"id","two_opt"},{"name","Nearest Neighbor + 2-Opt"},{"description","Best improvement per pass starting from Nearest Neighbor"},{"category","heuristic"},{"timeComplexity","O(n² + k · n²)"},{"spaceComplexity","O(n)"},{"optimalityGuarantee","No global optimality guarantee"},{"maxCities",200}}
     });
+    auto own = catalog[0]; catalog.erase(catalog.begin()); catalog.push_back(own); return catalog;
 }
 Json process_request(const std::string& operation, const Json& j) {
     if (!j.is_object()) throw std::invalid_argument("Request must be an object");
@@ -122,10 +123,10 @@ Json process_request(const std::string& operation, const Json& j) {
     if (operation == "solve") return result_json(in,solve(in,j.at("algorithm").get<std::string>(),limits));
     if (operation != "compare") throw std::invalid_argument("Unknown operation");
     const auto selected = j.at("algorithms").get<std::vector<std::string>>();
-    if (selected.empty() || selected.size() > 4 || std::set<std::string>(selected.begin(),selected.end()).size() != selected.size())
-        throw std::invalid_argument("Select 1 to 4 distinct algorithms");
+    if (selected.empty() || selected.size() > 5 || std::set<std::string>(selected.begin(),selected.end()).size() != selected.size())
+        throw std::invalid_argument("Select 1 to 5 distinct algorithms");
     for (const auto& id : selected)
-        if (id != "held_karp" && id != "brute_force" && id != "nearest_neighbor" && id != "two_opt")
+        if (id != "held_karp" && id != "brute_force" && id != "nearest_neighbor" && id != "two_opt" && id != "kenny_recursive")
             throw std::invalid_argument("Unknown algorithm");
     std::vector<TspResult> results;
     for (const auto& id : selected) results.push_back(solve(in,id,limits));

@@ -1,0 +1,168 @@
+.traveler-lab .flight-comparison-visuals {
+  margin: 24px 0;
+}
+.traveler-lab .flight-comparison-chart-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.traveler-lab .flight-comparison-chart-heading h3 {
+  font-size: 21px;
+  margin: 6px 0 0;
+}
+.traveler-lab .flight-comparison-chart-heading label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.traveler-lab .flight-comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.traveler-lab .flight-comparison-chart {
+  background: #0b1622;
+  border: 1px solid #25394a;
+  border-radius: 3px;
+  padding: 16px;
+  min-width: 0;
+}
+.traveler-lab .flight-comparison-chart header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.traveler-lab .flight-comparison-chart h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.traveler-lab .flight-comparison-chart header > span {
+  font:
+    12px Consolas,
+    monospace;
+  color: var(--flight-cyan);
+}
+.traveler-lab .flight-comparison-chart > p {
+  font-size: 12px;
+  color: var(--flight-muted);
+  min-height: 34px;
+  margin: 7px 0 14px;
+}
+.traveler-lab .flight-comparison-bars {
+  display: grid;
+  gap: 12px;
+}
+.traveler-lab button.flight-comparison-bar {
+  display: block;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  width: 100%;
+}
+.traveler-lab button.flight-comparison-bar:hover {
+  background: none;
+}
+.traveler-lab .flight-comparison-bar-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 12px;
+}
+.traveler-lab .flight-comparison-bar-label > span {
+  min-width: 0;
+}
+.traveler-lab .flight-comparison-bar-label i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  border-radius: 1px;
+}
+.traveler-lab .flight-comparison-bar-label strong {
+  font:
+    12px Consolas,
+    monospace;
+  white-space: nowrap;
+  color: var(--flight-text);
+}
+.traveler-lab .flight-comparison-bar svg {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-top: 7px;
+  overflow: visible;
+}
+.traveler-lab .flight-comparison-bar small {
+  font-size: 10px;
+  color: var(--flight-muted);
+}
+.traveler-lab .flight-comparison-axis {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid #304758;
+  margin-top: 14px;
+  padding-top: 5px;
+  font:
+    10px Consolas,
+    monospace;
+  color: #7890a5;
+}
+.traveler-lab .flight-comparison-improvement {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 16px;
+  background: #22c55e08;
+  border: 1px solid #22c55e33;
+  margin-top: 16px;
+}
+.traveler-lab .flight-comparison-improvement p {
+  margin: 7px 0 0;
+  font:
+    14px Consolas,
+    monospace;
+}
+.traveler-lab .flight-comparison-improvement > strong {
+  font:
+    24px Consolas,
+    monospace;
+  color: var(--flight-green);
+  text-align: right;
+}
+.traveler-lab .flight-comparison-improvement small {
+  display: block;
+  font:
+    11px Arial,
+    sans-serif;
+  color: var(--flight-muted);
+  margin-top: 5px;
+}
+.traveler-lab .flight-comparison-table {
+  border-top: 1px solid #304758;
+}
+.traveler-lab .flight-comparison-table summary {
+  color: var(--flight-yellow);
+}
+@media (max-width: 650px) {
+  .traveler-lab .flight-comparison-grid {
+    grid-template-columns: 1fr;
+  }
+  .traveler-lab .flight-comparison-chart-heading,
+  .traveler-lab .flight-comparison-improvement {
+    align-items: start;
+    flex-direction: column;
+  }
+  .traveler-lab .flight-comparison-improvement > strong {
+    text-align: left;
+  }
+  .traveler-lab .flight-comparison-bar-label {
+    font-size: 11px;
+  }
+}

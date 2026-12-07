@@ -4,9 +4,16 @@ interface Props {
   cities: City[];
   distances: number[][];
   mode: InputMode;
+  geographic?: boolean;
   onEdit: (i: number, j: number, value: number) => void;
 }
-export function DistanceMatrix({ cities, distances, mode, onEdit }: Props) {
+export function DistanceMatrix({
+  cities,
+  distances,
+  mode,
+  onEdit,
+  geographic = false,
+}: Props) {
   const [rowPage, setRowPage] = useState(0);
   const [columnPage, setColumnPage] = useState(0);
   const pages = Math.max(1, Math.ceil(cities.length / 20));
@@ -19,8 +26,9 @@ export function DistanceMatrix({ cities, distances, mode, onEdit }: Props) {
     <section className="tsp-panel">
       <h2>Matriz de distancias</h2>
       <p className="tsp-muted">
-        Unidades genéricas. La diagonal es cero; editar una celda actualiza su
-        simétrica.{" "}
+        {geographic
+          ? "Distancias geográficas aproximadas en km. Matriz de solo lectura."
+          : "Unidades genéricas. La diagonal es cero; editar una celda actualiza su simétrica."}{" "}
         {cities.length > 20 && "Vista paginada en bloques de 20 ciudades."}
       </p>
       {pages > 1 && (

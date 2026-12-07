@@ -4,6 +4,7 @@
 #include "traveler/algorithms/brute_force.hpp"
 #include "traveler/algorithms/nearest_neighbor.hpp"
 #include "traveler/algorithms/two_opt.hpp"
+#include "traveler/algorithms/kenny_recursive.hpp"
 #include "traveler/utils/validator.hpp"
 #include "traveler/utils/resources.hpp"
 #include <stdexcept>
@@ -15,7 +16,7 @@ TspResult solve(const TspInstance& in, const std::string& algorithm, const Limit
     if (algorithm == "held_karp") solver = held_karp;
     else if (algorithm == "brute_force") solver = brute_force;
     else if (algorithm == "nearest_neighbor") solver = nearest_neighbor;
-    else if (algorithm == "two_opt") solver = two_opt;
+    else if (algorithm == "two_opt") solver = two_opt; else if (algorithm == "kenny_recursive") solver = kenny_recursive;
     else throw std::invalid_argument("Unknown algorithm");
     TspResult preflight; preflight.algorithm = algorithm;
     preflight.memoryBudgetBytes = limits.memoryBudgetBytes; preflight.totalMemoryBudgetBytes = limits.totalMemoryBudgetBytes;

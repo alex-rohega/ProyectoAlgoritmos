@@ -14,6 +14,7 @@ add_library(traveler_core
     src/traveler/algorithms/brute_force.cpp
     src/traveler/algorithms/nearest_neighbor.cpp
     src/traveler/algorithms/two_opt.cpp
+    src/traveler/algorithms/kenny_recursive.cpp
     src/traveler/utils/validator.cpp
     src/traveler/utils/distance_matrix.cpp
     src/traveler/utils/generator.cpp
@@ -58,6 +59,9 @@ target_link_libraries(proyecto_server PRIVATE Threads::Threads traveler_core)
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(traveler_kenny_tests tests/traveler/kenny_tests.cpp)
+    target_link_libraries(traveler_kenny_tests PRIVATE traveler_core)
+    add_test(NAME traveler_kenny COMMAND traveler_kenny_tests)
     add_executable(traveler_stabilization_tests tests/traveler/stabilization_tests.cpp)
     target_link_libraries(traveler_stabilization_tests PRIVATE traveler_benchmark_lib)
     add_test(NAME traveler_stabilization COMMAND traveler_stabilization_tests)

@@ -18,6 +18,7 @@ const names: Record<string, string> = {
   brute_force: "Brute Force",
   nearest_neighbor: "Nearest Neighbor",
   two_opt: "NN + 2-Opt",
+  kenny_recursive: 'Kenny Recursive',
 };
 const finite = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value);
@@ -158,6 +159,7 @@ export function Plot({
   );
 }
 export function ExperimentCharts({ rows }: { rows: ExperimentRow[] }) {
+  const [family, setFamily] = useState("performance");
   const [log, setLog] = useState(false),
     [stat, setStat] = useState<"median" | "mean">("median");
   const [memory, setMemory] = useState("estimated_auxiliary_memory_bytes"),
@@ -262,6 +264,22 @@ export function ExperimentCharts({ rows }: { rows: ExperimentRow[] }) {
   };
   return (
     <>
+      <nav className="flight-chart-tabs" aria-label="Gráficas experimentales">
+        {Object.entries({
+          performance: "Rendimiento",
+          quality: "Calidad",
+          memory: "Memoria",
+          complexity: "Complejidad",
+        }).map(([id, label]) => (
+          <button
+            key={id}
+            aria-pressed={family === id}
+            onClick={() => setFamily(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
       <div className="tsp-panel tsp-fields">
         <label>
           Estadístico de tiempo
@@ -285,22 +303,26 @@ export function ExperimentCharts({ rows }: { rows: ExperimentRow[] }) {
         </label>
       </div>
       <div className="tsp-experiment-charts">
-        <Plot
-          title="1 · Tiempo de ejecución"
-          unit="ms reales (solo completados válidos)"
-          series={times}
-          log={log}
-        />
-        <Plot
-          title="2 · Calidad de las soluciones"
-          unit="% de error al óptimo; media por instancia"
-          series={make(
-            "optimality_gap_percent",
-            ids.filter((id) => ["nearest_neighbor", "two_opt"].includes(id)),
-            true,
-          )}
-        />
-        <section>
+        <section hidden={family !== "performance"}>
+          <Plot
+            title="1 · Tiempo de ejecución"
+            unit="ms reales (solo completados válidos)"
+            series={times}
+            log={log}
+          />
+        </section>
+        <section hidden={family !== "quality"}>
+          <Plot
+            title="2 · Calidad de las soluciones"
+            unit="% de error al óptimo; media por instancia"
+            series={make(
+              "optimality_gap_percent",
+              ids.filter((id) => ["nearest_neighbor", "two_opt", "kenny_recursive"].includes(id)),
+              true,
+            )}
+          />
+        </section>
+        <section hidden={family !== "memory"}>
           <label>
             Medida de memoria
             <select value={memory} onChange={(e) => setMemory(e.target.value)}>
@@ -332,7 +354,7 @@ export function ExperimentCharts({ rows }: { rows: ExperimentRow[] }) {
             series={make(memory)}
           />
         </section>
-        <section>
+        <section hidden={family !== "quality"}>
           <Plot
             title="4 · Mejora de 2-Opt: distancias"
             unit="unidades de distancia; media por instancia"
@@ -353,7 +375,7 @@ export function ExperimentCharts({ rows }: { rows: ExperimentRow[] }) {
             series={make("improvement_percent", ["two_opt"], true)}
           />
         </section>
-        <section>
+        <section hidden={family !== "complexity"}>
           <label>
             Unidad de operación
             <select
@@ -375,7 +397,7 @@ export function ExperimentCharts({ rows }: { rows: ExperimentRow[] }) {
             )}
           />
         </section>
-        <section>
+        <section hidden={family !== "complexity"}>
           <label>
             Función teórica
             <select value={theory} onChange={(e) => setTheory(e.target.value)}>
