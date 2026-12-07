@@ -5,11 +5,15 @@ export function FlightModal({
   onClose,
   children,
   wide = false,
+  eyebrow = "TRAVELER / CONTROL CENTER",
+  className = "",
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
   wide?: boolean;
+  eyebrow?: string;
+  className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -24,9 +28,10 @@ export function FlightModal({
   return (
     <dialog
       ref={ref}
-      className={`flight-modal ${wide ? "wide" : ""}`}
+      className={`flight-modal ${wide ? "wide" : ""} ${className}`}
       onCancel={(e) => {
         e.preventDefault();
+        e.stopPropagation();
         onClose();
       }}
       onClick={(e) => {
@@ -36,7 +41,7 @@ export function FlightModal({
     >
       <header>
         <div>
-          <span className="flight-kicker">TRAVELER / CONTROL CENTER</span>
+          <span className="flight-kicker">{eyebrow}</span>
           <h2>{title}</h2>
         </div>
         <button onClick={onClose} aria-label="Cerrar ventana">

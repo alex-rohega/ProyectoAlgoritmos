@@ -1,6 +1,9 @@
 import { Algorithm, Comparison, Result } from "../../types/traveler";
 import { formatNumber } from "./formatNumber";
 import { ComparisonCharts } from "./ComparisonCharts";
+import { lazy, Suspense, useState } from "react";
+import "./algorithm-source.css";
+const AlgorithmSourceModal = lazy(() => import("./AlgorithmSourceModal"));
 export function ComparisonTable({
   comparison,
   algorithms,
@@ -12,6 +15,9 @@ export function ComparisonTable({
   onSelect: (r: Result) => void;
   unit?: string;
 }) {
+  const [sourceAlgorithm, setSourceAlgorithm] = useState<Algorithm | null>(
+    null,
+  );
   const name = (id: string | null) =>
     algorithms.find((a) => a.id === id)?.name ?? "—";
   return (
@@ -62,10 +68,50 @@ export function ComparisonTable({
                   <td>
                     <button onClick={() => onSelect(r)}>
                       {name(r.algorithm)}
-                    {r.algorithm === 'kenny_recursive' && <span className="flight-kicker"> · Algoritmo propio</span>}
+                      {r.algorithm === "kenny_recursive" && (
+                        <span className="flight-kicker">
+                          {" "}
+                          · Algoritmo propio
+                        </span>
+                      )}
+                    </button>
+                    <button
+                      className="flight-source-eye"
+                      title="Ver código fuente"
+                      aria-label={`Ver código fuente de ${name(r.algorithm)}`}
+                      onClick={() => {
+                        const entry = algorithms.find(
+                          (a) => a.id === r.algorithm,
+                        );
+                        if (entry) setSourceAlgorithm(entry);
+                      }}
+                    >
+                      <svg
+                        width="17"
+                        height="17"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                        />
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="3"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                        />
+                      </svg>
                     </button>
                     <small>
-                    {r.algorithm === 'kenny_recursive' ? 'Proyecto · ' : 'Referencia · '}
+                      {r.algorithm === "kenny_recursive"
+                        ? "Proyecto · "
+                        : "Referencia · "}
                       {r.isOptimal
                         ? "Óptimo demostrado"
                         : algorithms.find((a) => a.id === r.algorithm)
@@ -95,6 +141,14 @@ export function ComparisonTable({
           </table>
         </div>
       </details>
+      {sourceAlgorithm && (
+        <Suspense fallback={<p role="status">Cargando código fuente…</p>}>
+          <AlgorithmSourceModal
+            algorithm={sourceAlgorithm}
+            onClose={() => setSourceAlgorithm(null)}
+          />
+        </Suspense>
+      )}
     </section>
   );
 }
