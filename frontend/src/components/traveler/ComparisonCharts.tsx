@@ -11,9 +11,6 @@ import type { ComparisonMetric } from "./comparisonMetrics";
 import { formatNumber } from "./formatNumber";
 const colors: Record<AlgorithmId, string> = {
   held_karp: "#facc15",
-  brute_force: "#a78bfa",
-  nearest_neighbor: "#22d3ee",
-  two_opt: "#22c55e",
   kenny_recursive: '#fb923c',
 };
 function Bars({
@@ -165,10 +162,6 @@ export function ComparisonCharts({
     )
       ? 1024 * 1024
       : 1024;
-  const twoOpt = comparison.results.find(
-    (r) => r.algorithm === "two_opt" && r.isValid,
-  );
-  const initial = twoOpt?.metrics.initialDistance;
   return (
     <div className="flight-comparison-visuals">
       <div className="flight-comparison-chart-heading">
@@ -223,32 +216,6 @@ export function ComparisonCharts({
           onSelect={onSelect}
         />
       </div>
-      {twoOpt &&
-        !comparison.experimentalInconsistency &&
-        typeof initial === "number" &&
-        Number.isFinite(initial) &&
-        initial >= 0 &&
-        twoOpt.totalDistance !== null && (
-          <div className="flight-comparison-improvement">
-            <div>
-              <span className="flight-kicker">
-                NN + 2-OPT / ANTES Y DESPUÉS
-              </span>
-              <p>
-                De {formatNumber(initial)} a{" "}
-                <b>
-                  {formatNumber(twoOpt.totalDistance)} {unit}
-                </b>
-              </p>
-            </div>
-            <strong>
-              {comparison.twoOptImprovementPercent === null
-                ? "—"
-                : `${formatNumber(comparison.twoOptImprovementPercent)} %`}
-              <small>reducción sobre su ruta NN inicial</small>
-            </strong>
-          </div>
-        )}
       <p className="tsp-muted">
         Cada gráfico tiene su propia escala. Haz clic en un algoritmo para ver
         su resultado en el mapa. «—» indica un dato no aplicable; no equivale a

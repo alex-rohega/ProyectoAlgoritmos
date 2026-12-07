@@ -2,7 +2,7 @@ import { useState } from "react";
 import { describe } from "./importResults";
 import type { ExperimentRow } from "./importResults";
 type Point = { x: number; y: number | null };
-type Series = { name: string; points: Point[]; dashed?: boolean };
+type Series = { name: string; points: Point[]; dashed?: boolean; color?:string };
 const palette = [
   "#f59e0b",
   "#38bdf8",
@@ -117,7 +117,7 @@ export function Plot({
                     <polyline
                       key={index}
                       fill="none"
-                      stroke={palette[i % palette.length]}
+                      stroke={s.color ?? palette[i % palette.length]}
                       strokeWidth="2"
                       strokeDasharray={s.dashed ? "6 4" : undefined}
                       points={segment
@@ -131,7 +131,7 @@ export function Plot({
                     cx={x(p.x)}
                     cy={y(p.y!)}
                     r="3.5"
-                    fill={palette[i % palette.length]}
+                    fill={s.color ?? palette[i % palette.length]}
                   >
                     <title>
                       {s.name}: n={p.x}, {p.y} {unit}
@@ -150,7 +150,7 @@ export function Plot({
       )}
       <div className="tsp-chart-legend">
         {series.map((s, i) => (
-          <span key={s.name} style={{ color: palette[i % palette.length] }}>
+          <span key={s.name} style={{ color: s.color ?? palette[i % palette.length] }}>
             {s.dashed ? "┄" : "●"} {s.name}
           </span>
         ))}
@@ -211,6 +211,7 @@ export function ExperimentCharts({ rows }: { rows: ExperimentRow[] }) {
   const make = (field: string, selected = ids, balanced = false): Series[] =>
     selected.map((id) => ({
       name: names[id] ?? id,
+      color:id==="held_karp"?"#facc15":id==="kenny_recursive"?"#fb923c":undefined,
       points: sizes.map((n) => ({
         x: n,
         y: aggregate(groupFor(id, n), field, balanced),
@@ -243,6 +244,7 @@ export function ExperimentCharts({ rows }: { rows: ExperimentRow[] }) {
     const id = ids[i];
     return {
       name: `${names[id]} · teoría normalizada`,
+      color:s.color,
       dashed: true,
       points: s.points.map((p) => {
         if (!anchor || p.y === null) return { x: p.x, y: null };
@@ -258,9 +260,9 @@ export function ExperimentCharts({ rows }: { rows: ExperimentRow[] }) {
   const units: Record<string, string> = {
     states_evaluated: "estados DP",
     transitions_evaluated: "transiciones DP",
-    permutations_evaluated: "permutaciones",
-    candidate_evaluations: "candidatos NN",
-    swaps_evaluated: "intercambios 2-Opt",
+    candidate_evaluations: "candidatos del vecino más cercano recursivo",
+    ...(ids.includes("brute_force")?{permutations_evaluated:"permutaciones históricas"}:{}),
+    ...(ids.includes("two_opt")?{swaps_evaluated:"intercambios 2-Opt históricos"}:{}),
   };
   return (
     <>
@@ -317,7 +319,7 @@ export function ExperimentCharts({ rows }: { rows: ExperimentRow[] }) {
             unit="% de error al óptimo; media por instancia"
             series={make(
               "optimality_gap_percent",
-              ids.filter((id) => ["nearest_neighbor", "two_opt", "kenny_recursive"].includes(id)),
+              ids,
               true,
             )}
           />
@@ -354,7 +356,7 @@ export function ExperimentCharts({ rows }: { rows: ExperimentRow[] }) {
             series={make(memory)}
           />
         </section>
-        <section hidden={family !== "quality"}>
+        {ids.includes("two_opt")&&<section hidden={family !== "quality"}>
           <Plot
             title="4 · Mejora de 2-Opt: distancias"
             unit="unidades de distancia; media por instancia"
@@ -374,7 +376,7 @@ export function ExperimentCharts({ rows }: { rows: ExperimentRow[] }) {
             unit="% de mejora; media por instancia"
             series={make("improvement_percent", ["two_opt"], true)}
           />
-        </section>
+        </section>}
         <section hidden={family !== "complexity"}>
           <label>
             Unidad de operación
@@ -402,11 +404,11 @@ export function ExperimentCharts({ rows }: { rows: ExperimentRow[] }) {
             Función teórica
             <select value={theory} onChange={(e) => setTheory(e.target.value)}>
               <option value="expected">
-                Propia de cada algoritmo; 2-Opt con pasadas observadas
+                Propia de cada algoritmo
               </option>
               <option value="n2">n²</option>
               <option value="dp">n² · 2ⁿ</option>
-              <option value="factorial">n!</option>
+              {ids.includes("brute_force")&&<option value="factorial">n! (histórico)</option>}
             </select>
           </label>
           <Plot
@@ -417,7 +419,7 @@ export function ExperimentCharts({ rows }: { rows: ExperimentRow[] }) {
           />
           <p className="tsp-muted">
             Líneas discontinuas: funciones de crecimiento, no tiempos reales ni
-            predicciones. Las pasadas de 2-Opt son observadas.
+            predicciones.
           </p>
         </section>
       </div>

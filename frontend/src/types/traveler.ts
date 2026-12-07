@@ -1,5 +1,5 @@
-export type AlgorithmId =
-  "held_karp" | "brute_force" | "nearest_neighbor" | "two_opt" | "kenny_recursive";
+export const ACTIVE_ALGORITHM_IDS = ["held_karp", "kenny_recursive"] as const;
+export type AlgorithmId = typeof ACTIVE_ALGORITHM_IDS[number];
 export type InputMode = "coordinates" | "matrix";
 export interface City {
   id: number;
@@ -27,7 +27,6 @@ export interface Instance {
 }
 export interface Limits {
   timeBudgetMs: number;
-  maxPasses: number;
 }
 export interface Result {
   algorithm: AlgorithmId;
@@ -57,7 +56,6 @@ export interface Comparison {
   fastestAlgorithm: AlgorithmId | null;
   bestAlgorithm: AlgorithmId | null;
   optimalDistance: number | null;
-  twoOptImprovementPercent: number | null;
   experimentalInconsistency?: boolean;
 }
 export interface Generation {

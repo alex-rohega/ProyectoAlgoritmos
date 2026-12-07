@@ -21,7 +21,7 @@ namespace {
 Json metadata() {
     Json j = {{"compiler",__VERSION__},{"cplusplus",__cplusplus},{"build_mode",TRAVELER_BUILD_MODE},{"sanitizers",TRAVELER_SANITIZERS},
         {"implementation_version","traveler-phase2.1-1"},{"numeric_policy","8*gamma_(additions+2)*scale; equivalent optimality gaps are zero; significant lower costs invalidate reference"},
-        {"estimated_memory_policy","nominal vector payloads and headers; nominal libstdc++ hash nodes/buckets for 2-Opt; excludes allocator metadata, stack bookkeeping, HTTP, JSON and shared input matrix"},
+        {"estimated_memory_policy","nominal vector payloads and headers; Kenny includes a nominal 128 bytes per recursion level; excludes allocator metadata, HTTP, JSON and shared input matrix; not measured RSS"},
         {"clock_period_numerator",Clock::period::num},{"clock_period_denominator",Clock::period::den},{"cpu_model",nullptr},{"ram_available_bytes",nullptr},
         {"memory_method","optional separate Linux fork + wait4 ru_maxrss; process RSS including inherited baseline, not exclusive auxiliary memory"}};
     const auto now = std::time(nullptr); char date[64]; std::strftime(date,sizeof(date),"%Y-%m-%dT%H:%M:%SZ",std::gmtime(&now)); j["date_utc"] = date;
@@ -43,7 +43,7 @@ Json configuration(const Config& c) {
         {"batch_size",c.batchSize},{"start_index",c.startIndex},{"time_budget_ms",c.limits.timeBudgetMs},{"memory_budget_bytes",c.limits.memoryBudgetBytes},
         {"total_memory_budget_bytes",c.limits.totalMemoryBudgetBytes ? Json(*c.limits.totalMemoryBudgetBytes) : Json(nullptr)},
         {"memory_budget_semantics","existing per-component cap; optional independent combined matrix+auxiliary cap"},
-        {"held_karp_limit",c.limits.heldKarpCities},{"brute_force_limit",c.limits.bruteForceCities},{"max_passes",c.limits.maxPasses},
+        {"held_karp_limit",c.limits.heldKarpCities},
         {"total_budget_ms",c.totalBudgetMs},{"measure_memory",c.measureMemory},{"output",c.output.string()}};
 }
 Json sample(const Config& c, const Exporter& out, const TspInstance* in, const Scenario& scenario, int n, std::uint32_t seed, int instanceNumber, int repetition, const TspResult& r, int internal, double timeBudget) {
@@ -58,25 +58,11 @@ Json sample(const Config& c, const Exporter& out, const TspInstance* in, const S
     try { const auto e = estimate_resources(static_cast<std::size_t>(n),r.algorithm); row["estimated_auxiliary_memory_bytes"] = e.auxiliaryBytes; row["matrix_memory_bytes"] = e.matrixBytes;
         row["estimated_total_memory_bytes"] = e.totalBytes;
         if (r.algorithm == "held_karp") { row["subsets"] = e.subsets; row["dp_table_bytes"] = e.dpBytes; row["predecessor_table_bytes"] = e.predecessorBytes; }
-    } catch (const std::invalid_argument&) { row["matrix_memory_bytes"] = estimate_resources(static_cast<std::size_t>(n),"nearest_neighbor").matrixBytes; }
+    } catch (const std::invalid_argument&) { row["matrix_memory_bytes"] = estimate_resources(static_cast<std::size_t>(n),"kenny_recursive").matrixBytes; }
     row["input_matrix_memory_bytes"] = row["matrix_memory_bytes"];
     if (internal == 0 || r.status == "skipped") return row;
     if (r.algorithm == "held_karp") { row["states_evaluated"] = r.metrics.statesEvaluated; row["transitions_evaluated"] = r.metrics.transitionsEvaluated; }
-    if (r.algorithm == "brute_force") {
-        row["permutations_evaluated"] = r.metrics.permutationsEvaluated; row["theoretical_permutations"] = r.metrics.theoreticalPermutations;
-        if (r.metrics.theoreticalPermutations) row["exploration_percent"] = 100.0*r.metrics.permutationsEvaluated/r.metrics.theoreticalPermutations;
-    }
-    if (r.algorithm == "kenny_recursive" || r.algorithm == "nearest_neighbor" || r.algorithm == "two_opt") row["candidate_evaluations"] = r.metrics.candidateEvaluations;
-    if (r.algorithm == "two_opt") {
-        row["passes"] = r.metrics.passes; row["swaps_evaluated"] = r.metrics.swapsEvaluated; row["swaps_accepted"] = r.metrics.swapsAccepted;
-        row["numerical_restorations"] = r.metrics.numericalRestorations;
-        row["nearest_neighbor_time_ms"] = r.metrics.initialTimeMs; row["optimization_time_ms"] = r.metrics.optimizationTimeMs;
-        if (r.isValid) {
-            row["initial_distance"] = r.metrics.initialDistance; row["improvement_absolute"] = r.metrics.improvementAbsolute;
-            auto p = numeric::percent(static_cast<long double>(r.metrics.initialDistance)-r.totalDistance,r.metrics.initialDistance);
-            row["improvement_percent"] = p ? Json(*p) : Json(nullptr);
-        }
-    }
+    if (r.algorithm == "kenny_recursive") row["candidate_evaluations"] = r.metrics.candidateEvaluations;
     return row;
 }
 }
@@ -88,7 +74,7 @@ Json run(const Config& c) {
     auto remaining = [&] { return c.totalBudgetMs-milliseconds(begin,Clock::now()); };
     for (int n : c.sizes) for (const auto& scenario : scenarios(c.distributions)) for (auto seed : c.seeds) {
         ++instanceNumber; std::optional<TspInstance> instance; std::string preparationFailure, preparationCode = "experiment_budget";
-        const auto matrixBytes = estimate_resources(static_cast<std::size_t>(n),"nearest_neighbor").matrixBytes;
+        const auto matrixBytes = estimate_resources(static_cast<std::size_t>(n),"kenny_recursive").matrixBytes;
         if (remaining() <= 0) preparationFailure = "Total experiment time budget exhausted";
         else if (matrixBytes > c.limits.memoryBudgetBytes) { preparationFailure = "Input matrix exceeds memory budget before allocation"; preparationCode = "matrix_memory_limit"; }
         else if (c.limits.totalMemoryBudgetBytes && matrixBytes > *c.limits.totalMemoryBudgetBytes) { preparationFailure = "Input matrix exceeds total memory budget before allocation"; preparationCode = "total_memory_limit"; }

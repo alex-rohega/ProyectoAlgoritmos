@@ -9,15 +9,16 @@ export const DIALOGUES: readonly (readonly string[])[] = [
     'Imaginá que tengo una lista de ciudades alrededor del mundo y conozco la distancia que existe entre cada una de ellas.',
     'Necesito salir de una ciudad, visitar todos los destinos exactamente una vez y, cuando termine, regresar al mismo lugar desde donde comencé.',
     'Pero aquí viene lo interesante: quiero que encontrés la ruta más corta posible. No tiene sentido gastar una fortuna en combustible si podemos encontrar un recorrido mejor.',
-    'Para resolverlo, tendrás varios algoritmos a tu disposición. Algunos encontrarán la solución óptima, mientras que otros buscarán una buena solución en menos tiempo.',
-    'Tu misión será comparar sus resultados y descubrir cuál conviene utilizar dependiendo de la cantidad de ciudades, la distancia recorrida y el tiempo que necesitan para resolver el problema.',
+    'Para resolver este problema tendrás dos algoritmos a tu disposición: Held-Karp, reconocido por su capacidad de encontrar la ruta óptima, y Kenny Recursive, una implementación recursiva desarrollada para este proyecto.',
+    'Quiero que compares ambos algoritmos y descubrás cuál ofrece el mejor equilibrio entre la distancia recorrida, el tiempo de ejecución y los recursos computacionales.',
+    'No siempre el algoritmo más rápido encuentra la mejor ruta. ¡Demostrame qué tan bueno es tu algoritmo!',
   ],
   ['En lo que vos resolvés eso, andaré en mi avión privado por el mundo para ver si funciona.', '¡Suerte! Y procurá que mi ruta sea más corta que tu explicación.'],
   [],
 ];
 export const SCENE_LEAD = [13.4, 1.1, 4.6, 0.8, 6.8, 12] as const;
 export const BOARDING={walkStart:1.4,walkEnd:12.4,stairsStart:13.1,stepDuration:.58,entryStart:17.8,entryEnd:18.7,doorClose:19,end:20.1} as const;
-export const ALGORITHM_NAMES = ['Held-Karp', 'Brute Force', 'Nearest Neighbor', 'Nearest Neighbor + 2-Opt', 'Kenny Recursive'];
+export const ALGORITHM_NAMES = ['Held-Karp', 'Kenny Recursive'];
 export const clamp = (n: number, min = 0, max = 1) => Math.min(max, Math.max(min, n));
 export const smooth = (n: number) => { const p = clamp(n); return p * p * (3 - 2 * p); };
 export const easeOut = (n: number) => 1 - (1 - clamp(n)) ** 3;

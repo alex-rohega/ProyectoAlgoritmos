@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { describe, parseExperiment } from "./importResults";
+import {
+  describe,
+  parseExperiment,
+  currentExperimentRows,
+  isCurrentAlgorithm,
+} from "./importResults";
 import type { ExperimentData, ExperimentRow } from "./importResults";
 import { ExperimentCharts } from "./ExperimentCharts";
 import { formatNumber } from "../formatNumber";
@@ -9,6 +14,7 @@ export function ExperimentLab() {
   const [data, setData] = useState<ExperimentData | null>(null),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(false);
+  const [showHistorical, setShowHistorical] = useState(false);
   const [originals, setOriginals] = useState<File[]>([]),
     [links, setLinks] = useState<{ name: string; url: string }[]>([]);
   const [filters, setFilters] = useState({
@@ -29,12 +35,12 @@ export function ExperimentLab() {
   }, [originals]);
   const rows = useMemo(
     () =>
-      data?.rows.filter((row) =>
+      (data ? currentExperimentRows(data.rows, showHistorical) : []).filter((row) =>
         Object.entries(filters).every(
           ([key, value]) => value === "all" || String(row[key]) === value,
         ),
-      ) ?? [],
-    [data, filters],
+      ),
+    [data, filters, showHistorical],
   );
   const summary = useMemo(() => {
     const groups = new Map<string, ExperimentRow[]>();
@@ -101,6 +107,7 @@ export function ExperimentLab() {
         }
       }
       setData(parsed);
+      setShowHistorical(false);
       setOriginals(input);
       setFilters({
         algorithm: "all",
@@ -161,6 +168,24 @@ export function ExperimentLab() {
       </div>
       {data && (
         <>
+          {data.rows.some((row) => !isCurrentAlgorithm(row.algorithm)) && (
+            <p className="tsp-muted" role="status">
+              Experimento histórico. Por defecto se muestran Held-Karp y Kenny Recursive;
+              los datos originales se conservan completos.{" "}
+              <label>
+                <input
+                  type="checkbox"
+                  checked={showHistorical}
+                  onChange={(e) => {
+                    setShowHistorical(e.target.checked);
+                    setFilters({ ...filters, algorithm: "all" });
+                    setPage(0);
+                  }}
+                />{" "}
+                Mostrar algoritmos retirados (histórico)
+              </label>
+            </p>
+          )}
           <div
             className="flight-result-strip"
             aria-label="Resumen experimental"
@@ -217,7 +242,7 @@ export function ExperimentLab() {
                     }}
                   >
                     <option value="all">Todos</option>
-                    {[...new Set(data.rows.map((r) => String(r[key])))]
+                    {[...new Set(currentExperimentRows(data.rows,showHistorical).map((r) => String(r[key])))]
                       .sort((a, b) =>
                         key === "city_count" ||
                         key === "seed" ||

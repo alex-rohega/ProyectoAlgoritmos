@@ -1,14 +1,13 @@
 # Laboratorio experimental C++
 
-`traveler_benchmark` enlaza `traveler_core` directamente. No necesita servidor, frontend, navegador, Internet ni base de datos. Solo existen los cuatro algoritmos originales; Held-Karp sigue siendo el principal. El código de configuración, escenarios, medición, memoria, estadísticas y exportación está en `backend/src/traveler/benchmark` y no se enlaza al servidor.
+`traveler_benchmark` enlaza `traveler_core` directamente. No necesita servidor, frontend, navegador, Internet ni base de datos. Solo ejecuta Held-Karp y Kenny Recursive; Held-Karp sigue siendo el predeterminado y la referencia exacta. El código de configuración, escenarios, medición, memoria, estadísticas y exportación está en `backend/src/traveler/benchmark` y no se enlaza al servidor.
 
 ## Perfiles separados
 
 | Recurso | Web | Experimental (solo CLI) |
 | --- | ---: | ---: |
 | Held-Karp | 18 ciudades | 22 ciudades |
-| Brute Force | 11 ciudades | 13 ciudades |
-| Heurísticas / matriz | 200 ciudades | 2000 ciudades |
+| Kenny Recursive / matriz | 200 ciudades | 2000 ciudades |
 | Tiempo por ejecución interna | ≤5000 ms | ≤30000 ms |
 | Presupuesto de memoria configurado | ≤64 MiB | ≤512 MiB |
 
@@ -28,7 +27,7 @@ cmake --build backend/build --parallel
 ctest --test-dir backend/build --output-on-failure
 ./backend/build/traveler_benchmark --help
 ./backend/build/traveler_benchmark \
-  --algorithms held_karp,brute_force,nearest_neighbor,two_opt \
+  --algorithms held_karp,kenny_recursive \
   --sizes 5,8,10 --distributions uniform,circular,clusters \
   --seeds 42,43 --repetitions 3 --warmup 1 \
   --timeout-ms 5000 --output results/traveler
@@ -36,7 +35,7 @@ ctest --test-dir backend/build --output-on-failure
 
 Presets: `--profile quick` usa el plan pequeño anterior; `standard` usa tamaños 5,8,10,11,12,15,18,50,100,200, cinco semillas, diez repeticiones y dos calentamientos; `extended` añade 20,22,500,1000,2000, diez semillas y veinte repeticiones. Standard/Extended incluyen los siete escenarios y las seis escalas del escenario scaled. **Extended no se ejecuta al compilar ni en CTest.** Los argumentos explícitos reemplazan las listas y parámetros del preset.
 
-Otras opciones: `--execution-profile web|experimental`, `--total-budget-ms`, `--memory-mib`, `--max-passes`, `--start-index`, `--batch-size`, `--measure-memory`. Límites de planificación: hasta 1000 repeticiones, 100 calentamientos, 100 ejecuciones internas por muestra y dos millones de ejecuciones internas en el plan conservador estimado. Dividir estudios mayores. Las listas vacías, duplicadas, desconocidas y números fuera de rango se rechazan.
+Otras opciones: `--execution-profile web|experimental`, `--total-budget-ms`, `--memory-mib`, `--start-index`, `--batch-size`, `--measure-memory`. Límites de planificación: hasta 1000 repeticiones, 100 calentamientos, 100 ejecuciones internas por muestra y dos millones de ejecuciones internas en el plan conservador estimado. Dividir estudios mayores. Las listas vacías, duplicadas, desconocidas y números fuera de rango se rechazan.
 
 Para tamaños fuera del límite de un algoritmo, se guarda `skipped` y su motivo, incluso si otros algoritmos sí ejecutan esa instancia. Los presupuestos globales agotados generan registros omitidos; la generación no se inicia cuando ya no queda presupuesto. La finalización y exportación pueden extender el tiempo de pared por encima del presupuesto cooperativo de trabajo. No se ejecutan algoritmos paralelamente.
 
@@ -59,7 +58,7 @@ Cada ejecución crea `results/traveler/experiment_<microsegundos>_<nonce>/`, sin
 - `summary_results.csv`: agrupación por algoritmo, n, distribución y escala; conteos, estadísticas temporales, calidad equilibrada por instancia y tasas de validez/optimalidad.
 - `quality_results.csv`: estadísticos por instancia y algoritmo, para separar repetibilidad de variabilidad entre instancias.
 - `memory_results.csv`: auxiliar estimada, matriz, pico RSS opcional y estado de esa medición separada.
-- `complexity_results.csv`: conteos con unidades diferentes, n², log(n²·2ⁿ), log(n!) y (pasadas+1)n². Se guardan logaritmos para evitar overflow factorial/exponencial en n grande.
+- `complexity_results.csv`: estados/transiciones DP, candidatos recursivos, n² y log(n²·2ⁿ). La referencia exponencial se guarda logarítmicamente para evitar overflow.
 - `instances.json`: ciudades, matriz completa, origen, escenario, escala, semilla y clasificación métrica. Si no se pudo generar por presupuesto, lo indica y conserva parámetros para reconstrucción.
 - `configuration.json`, `metadata.json`: configuración completa y entorno observado, sin inventar información ausente.
 - `experiment.log`: progreso, calentamientos, estados, motivos e inconsistencias.
@@ -83,8 +82,8 @@ node --test frontend/tests/benchmark-import.test.mjs
 
 En `/traveler`, abrir **Experimentación** e importar `results.json`, o `raw_results.csv` junto con `configuration.json` y `metadata.json`. La importación funciona sin backend y no sube archivos a ningún servicio. Se validan esquema, tipos, rutas declaradas válidas, estados, referencias y límites de 50 MiB por archivo / 100000 filas. Para archivos mayores, dividir las entradas. No se afirma que importar un CSV pruebe matemáticamente su procedencia o su costo: la validación numérica de la matriz se hizo en C++ y el visor comprueba estructura/coherencia.
 
-Hay filtros de algoritmo, tamaño, distribución, semilla y escala. Las seis familias de gráficas muestran tiempos reales; gaps conocidos; memoria estimada o RSS medido por separado; mejora 2-Opt; conteos con su unidad; y curvas teóricas normalizadas. Las curvas discontinuas no son tiempos reales ni predicciones. Los originales se descargan sin cambios. Los ceros no se dibujan en escala logarítmica y se avisa de ello; valores desconocidos no se convierten en cero.
+Hay filtros de algoritmo, tamaño, distribución, semilla y escala. Las gráficas muestran tiempos reales; gaps conocidos; memoria estimada o RSS medido por separado; conteos con su unidad; y curvas teóricas normalizadas. Por defecto hay solo dos series, conservando sus colores. Los archivos históricos se identifican y se conservan íntegros; al habilitar sus algoritmos retirados se pueden revisar también las gráficas antiguas aplicables. Las curvas discontinuas no son tiempos reales ni predicciones. Los originales se descargan sin cambios. Los ceros no se dibujan en escala logarítmica y se avisa de ello; valores desconocidos no se convierten en cero.
 
 El selector de memoria separa matriz, auxiliar, total estimado y RSS. El importador conserva archivos anteriores: normaliza omisiones antiguas `skipped/finished` a `not_started` y tiempos a nulo, guardando los valores reportados; gaps negativos antiguos se conservan como evidencia pero quedan excluidos de calidad hasta revalidarlos con C++. Los archivos nuevos que afirman un gap válido negativo se rechazan. Se validan alias/suma de memoria y presupuestos combinados de ejecuciones iniciadas.
 
-La suite adicional `traveler_stabilization` cubre gaps, memoria, estados y exportaciones. Su modo `--verify <directorios...> --report <archivo.json>` reconstruye recorridos desde matrices e IDs exportados, comprueba exactos, no empeoramiento de 2-Opt, gaps negativos, memoria, estados, coincidencia CSV/JSON y medias/medianas temporales sin invocar el solver, validador de rutas ni estadísticas de producción. La evidencia de esta fase está en `traveler-final-validation.md`.
+La suite adicional `traveler_stabilization` cubre gaps, memoria, estados y exportaciones. Su modo `--verify <directorios...> --report <archivo.json>` reconstruye recorridos desde matrices e IDs exportados, comprueba exactos, no empeoramiento histórico de 2-Opt (solo lectura de archivos antiguos), gaps negativos, memoria, estados, coincidencia CSV/JSON y medias/medianas temporales sin invocar el solver, validador de rutas ni estadísticas de producción. La evidencia de esta fase está en `traveler-final-validation.md`.

@@ -46,12 +46,6 @@ export default function AlgorithmSourceModal({
         <span>Tiempo {algorithm.timeComplexity}</span>
         <span>Espacio auxiliar {algorithm.spaceComplexity}</span>
       </div>
-      {algorithm.id === "two_opt" && (
-        <p className="tsp-muted">
-          k representa el número de pasadas de optimización. Incluye la
-          implementación NN de la que depende.
-        </p>
-      )}
       {algorithm.id === "kenny_recursive" && (
         <p className="tsp-muted">
           Recursividad explícita · profundidad O(n) · vecino más cercano.

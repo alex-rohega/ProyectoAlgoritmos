@@ -26,7 +26,7 @@ Las nubes, luces, reflejos, humo, holograma, partículas y ruedas son elementos 
 1. **La gran entrada · 7 s.** Fundido desde negro, motor, llegada del auto rojo, frenada y humo; puerta articulada; salida del ingeniero, ajuste de saco y caminata con piernas y brazos articulados. El jet está presente desde el primer plano del aeropuerto.
 2. **La risa.** Acercamiento, hombros y cabeza acompañan la risa; primer diálogo con escritura y espera de interacción.
 3. **La colección.** Plano abierto con seis superautos y jet, títulos dorados secuenciales; gesto orgulloso y diálogo.
-4. **El problema.** Seis cuadros cortos, mapa holográfico y recorridos cerrados sobre los mismos destinos. Ambos recorridos son ejemplos ilustrativos independientes del backend. Lista de los cinco algoritmos y conceptos de distancia, tiempo y calidad.
+4. **El problema.** Siete cuadros cortos, mapa holográfico y recorridos cerrados sobre los mismos destinos. Ambos recorridos son ejemplos ilustrativos independientes del backend. Presentación de Held-Karp y Kenny Recursive y conceptos de distancia, tiempo y calidad.
 5. **La despedida.** Salida escalonada de autos; puerta y escaleras del jet se articulan; dos diálogos, saludo, giro, caminata y subida; cierre de puerta.
 6. **La misión.** Rodaje y aceleración del jet, despegue, nubes, título y botón para entrar al portal original.
 

@@ -10,13 +10,13 @@ La condición de parada es haber visitado todas las ciudades. Se comprueba la ar
 
 En hasta n niveles se examinan n entradas: tiempo **O(n²)**. Vectores, resultado y pila: espacio auxiliar **O(n)**; profundidad **O(n)**. Es una heurística voraz, sin garantía de óptimo global ni factor de aproximación afirmado. `isOptimal` nunca se activa. El gap solo usa la referencia de un exacto completo válido y la política numérica compartida.
 
-El Nearest Neighbor de referencia es iterativo, usa un bitvector y desempata por ID. Kenny usa recursividad explícita, vector de enteros para visitas y desempate por índice. Ambos comparten el criterio del vecino más cercano y pueden devolver exactamente el mismo recorrido. No se introduce diferenciación artificial. Kenny conserva la acumulación double del código base; el validador común admite las diferencias de redondeo según su tolerancia habitual.
+El Nearest Neighbor retirado era iterativo, usaba un bitvector y desempataba por ID; se menciona únicamente para explicar la procedencia de la estrategia. Kenny usa recursividad explícita, vector de enteros para visitas y desempate por índice. Ambos comparten el criterio del vecino más cercano y pueden devolver exactamente el mismo recorrido. No se introduce diferenciación artificial. Kenny conserva la acumulación double del código base; el validador común admite las diferencias de redondeo según su tolerancia habitual.
 
 ## Integración
 
-- Catálogo REST: `kenny_recursive`, `Kenny Recursive`, `category: heuristic`, `author: project`, `label: Algoritmo propio`. Endpoints solve/compare existentes, comparación de hasta cinco IDs distintos.
-- Frontend aeroportuario: selector, comparación predeterminada de cinco, etiqueta propia, gráficos, mapa y animación existentes. Importador experimental acepta el nuevo ID sin alterar archivos históricos.
-- Benchmark: `--algorithms held_karp,brute_force,nearest_neighbor,two_opt,kenny_recursive`. Reutiliza exactamente la función C++ del servicio; temporizadores, RSS aislado, exportaciones y estadísticas comunes. Los presets anteriores conservan sus listas originales para no cambiar planes históricos implícitamente.
+- Catálogo REST: `kenny_recursive`, `Kenny Recursive`, `category: heuristic`, `author: project`, `label: Algoritmo propio`. Endpoints solve/compare existentes, comparación de hasta dos IDs distintos.
+- Frontend aeroportuario: selector, comparación predeterminada de dos, etiqueta propia, gráficos, mapa y animación existentes. Importador experimental acepta el nuevo ID sin alterar archivos históricos.
+- Benchmark: `--algorithms held_karp,kenny_recursive`. Reutiliza exactamente la función C++ del servicio; temporizadores, RSS aislado, exportaciones y estadísticas comunes. Todos los presets nuevos contienen exclusivamente Held-Karp y Kenny Recursive; las configuraciones y resultados históricos guardados no se reescriben.
 - Recursos: web hasta 200 ciudades, experimental hasta 2000. Se aplican presupuestos comunes antes de ejecutar. La estimación propia incluye visitas, ruta, salida y una provisión nominal de 128 bytes por nivel recursivo; no es una medición exacta de pila ni RSS, depende del compilador/plataforma. No se cambian límites de los otros algoritmos ni la política numérica.
 
 ## Contratos y limitaciones
@@ -25,7 +25,7 @@ El núcleo Kenny permite una ciudad y conexiones `+infinito` para las pruebas de
 
 ## Archivos de esta integración
 
-Nuevos: algoritmo y cabecera Kenny; `backend/tests/traveler/kenny_tests.cpp`; este documento. Modificados: CMake, selector del servicio, catálogo/serialización/comparación JSON, estimación de recursos, configuración y registro de métricas del benchmark; tipos y selector del frontend, tabla/gráficos de comparación e importador/gráficas experimentales. Los cambios visuales de Flight Operations ya estaban pendientes antes de esta fase y se conservan. Los cuatro archivos de implementación originales, lobby, personaje, Graph Coloring y estilos globales no se modifican.
+Nuevos: algoritmo y cabecera Kenny; `backend/tests/traveler/kenny_tests.cpp`; este documento. Modificados: CMake, selector del servicio, catálogo/serialización/comparación JSON, estimación de recursos, configuración y registro de métricas del benchmark; tipos y selector del frontend, tabla/gráficos de comparación e importador/gráficas experimentales. Los cambios visuales de Flight Operations ya estaban pendientes antes de esta fase y se conservan. La lógica de Held-Karp y Kenny Recursive, lobby, personaje, Graph Coloring y estilos globales se conserva.
 
 ## Reproducción
 
@@ -33,14 +33,14 @@ Nuevos: algoritmo y cabecera Kenny; `backend/tests/traveler/kenny_tests.cpp`; es
 cmake -S backend -B backend/build -DCMAKE_BUILD_TYPE=Release
 cmake --build backend/build --parallel
 ctest --test-dir backend/build --output-on-failure
-./backend/build/traveler_benchmark --algorithms held_karp,brute_force,nearest_neighbor,two_opt,kenny_recursive --sizes 5 --distributions uniform --seeds 42 --repetitions 1 --warmup 0 --output results/traveler
+./backend/build/traveler_benchmark --algorithms held_karp,kenny_recursive --sizes 5 --distributions uniform --seeds 42 --repetitions 1 --warmup 0 --output results/traveler
 npm --prefix frontend run build
 node --test frontend/tests/*.test.mjs
 ```
 
-La suite `traveler_kenny` verifica el caso de cuatro ciudades (0→1→3→2→0, costo 80), otro origen, cinco ciudades, empates por índice con IDs desordenados, matrices inválidas, conexiones inexistentes, una ciudad, plazo agotado y comparación de cinco sobre una misma matriz. Se conservan las suites anteriores.
+La suite `traveler_kenny` verifica el caso de cuatro ciudades (0→1→3→2→0, costo 80), otro origen, cinco ciudades, empates por índice con IDs desordenados, matrices inválidas, conexiones inexistentes, una ciudad, plazo agotado y comparación de ambos sobre una misma matriz. Se conservan las suites anteriores.
 
-## Evidencia de validación — 6 de diciembre de 2026
+## Evidencia histórica de validación — 6 de diciembre de 2026 (antes de la simplificación)
 
 Release: **6/6 suites CTest aprobadas**, 0 fallidas en la ejecución final; la suite nueva realizó **19 comprobaciones**. La regresión HTTP detectó inicialmente el cambio de posición del catálogo: se corrigió para conservar Held-Karp primero y los cuatro originales en su orden, con Kenny al final; la prueba anterior permanece intacta. Frontend: TypeScript/Vite y **26 pruebas Node aprobadas**, incluidas importaciones de las exportaciones nuevas mediante `TRAVELER_RESULTS_DIR`.
 

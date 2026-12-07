@@ -19,9 +19,9 @@ const compiled = ts.transpileModule(source, {
 const { cppTokens, highlightedLines } = await import(
   `data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`
 );
-test("all five source bundles exactly match the authorized files", async () => {
+test("both source bundles exactly match the authorized files", async () => {
   const sources = await readAlgorithmSources();
-  assert.equal(Object.keys(sources).length, 5);
+  assert.equal(Object.keys(sources).length, 2);
   for (const [id, files] of Object.entries(sources)) {
     assert.deepEqual(
       files.map((f) => f.name),
@@ -51,7 +51,7 @@ test("all five source bundles exactly match the authorized files", async () => {
       );
     }
   }
-  assert.ok(sources.two_opt.some((f) => f.name === "nearest_neighbor.cpp"));
+  assert.deepEqual(Object.keys(sources), ["held_karp", "kenny_recursive"]);
   const k = sources.kenny_recursive[0].content;
   assert.ok(
     k.includes("void visit(") && k.includes("TspResult kenny_recursive("),
@@ -78,7 +78,7 @@ test("source generation reads fresh files each time and rejects arbitrary module
     "\0virtual:traveler-algorithm-sources",
   );
   assert.ok(code.startsWith("export default "));
-  assert.equal(watched.length, 11);
+  assert.equal(watched.length, 5);
   const invalidated = [], messages = [], module = {};
   const server = {moduleGraph:{getModuleById(){return module;},invalidateModule(value){invalidated.push(value);}},ws:{send(message){messages.push(message);}}};
   assert.deepEqual(instance.handleHotUpdate({file:watched[0],server}),[]);

@@ -18,7 +18,7 @@ int main(){int checks=0;auto check=[&](bool ok){++checks;if(!ok)throw std::runti
  in.distances.assign(5,std::vector<double>(5,1));in.distances[4][0]=std::numeric_limits<double>::infinity();check(!run().isValid);
  in.cities={{77,"Single"}};in.startCityId=77;in.distances={{0}};r=run();check(r.isValid&&r.route==std::vector<int>({77,77})&&r.totalDistance==0);
  r=kenny_recursive(in,Limits{},Clock::now());check(r.status=="timeout"&&!r.isOptimal&&r.route.empty());
- Json request={{"algorithms",{"held_karp","brute_force","nearest_neighbor","two_opt","kenny_recursive"}},{"inputMode","matrix"},{"startCityId",7},{"cities",{{{"id",7}},{{"id",42}}}},{"distances",{{0,5},{5,0}}}};
- auto comparison=process_request("compare",request);check(comparison["results"].size()==5);for(const auto& row:comparison["results"]){check(row["isValid"]==true&&row["totalDistance"]==10);if(row["algorithm"]=="kenny_recursive")check(row["isOptimal"]==false&&row["errorPercent"]==0);}
+ Json request={{"algorithms",{"held_karp","kenny_recursive"}},{"inputMode","matrix"},{"startCityId",7},{"cities",{{{"id",7}},{{"id",42}}}},{"distances",{{0,5},{5,0}}}};
+ auto comparison=process_request("compare",request);check(comparison["results"].size()==2);for(const auto& row:comparison["results"]){check(row["isValid"]==true&&row["totalDistance"]==10);if(row["algorithm"]=="kenny_recursive")check(row["isOptimal"]==false&&row["errorPercent"]==0);}
  std::cout<<checks<<" Kenny checks passed\n";
 }

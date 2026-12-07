@@ -115,7 +115,7 @@ Json Exporter::finalize(const Json& config, const Json& metadata) {
     std::ofstream raw(directory/"raw_results.csv"), quality(directory/"quality_results.csv"), memory(directory/"memory_results.csv"), complexity(directory/"complexity_results.csv");
     Json header; for (const auto& c : raw_columns()) header[c] = c; csv_row(raw,raw_columns(),header);
     const std::vector<std::string> memoryColumns{"instance_id","algorithm","repetition","estimated_auxiliary_memory_bytes","matrix_memory_bytes","peak_process_memory_bytes","memory_measurement_status","status","input_matrix_memory_bytes","estimated_total_memory_bytes","memory_budget_bytes","total_memory_budget_bytes","reason_code"};
-    const std::vector<std::string> complexityColumns{"instance_id","algorithm","city_count","repetition","states_evaluated","transitions_evaluated","permutations_evaluated","candidate_evaluations","swaps_evaluated","passes","n_squared","log_n_squared_times_two_power_n","log_n_factorial","observed_passes_plus_one_times_n_squared","status"};
+    const std::vector<std::string> complexityColumns{"instance_id","algorithm","city_count","repetition","states_evaluated","transitions_evaluated","candidate_evaluations","n_squared","log_n_squared_times_two_power_n","status"};
     for (const auto& c : memoryColumns) header[c] = c; csv_row(memory,memoryColumns,header);
     for (const auto& c : complexityColumns) header[c] = c; csv_row(complexity,complexityColumns,header);
     std::ofstream package(directory/"results.json"); package << "{\"schemaVersion\":1,\"configuration\":" << config.dump() << ",\"metadata\":" << metadata.dump() << ",\"results\":[";
@@ -141,8 +141,7 @@ Json Exporter::finalize(const Json& config, const Json& metadata) {
         }
         csv_row(raw,raw_columns(),row); csv_row(memory,memoryColumns,row);
         const double n = row["city_count"].get<double>(); row["n_squared"] = n*n;
-        row["log_n_squared_times_two_power_n"] = 2*std::log(n)+n*std::log(2.0); row["log_n_factorial"] = std::lgamma(n+1);
-        row["observed_passes_plus_one_times_n_squared"] = row["passes"].is_number() ? Json((row["passes"].get<double>()+1)*n*n) : Json(nullptr);
+        row["log_n_squared_times_two_power_n"] = 2*std::log(n)+n*std::log(2.0);
         csv_row(complexity,complexityColumns,row);
         if (comma) package << ','; package << row.dump(); comma = true;
         const auto groupKey = row["algorithm"].dump()+row["city_count"].dump()+row["distribution"].dump()+row["scale"].dump();

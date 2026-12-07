@@ -130,18 +130,6 @@ export function TravelerControls(p: Props) {
             }
           />
         </label>
-        <label>
-          Máximo de pasadas 2-Opt
-          <input
-            type="number"
-            min="1"
-            max="10000"
-            value={p.limits.maxPasses}
-            onChange={(e) =>
-              p.onLimits({ ...p.limits, maxPasses: e.target.valueAsNumber })
-            }
-          />
-        </label>
       </div>
       <div className="tsp-buttons">
         <button onClick={p.onGenerate}>Generar ciudades</button>

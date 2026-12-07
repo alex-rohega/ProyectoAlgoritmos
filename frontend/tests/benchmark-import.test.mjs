@@ -15,7 +15,7 @@ const compiled = ts.transpileModule(source, {
     target: ts.ScriptTarget.ES2022,
   },
 }).outputText;
-const { parseExperiment, parseCsv, describe } = await import(
+const { parseExperiment, parseCsv, describe,currentExperimentRows,isCurrentAlgorithm } = await import(
   `data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`
 );
 const fixture = {
@@ -49,6 +49,15 @@ const pack = (row) =>
     metadata: {},
     results: [row],
   });
+test("historical five-algorithm files retain all observations and default to the active pair",()=>{
+  const original=["held_karp","brute_force","nearest_neighbor","two_opt","kenny_recursive"].map(algorithm=>({...fixture,algorithm,is_optimal:["held_karp","brute_force"].includes(algorithm)}));
+  const text=JSON.stringify({schemaVersion:1,configuration:{},metadata:{},results:original});
+  const data=parseExperiment(text,"results.json");
+  assert.equal(data.rows.length,5);
+  assert.deepEqual(currentExperimentRows(data.rows).map(r=>r.algorithm),["held_karp","kenny_recursive"]);
+  assert.deepEqual(currentExperimentRows(data.rows,true).map(r=>r.algorithm),original.map(r=>r.algorithm));
+  assert.equal(data.rows.length,5);assert.equal(isCurrentAlgorithm("two_opt"),false);
+});
 test("imports a typed benchmark package and preserves missing RSS", () => {
   const data = parseExperiment(pack(fixture), "results.json");
   assert.equal(data.rows.length, 1);

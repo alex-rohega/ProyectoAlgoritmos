@@ -1,3 +1,4 @@
+import { ACTIVE_ALGORITHM_IDS } from "../types/traveler";
 import {
   lazy,
   Suspense,
@@ -47,14 +48,8 @@ const defaultGeneration: Generation = {
   coordinateMin: 0,
   coordinateMax: 1000,
 };
-const defaultLimits: Limits = { timeBudgetMs: 5000, maxPasses: 100 };
-const allAlgorithms: AlgorithmId[] = [
-  "held_karp",
-  "brute_force",
-  "nearest_neighbor",
-  "two_opt",
-  "kenny_recursive",
-];
+const defaultLimits: Limits = { timeBudgetMs: 5000 };
+const allAlgorithms: AlgorithmId[] = [...ACTIVE_ALGORITHM_IDS];
 const coordinateMatrix = (cities: City[]) =>
   cities.map((a) => cities.map((b) => Math.hypot(a.x - b.x, a.y - b.y)));
 const airportCities = (airports: Airport[]): City[] =>
@@ -125,7 +120,7 @@ export const TravelerPortalPage = ({ onReplayIntro }: { onReplayIntro?: () => vo
         ]);
         if (alive) {
           setConnected(status.ready);
-          setAlgorithms(available);
+          setAlgorithms(available.filter((a) => ACTIVE_ALGORITHM_IDS.includes(a.id)));
         }
       } catch {
         if (alive) setConnected(false);
@@ -288,12 +283,9 @@ export const TravelerPortalPage = ({ onReplayIntro }: { onReplayIntro?: () => vo
     if (
       !Number.isFinite(limits.timeBudgetMs) ||
       limits.timeBudgetMs <= 0 ||
-      limits.timeBudgetMs > 5000 ||
-      !Number.isInteger(limits.maxPasses) ||
-      limits.maxPasses < 1 ||
-      limits.maxPasses > 10000
+      limits.timeBudgetMs > 5000
     ) {
-      setError("Revisa el presupuesto temporal y las pasadas de 2-Opt.");
+      setError("Revisa el presupuesto temporal del algoritmo.");
       return;
     }
     const token = guard.current.next();
@@ -473,7 +465,7 @@ export const TravelerPortalPage = ({ onReplayIntro }: { onReplayIntro?: () => vo
                     algorithms.map((a) => (
                       <option key={a.id} value={a.id}>
                         {a.name} —{" "}
-                        {a.author === 'project' ? 'Propio · Heurístico' : a.category === "exact" ? "Exacto" : "Heurístico"}
+                        {a.author === 'project' ? 'Algoritmo propio · Recursividad · Heurístico' : 'Referencia · Programación dinámica · Exacto'}
                       </option>
                     ))
                   ) : (
@@ -488,8 +480,8 @@ export const TravelerPortalPage = ({ onReplayIntro }: { onReplayIntro?: () => vo
                       {cities.length > chosen.maxCities
                         ? "La operación será omitida."
                         : "La cantidad a generar supera este límite."}
-                      <button onClick={() => setAlgorithm("two_opt")}>
-                        Usar NN + 2-Opt
+                      <button onClick={() => setAlgorithm("kenny_recursive")}>
+                        Usar Kenny Recursive
                       </button>
                     </div>
                   )}
@@ -769,21 +761,6 @@ export const TravelerPortalPage = ({ onReplayIntro }: { onReplayIntro?: () => vo
                       setLimits({
                         ...limits,
                         timeBudgetMs: e.target.valueAsNumber,
-                      })
-                    }
-                  />
-                </label>
-                <label>
-                  Máximo de pasadas 2-Opt
-                  <input
-                    type="number"
-                    min="1"
-                    max="10000"
-                    value={limits.maxPasses}
-                    onChange={(e) =>
-                      setLimits({
-                        ...limits,
-                        maxPasses: e.target.valueAsNumber,
                       })
                     }
                   />

@@ -51,7 +51,7 @@ export class CharacterAnimator {
     if(s.scene===3&&s.dialogueIndex===1)target.gaze=.3+act.progress*.6;
     if(s.scene===3&&s.dialogueIndex===0&&act.progress>.6)expression='confident';
     if(s.scene===3&&s.dialogueIndex===3&&act.name==='money')expression='surprised';
-    if(s.scene===3&&s.dialogueIndex===4){target.rightShoulder+=(Math.min(4,Math.floor(act.progress*5))-2)*.065;target.gaze=.35+act.progress*.3;}
+    if(s.scene===3&&s.dialogueIndex===4){target.rightShoulder+=(Math.min(1,Math.floor(act.progress*2))-.5)*.065;target.gaze=.35+act.progress*.3;}
     if(s.scene===4&&s.leaving){
       if(s.leavingTime<1.3)target={...POSES.wave};
       if(s.leavingTime>=BOARDING.walkEnd)target={...POSES.rail,torso:.06};

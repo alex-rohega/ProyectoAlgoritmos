@@ -35,9 +35,7 @@ export function ComparisonTable({
       </p>
       <p>
         Óptimo conocido:{" "}
-        {comparison.optimalDistance?.toLocaleString() ?? "No disponible"} ·
-        Mejora 2-Opt sobre su ruta inicial NN:{" "}
-        {comparison.twoOptImprovementPercent?.toFixed(3) ?? "—"} %
+        {comparison.optimalDistance?.toLocaleString() ?? "No disponible"}
       </p>
       <ComparisonCharts
         comparison={comparison}
@@ -117,7 +115,9 @@ export function ComparisonTable({
                         : algorithms.find((a) => a.id === r.algorithm)
                               ?.category === "exact"
                           ? "Exacto · sin certificación"
-                          : "Heurístico"}
+                          : r.completed && r.isValid && r.errorPercent === 0 && comparison.optimalDistance !== null
+                            ? "Heurístico · alcanzó el óptimo en esta instancia"
+                            : "Heurístico"}
                     </small>
                   </td>
                   <td>{formatNumber(r.totalDistance)}</td>

@@ -7,19 +7,6 @@ const root = resolve(
 );
 export const sourceFiles = Object.freeze({
   held_karp: ["held_karp.cpp", "held_karp.hpp", "common.hpp"],
-  brute_force: ["brute_force.cpp", "brute_force.hpp", "common.hpp"],
-  nearest_neighbor: [
-    "nearest_neighbor.cpp",
-    "nearest_neighbor.hpp",
-    "common.hpp",
-  ],
-  two_opt: [
-    "two_opt.cpp",
-    "two_opt.hpp",
-    "nearest_neighbor.cpp",
-    "nearest_neighbor.hpp",
-    "common.hpp",
-  ],
   kenny_recursive: ["kenny_recursive.cpp", "kenny_recursive.hpp", "common.hpp"],
 });
 export async function readAlgorithmSources() {

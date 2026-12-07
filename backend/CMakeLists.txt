@@ -11,9 +11,6 @@ option(TRAVELER_ENABLE_SANITIZERS "Instrument Traveler targets with ASan and UBS
 
 add_library(traveler_core
     src/traveler/algorithms/held_karp.cpp
-    src/traveler/algorithms/brute_force.cpp
-    src/traveler/algorithms/nearest_neighbor.cpp
-    src/traveler/algorithms/two_opt.cpp
     src/traveler/algorithms/kenny_recursive.cpp
     src/traveler/utils/validator.cpp
     src/traveler/utils/distance_matrix.cpp

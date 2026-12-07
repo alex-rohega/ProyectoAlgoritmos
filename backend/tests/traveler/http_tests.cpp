@@ -43,12 +43,13 @@ int main(int argc, char** argv) {
         const auto lobby = request(port,"/api/lobby"); check(lobby.body["world"]["width"] == 1200 && lobby.body["portals"].size() == 2);
         check(request(port,"/api/color/status").body["ready"] == false);
         check(request(port,"/api/traveler/status").body["ready"] == true);
-        check(request(port,"/api/traveler/algorithms").body[0]["id"] == "held_karp");
+        const auto catalog=request(port,"/api/traveler/algorithms").body;check(catalog.size()==2 && catalog[0]["id"]=="held_karp" && catalog[1]["id"]=="kenny_recursive");
         const auto generated = request(port,"/api/traveler/generate",R"({"cityCount":6,"seed":42})",true); check(generated.status == 200);
         Json in = {{"inputMode","coordinates"},{"cities",generated.body["cities"]},{"startCityId",0},{"algorithm","held_karp"}};
         auto solution = request(port,"/api/traveler/solve",in.dump(),true); check(solution.status == 200 && solution.body["isOptimal"] == true && solution.body["isValid"] == true);
-        in["algorithms"] = {"held_karp","brute_force","nearest_neighbor","two_opt"};
-        auto compared = request(port,"/api/traveler/compare",in.dump(),true); check(compared.status == 200 && compared.body["results"].size() == 4 && !compared.body["optimalDistance"].is_null());
+        for(const auto* retired:{"brute_force","nearest_neighbor","two_opt"}) {in["algorithm"]=retired;check(request(port,"/api/traveler/solve",in.dump(),true).status==400);in["algorithms"]={"held_karp",retired};check(request(port,"/api/traveler/compare",in.dump(),true).status==400);}in["algorithm"]="held_karp";
+        in["algorithms"] = {"held_karp","kenny_recursive"};
+        auto compared = request(port,"/api/traveler/compare",in.dump(),true); check(compared.status == 200 && compared.body["results"].size() == 2 && !compared.body["optimalDistance"].is_null());
         in["inputMode"] = "matrix"; in["distances"] = generated.body["distances"];
         check(request(port,"/api/traveler/solve",in.dump(),true).body["isValid"] == true);
         check(request(port,"/api/traveler/solve","{",true).status == 400);
@@ -70,8 +71,8 @@ int main(int argc, char** argv) {
         check(memorySkip.body["estimatedTotalMemoryBytes"].get<std::uint64_t>() == memorySkip.body["inputMatrixMemoryBytes"].get<std::uint64_t>()+memorySkip.body["estimatedAuxiliaryMemoryBytes"].get<std::uint64_t>());
         memoryInput["limits"] = {{"totalMemoryBudgetBytes",512*1024*1024}}; check(request(port,"/api/traveler/solve",memoryInput.dump(),true).status == 400);
         auto malformed = request(port,"/api/traveler/solve","{",true); check(malformed.body["termination"] == "invalid_input");
-        auto busyInput = request(port,"/api/traveler/generate",R"({"cityCount":11})",true);
-        in["cities"] = busyInput.body["cities"]; in["algorithm"] = "brute_force"; in["limits"] = {{"timeBudgetMs",200}};
+        auto busyInput = request(port,"/api/traveler/generate",R"({"cityCount":18})",true);
+        in["cities"] = busyInput.body["cities"]; in["algorithm"] = "held_karp"; in["limits"] = {{"timeBudgetMs",200}};
         std::atomic<int> waiting{0}; std::atomic<bool> go{false};
         std::vector<int> codes(4); std::vector<std::thread> clients;
         const std::string concurrentBody = in.dump();

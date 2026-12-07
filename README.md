@@ -72,8 +72,8 @@ Open `http://localhost:8080/home`.
 
 ## Traveler Lab (TSP)
 
-`/traveler` now supports Held-Karp (default, up to 18 cities), exhaustive Brute Force
-(up to 11), Nearest Neighbor and NN + 2-Opt (up to 200). All tour algorithms run
+`/traveler` supports exactly Held-Karp (default, exact dynamic programming, up to 18 cities)
+and Kenny Recursive (our recursive nearest-unvisited-city heuristic, up to 200). Both algorithms run
 in C++ with real timings, cooperative budgets and independent route validation.
 Generate reproducible uniform/circular/clustered cities, click to add coordinates,
 edit city IDs/names/origin, or enter a symmetric distance matrix. Compare selected
@@ -101,7 +101,7 @@ by `frontend/package-lock.json`. The academic report remains deferred.
 
 ### Offline experimental lab
 
-The C++ `traveler_benchmark` executable uses the same four algorithms with separate
+The C++ `traveler_benchmark` executable uses the same two algorithms with separate
 CLI-only experimental limits. It exports real measurements, instances, metadata,
 statistics, quality, memory and complexity CSVs plus an importable `results.json`.
 
@@ -113,7 +113,8 @@ statistics, quality, memory and complexity CSVs plus an importable `results.json
 Open **Experimentación** inside `/traveler` and import `results.json`, or
 `raw_results.csv` with optional configuration/metadata files. Filtering, tables
 and SVG charts work without a backend connection. Unknown gaps remain unknown;
-heuristic distances are never used as mathematical optima.
+heuristic distances are never used as mathematical optima. Historical files with retired
+algorithms remain importable and unchanged; the viewer defaults to the active pair.
 
 See [benchmark commands and formats](docs/traveler-benchmark.md),
 [experimental methodology](docs/traveler-experimental-methodology.md),

@@ -29,7 +29,7 @@ export function AlgorithmSelector({
           )}
           {algorithms.map((a) => (
             <option key={a.id} value={a.id}>
-              {a.name} · máx. {a.maxCities}
+              {a.name} · {a.author === "project" ? "Algoritmo propio · Recursividad · Heurístico" : "Referencia · Programación dinámica · Exacto"} · máx. {a.maxCities}
             </option>
           ))}
         </select>

@@ -6,6 +6,6 @@ export function MissionTitle({ onBegin }: { onBegin: () => void }) {
     <div className="ti-mission-rule" />
     <p className="ti-mission-label">MISIÓN</p><h2>ENCONTRAR LA RUTA MÁS CORTA</h2>
     <button autoFocus className="ti-primary" onClick={onBegin}>COMENZAR MISIÓN <span>→</span></button>
-    <p className="ti-fineprint">Cinco algoritmos. Un mundo de posibilidades.</p>
+    <p className="ti-fineprint">Dos algoritmos. Un mundo de posibilidades.</p>
   </div>;
 }

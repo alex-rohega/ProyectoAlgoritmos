@@ -4,11 +4,11 @@ El TSP de optimización es NP-hard; su versión de decisión es NP-completa. El 
 
 ## Módulo compartido
 
-`traveler_core` incluye modelos, cuatro algoritmos, generación, validación, recursos, política numérica y adaptación JSON. Los algoritmos no dependen de HTTP. `TspInstance.cities` define el orden de la matriz; las rutas y el origen usan IDs, no posiciones consecutivas. `city_index` construye un hash ID→índice reutilizable, con O(n) memoria y acceso O(1) esperado.
+`traveler_core` incluye modelos, dos algoritmos, generación, validación, recursos, política numérica y adaptación JSON. Los algoritmos no dependen de HTTP. `TspInstance.cities` define el orden de la matriz; las rutas y el origen usan IDs, no posiciones consecutivas. `city_index` construye un hash ID→índice reutilizable, con O(n) memoria y acceso O(1) esperado.
 
 El servicio valida entradas antes del cronómetro, ejecuta el algoritmo con steady_clock y valida después la ruta de forma independiente. El tiempo incluye asignaciones internas, cálculo, contadores y reconstrucción; excluye validación externa, generación, matriz, HTTP/JSON, exportación y visualización. La matriz es simétrica, completa, no negativa; en modo manual no se exige desigualdad triangular.
 
-- `algorithms/`: Held-Karp, fuerza bruta sin podas, NN con empate por menor ID y NN + 2-Opt best improvement.
+- `algorithms/`: Held-Karp (programación dinámica exacta) y Kenny Recursive (implementación propia recursiva de vecino no visitado más cercano; desempate por índice).
 - `utils/numeric`: comparación relativa sin piso absoluto, mejora estricta y porcentajes opcionales.
 - `utils/resources`: preestimación de matriz, máscaras, estados y buffers con comprobaciones de overflow.
 - `utils/validator`: validación de entrada/ruta/costo con precisión sensible a la escala.
@@ -19,9 +19,9 @@ La API mantiene un mutex con try_lock para una solicitud de trabajo Traveler a l
 
 ## Dos perfiles, mismos algoritmos
 
-El perfil Web mantiene 18 ciudades HK, 11 fuerza bruta, 200 heurísticas, 5000 ms y 64 MiB. Experimental permite 22/13/2000, hasta 30000 ms y 512 MiB, exclusivamente en el CLI. El generador y el validador reciben un perfil C++ explícito; el adaptador HTTP mantiene límites Web y rechaza solicitudes que intentan habilitar Experimental. No existe un endpoint de benchmarking masivo.
+El perfil Web mantiene 18 ciudades HK, 200 Kenny Recursive, 5000 ms y 64 MiB. Experimental permite 22 ciudades HK y 2000 Kenny Recursive, hasta 30000 ms y 512 MiB, exclusivamente en el CLI. El generador y el validador reciben un perfil C++ explícito; el adaptador HTTP mantiene límites Web y rechaza solicitudes que intentan habilitar Experimental. No existe un endpoint de benchmarking masivo.
 
-Las distancias siguen siendo finitas en [0,1e12], coordenadas con valor absoluto ≤1e9 e IDs enteros de 32 bits únicos. Los nombres tienen hasta 100 bytes. La diagonal es exactamente cero y se exige simetría exacta. El máximo de pasadas 2-Opt sigue entre 1 y 10000 (por defecto 100). Los límites temporales son cooperativos, con posible exceso por asignación, planificación o E/S fuera del núcleo.
+Las distancias siguen siendo finitas en [0,1e12], coordenadas con valor absoluto ≤1e9 e IDs enteros de 32 bits únicos. Los nombres tienen hasta 100 bytes. La diagonal es exactamente cero y se exige simetría exacta. Los límites temporales son cooperativos, con posible exceso por asignación, planificación o E/S fuera del núcleo.
 
 Las estimaciones de memoria distinguen payload de tablas/rutas/contenedores y matriz de entrada. No representan RSS ni un límite global del proceso. Los presupuestos se verifican antes de asignar las estructuras grandes. La medición RSS opcional ocurre en un proceso Linux hijo separado del cronómetro oficial.
 
@@ -29,13 +29,13 @@ Las estimaciones de memoria distinguen payload de tablas/rutas/contenedores y ma
 
 `traveler_benchmark_lib` contiene configuración, escenarios, runner, memoria, estadísticas y exportación; solo `traveler_benchmark` y sus pruebas lo enlazan. El servidor no enlaza el código experimental. El CLI no usa REST. Su presupuesto global impide iniciar más trabajo al agotarse; omisiones quedan registradas. Calentamientos, repeticiones, orden rotado y batching son explícitos.
 
-Se guardan diarios incrementales y CSV/JSON consolidados. Solo exactos completos válidos establecen referencias óptimas. Un desacuerdo fuera de tolerancia conserva las rutas/matriz y retira la referencia. Calidad agregada usa medias por instancia para equilibrar pesos; timeouts no se tratan como tiempos completos.
+Se guardan diarios incrementales y CSV/JSON consolidados. Solo Held-Karp completo y válido establece la referencia óptima. Kenny conserva su capacidad y no se omite por el límite de Held-Karp. Un desacuerdo fuera de tolerancia conserva las rutas/matriz y retira la referencia. Calidad agregada usa medias por instancia para equilibrar pesos; timeouts no se tratan como tiempos completos.
 
 ## Frontend
 
 `TravelerPortalPage` conserva generación, matriz, rutas, resultados, comparación y Escape hacia `/home`. La nueva pestaña Experimentación importa resultados locales y puede usarse sin backend. No ejecuta TSP ni expone el perfil experimental. Los componentes de importación y SVG viven en `components/traveler/experiment`; no se agregaron dependencias gráficas.
 
-El importador comprueba tipos, estados, coherencia de ruta declarada válida, referencias y tamaño. Admite `results.json` o `raw_results.csv`, con metadatos/configuración opcionales separados. Ofrece filtros y seis familias de gráficas, con estimaciones y RSS diferenciados, valores desconocidos ausentes y teoría normalizada identificada. No prueba la procedencia matemática de un archivo arbitrario: los costos se validan con la matriz en C++.
+El importador comprueba tipos, estados, coherencia de ruta declarada válida, referencias y tamaño. Admite `results.json` o `raw_results.csv`, con metadatos/configuración opcionales separados. Ofrece filtros y gráficas de rendimiento, calidad, memoria y complejidad, con estimaciones y RSS diferenciados, valores desconocidos ausentes y teoría normalizada identificada. Los archivos con algoritmos retirados se identifican como históricos: conservan todas sus filas y descargas originales, y por defecto solo se muestran Held-Karp y Kenny Recursive. Un filtro explícito permite inspeccionar los datos históricos. No prueba la procedencia matemática de un archivo arbitrario: los costos se validan con la matriz en C++.
 
 ## Dependencias y generación
 

@@ -12,7 +12,7 @@ Compatible con `PortalStatusResponse`:
 
 ## GET /api/traveler/algorithms
 
-Devuelve un array ordenado Held-Karp, Brute Force, Nearest Neighbor, NN + 2-Opt. Cada elemento contiene `id`, `name`, `description`, `category` (`exact` o `heuristic`), `timeComplexity`, `spaceComplexity`, `optimalityGuarantee`, `maxCities`.
+Devuelve un array ordenado Held-Karp (`held_karp`), Kenny Recursive (`kenny_recursive`). Cada elemento contiene `id`, `name`, `description`, `category` (`exact` o `heuristic`), `timeComplexity`, `spaceComplexity`, `optimalityGuarantee`, `maxCities`.
 
 ## POST /api/traveler/generate
 
@@ -37,7 +37,7 @@ Coordenadas:
     {"id":80,"name":"C","x":10,"y":10},
     {"id":99,"name":"D","x":0,"y":10}
   ],
-  "limits":{"timeBudgetMs":5000,"maxPasses":100}
+  "limits":{"timeBudgetMs":5000}
 }
 ```
 
@@ -55,34 +55,31 @@ Matriz manual:
 
 `id` y `startCityId` son enteros C++ de 32 bits, únicos/existente respectivamente. `name` es opcional (por defecto, ID como texto); `x`,`y` son obligatorios en modo coordenadas y opcionales en matriz. `distances` es obligatoria solo en modo matriz. No se requiere desigualdad triangular.
 
-Opciones `limits`, todas opcionales: `heldKarpCities` (2–18, defecto 18), `bruteForceCities` (2–11, defecto 11), `timeBudgetMs` (>0 y ≤5000, defecto 5000), `maxPasses` (1–10000, defecto 100), `memoryBudgetBytes` (1–67108864, defecto 67108864) y `totalMemoryBudgetBytes` (1–67108864, sin límite combinado por defecto). Se conserva la semántica previa: `memoryBudgetBytes` limita por separado matriz y memoria auxiliar estimada. El nuevo presupuesto opcional limita su suma, sin contar dos veces la matriz compartida. Los requisitos se comprueban antes de reservar DP; no son límites de RSS físico del proceso.
+Opciones `limits`, todas opcionales: `heldKarpCities` (2–18, defecto 18), `timeBudgetMs` (>0 y ≤5000, defecto 5000), `memoryBudgetBytes` (1–67108864, defecto 67108864) y `totalMemoryBudgetBytes` (1–67108864, sin límite combinado por defecto). Se conserva la semántica previa: `memoryBudgetBytes` limita por separado matriz y memoria auxiliar estimada. El nuevo presupuesto opcional limita su suma, sin contar dos veces la matriz compartida. Los requisitos se comprueban antes de reservar DP; no son límites de RSS físico del proceso.
 
 Respuesta: `algorithm`, `status`, `completed`, `reason`, `termination`, `cityCount`, `route` (IDs, origen repetido al final), `totalDistance` (número o null si no existe ruta válida), `executionTimeMs`, `isOptimal`, `isValid`, `metrics`. Estados: `completed`, `timeout`, `skipped`, `error`. Un algoritmo que exceda su tamaño/memoria se devuelve como `skipped` con HTTP 200. Un timeout es HTTP 200 y puede incluir la mejor ruta válida encontrada, sin optimalidad. No se muestra una ruta inválida como solución.
 
 Métricas:
 
 - Held-Karp: `statesEvaluated` (estados válidos visitados, incluidos los iniciales).
-- Brute Force: `permutationsEvaluated` (tours completos evaluados).
-- NN: `candidateEvaluations` (candidatos no visitados evaluados).
-- 2-Opt: las de NN y `passes`, `swapsEvaluated`, `swapsAccepted`, `initialDistance`, `initialTimeMs`, `optimizationTimeMs`, `improvementPercent`, `improvementAbsolute`, `numericalRestorations`. `executionTimeMs` incluye el enfoque completo. `termination` distingue `local_optimum`, `iteration_limit`, `time_limit` y `numerical_guard`. El óptimo local se refiere únicamente al vecindario 2-Opt y la tolerancia numérica documentada; no es un óptimo global. Una reversión numérica conserva métricas y ruta consistentes.
-
+- Kenny Recursive: `candidateEvaluations` (candidatos no visitados evaluados).
 Los tiempos y conteos se obtienen de la ejecución; no se fijan valores ilustrativos como respuestas.
 
-Extensiones aditivas de fase 2.1: `started`, `reasonCode`, `inputMatrixMemoryBytes`, `estimatedAuxiliaryMemoryBytes`, `estimatedTotalMemoryBytes`, `memoryBudgetBytes`, `totalMemoryBudgetBytes` (opcionales/nulos cuando no aplican). El total suma matriz y auxiliar estimadas; no se mide RSS en la API. Una omisión devuelve `status:skipped`, `termination:not_started`, `started:false`, `executionTimeMs:null`, sin optimalidad. `reasonCode` distingue `city_limit`, `matrix_memory_limit`, `auxiliary_memory_limit`, `total_memory_limit`. Un timeout usa `time_limit` y puede conservar ruta válida sin prueba de optimalidad. `completed` usa `finished`, `local_optimum`, `iteration_limit` o `numerical_guard`; esta última conserva la ruta anterior a una actualización numéricamente no descendente.
+Extensiones aditivas de fase 2.1: `started`, `reasonCode`, `inputMatrixMemoryBytes`, `estimatedAuxiliaryMemoryBytes`, `estimatedTotalMemoryBytes`, `memoryBudgetBytes`, `totalMemoryBudgetBytes` (opcionales/nulos cuando no aplican). El total suma matriz y auxiliar estimadas; no se mide RSS en la API. Una omisión devuelve `status:skipped`, `termination:not_started`, `started:false`, `executionTimeMs:null`, sin optimalidad. `reasonCode` distingue `city_limit`, `matrix_memory_limit`, `auxiliary_memory_limit`, `total_memory_limit`. Un timeout usa `time_limit` y puede conservar ruta válida sin prueba de optimalidad. `completed` usa `finished`. Los identificadores retirados `brute_force`, `nearest_neighbor` y `two_opt`, y los límites `bruteForceCities`/`maxPasses`, producen un error 400 controlado. La coincidencia de Kenny con la referencia se informa solo para esa instancia; nunca cambia su garantía heurística.
 
 ## POST /api/traveler/compare
 
-Mismo contrato de instancia y límites que solve; sustituir `algorithm` por `algorithms`, array de 1 a 4 IDs distintos:
+Mismo contrato de instancia y límites que solve; sustituir `algorithm` por `algorithms`, array de 1 a 2 IDs distintos:
 
 ```json
-{"algorithms":["held_karp","brute_force","nearest_neighbor","two_opt"],"inputMode":"matrix","startCityId":7,"cities":[{"id":7},{"id":42}],"distances":[[0,5],[5,0]]}
+{"algorithms":["held_karp","kenny_recursive"],"inputMode":"matrix","startCityId":7,"cities":[{"id":7},{"id":42}],"distances":[[0,5],[5,0]]}
 ```
 
-Devuelve `results` con resultados individuales y campo adicional `errorPercent`, `fastestAlgorithm` entre ejecuciones completas válidas, `bestAlgorithm` entre rutas válidas encontradas, `optimalDistance` (solo si un exacto completó) y `twoOptImprovementPercent` respecto a la ruta NN inicial del enfoque combinado. Sin óptimo conocido, `optimalDistance` y cada `errorPercent` son `null`. Si el óptimo vale cero, el error solo se define como cero para rutas de costo cero. Los algoritmos se ejecutan secuencialmente sobre exactamente la misma matriz. Cada algoritmo dispone de su propio presupuesto; cuatro algoritmos pueden consumir aproximadamente 20 segundos más transporte.
+Devuelve `results` con resultados individuales y campo adicional `errorPercent`, `fastestAlgorithm` entre ejecuciones completas válidas, `bestAlgorithm` entre rutas válidas encontradas, `optimalDistance` (solo si un exacto completó). Sin óptimo conocido, `optimalDistance` y cada `errorPercent` son `null`. Si el óptimo vale cero, el error solo se define como cero para rutas de costo cero. Los algoritmos se ejecutan secuencialmente sobre exactamente la misma matriz. Cada algoritmo dispone de su propio presupuesto; dos algoritmos pueden consumir aproximadamente 10 segundos más transporte.
 
 `experimentalInconsistency` se activa si exactos completos discrepan o una ruta válida tiene costo significativamente inferior al óptimo afirmado. Se retiran la referencia y los porcentajes; `referenceDistance` conserva la referencia retirada, y los resultados mantienen rutas/costos y `reportedIsOptimal` como evidencia. `errorPercentStatus` y `errorPercentReason` distinguen `valid`, `equivalent` (exactamente cero), `unknown_optimum`, `zero_reference`, `invalid_input`, `unrepresentable`, `no_valid_route` e `inconsistent_reference`. Se usa la función central de gaps con tolerancia relativa; no se ocultan inconsistencias mediante un clamp.
 
-El perfil web conserva estrictamente sus techos de 18/11/200 ciudades, 5000 ms y 64 MiB. `profile: "experimental"` en la raíz o en `limits` no puede habilitar recursos experimentales y se rechaza cuando corresponde al contrato. Los límites superiores experimentales solo están disponibles en `traveler_benchmark`; no se crean endpoints nuevos para ejecutarlo. La importación de resultados en la pestaña Experimentación es local al navegador.
+El perfil web conserva estrictamente sus techos de 18 ciudades Held-Karp y 200 Kenny Recursive, 5000 ms y 64 MiB. `profile: "experimental"` en la raíz o en `limits` no puede habilitar recursos experimentales y se rechaza cuando corresponde al contrato. Los límites superiores experimentales solo están disponibles en `traveler_benchmark`; no se crean endpoints nuevos para ejecutarlo. La importación de resultados en la pestaña Experimentación es local al navegador.
 
 ## Errores y concurrencia
 

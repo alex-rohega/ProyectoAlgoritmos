@@ -1,9 +1,6 @@
 #include "tsp_service.hpp"
 #include "traveler/algorithms/common.hpp"
 #include "traveler/algorithms/held_karp.hpp"
-#include "traveler/algorithms/brute_force.hpp"
-#include "traveler/algorithms/nearest_neighbor.hpp"
-#include "traveler/algorithms/two_opt.hpp"
 #include "traveler/algorithms/kenny_recursive.hpp"
 #include "traveler/utils/validator.hpp"
 #include "traveler/utils/resources.hpp"
@@ -14,15 +11,12 @@ TspResult solve(const TspInstance& in, const std::string& algorithm, const Limit
     using Solver = TspResult (*)(const TspInstance&, const Limits&, Deadline);
     Solver solver = nullptr;
     if (algorithm == "held_karp") solver = held_karp;
-    else if (algorithm == "brute_force") solver = brute_force;
-    else if (algorithm == "nearest_neighbor") solver = nearest_neighbor;
-    else if (algorithm == "two_opt") solver = two_opt; else if (algorithm == "kenny_recursive") solver = kenny_recursive;
+    else if (algorithm == "kenny_recursive") solver = kenny_recursive;
     else throw std::invalid_argument("Unknown algorithm");
     TspResult preflight; preflight.algorithm = algorithm;
     preflight.memoryBudgetBytes = limits.memoryBudgetBytes; preflight.totalMemoryBudgetBytes = limits.totalMemoryBudgetBytes;
-    preflight.inputMatrixMemoryBytes = estimate_resources(in.cities.size(),"nearest_neighbor").matrixBytes;
-    if ((algorithm == "held_karp" && in.cities.size() > static_cast<std::size_t>(limits.heldKarpCities)) ||
-        (algorithm == "brute_force" && in.cities.size() > static_cast<std::size_t>(limits.bruteForceCities))) {
+    preflight.inputMatrixMemoryBytes = estimate_resources(in.cities.size(),"kenny_recursive").matrixBytes;
+    if (algorithm == "held_karp" && in.cities.size() > static_cast<std::size_t>(limits.heldKarpCities)) {
         skip(preflight,"city_limit","Algorithm city limit exceeded"); return preflight;
     }
     const auto estimate = estimate_resources(in.cities.size(),algorithm);

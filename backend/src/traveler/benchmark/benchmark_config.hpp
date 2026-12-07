@@ -4,7 +4,7 @@
 namespace proyecto::traveler::benchmark {
 struct Config {
     std::string preset = "quick";
-    std::vector<std::string> algorithms{"held_karp","brute_force","nearest_neighbor","two_opt"};
+    std::vector<std::string> algorithms{"held_karp","kenny_recursive"};
     std::vector<int> sizes{5,8,10};
     std::vector<std::string> distributions{"uniform","circular","clusters"};
     std::vector<std::uint32_t> seeds{42,43};

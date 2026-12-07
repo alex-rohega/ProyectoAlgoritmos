@@ -58,5 +58,5 @@ test('both illustrative tours visit the same destinations exactly once and close
     assert.equal(new Set(tour.slice(0, -1)).size, config.DEMO_CITIES.length);
   }
   assert.ok(length(config.DEMO_TOURS.short) < length(config.DEMO_TOURS.long));
-  assert.equal(config.ALGORITHM_NAMES.length, 5);
+  assert.deepEqual(config.ALGORITHM_NAMES, ['Held-Karp','Kenny Recursive']);
 });

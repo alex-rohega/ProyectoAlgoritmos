@@ -9,8 +9,8 @@
 namespace proyecto::traveler {
 void validate_limits(const Limits& l) {
     const bool experimental = l.profile == ExecutionProfile::Experimental;
-    if (l.heldKarpCities < 2 || l.heldKarpCities > (experimental ? 22 : 18) || l.bruteForceCities < 2 || l.bruteForceCities > (experimental ? 13 : 11) ||
-        l.maxPasses < 1 || l.maxPasses > 10000 || !std::isfinite(l.timeBudgetMs) || l.timeBudgetMs <= 0 ||
+    if (l.heldKarpCities < 2 || l.heldKarpCities > (experimental ? 22 : 18) ||
+        !std::isfinite(l.timeBudgetMs) || l.timeBudgetMs <= 0 ||
         l.timeBudgetMs > (experimental ? 30000 : 5000) || l.memoryBudgetBytes < 1 || l.memoryBudgetBytes > (experimental ? 512u : 64u) * 1024 * 1024 ||
         (l.totalMemoryBudgetBytes && (*l.totalMemoryBudgetBytes < 1 || *l.totalMemoryBudgetBytes > (experimental ? 512u : 64u)*1024*1024)))
         throw std::invalid_argument("Invalid execution profile limits");

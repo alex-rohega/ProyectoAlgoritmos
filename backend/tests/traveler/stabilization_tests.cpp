@@ -67,11 +67,11 @@ void unit_tests() {
     auto webLimits = Limits{}; webLimits.totalMemoryBudgetBytes = 65*1024*1024; rejects([&]{solve(in,"held_karp",webLimits);});
     auto experimental = Limits::experimental(); experimental.totalMemoryBudgetBytes = 512u*1024*1024;
     check(solve(in,"held_karp",experimental).completed,"Experimental total budget rejected");
-    auto timedInstance = experiment_instance(11,42,{"equal",1},ExecutionProfile::Web);
+    auto timedInstance = experiment_instance(18,42,{"equal",1},ExecutionProfile::Web);
     Limits timedLimits; timedLimits.timeBudgetMs = 1;
-    const auto partial = solve(timedInstance,"brute_force",timedLimits);
+    const auto partial = solve(timedInstance,"held_karp",timedLimits);
     check(partial.status == "timeout" && partial.termination == "time_limit" && !partial.isOptimal && partial.started,"Interrupted exact search claimed completion");
-    check(partial.isValid && !partial.route.empty(),"Valid partial incumbent discarded");
+    check(!partial.isValid && partial.route.empty(),"Interrupted DP invented a complete route");
     Json request = {{"algorithm","held_karp"},{"inputMode","matrix"},{"startCityId",in.startCityId},{"distances",in.distances},{"cities",Json::array()}};
     for (const auto& c : in.cities) request["cities"].push_back({{"id",c.id}});
     request["limits"] = {{"totalMemoryBudgetBytes",e.totalBytes-1}};
@@ -80,7 +80,7 @@ void unit_tests() {
     request["limits"] = {{"totalMemoryBudgetBytes",e.totalBytes}};
     check(process_request("solve",request)["isValid"] == true,"REST exact budget boundary");
     request["limits"] = {{"totalMemoryBudgetBytes",512*1024*1024}}; rejects([&]{process_request("solve",request);});
-    request.erase("limits"); request["algorithms"] = {"held_karp","brute_force","nearest_neighbor","two_opt"};
+    request.erase("limits"); request["algorithms"] = {"held_karp","kenny_recursive"};
     const auto comparison = process_request("compare",request);
     for (const auto& row : comparison["results"])
         check(row["errorPercent"] == 0 && row["errorPercentStatus"] == "equivalent","REST and numerical gap policy diverged");
@@ -103,13 +103,13 @@ void unit_tests() {
         Exporter out(root); Json cities = Json::array(); for (const auto& city : in.cities) cities.push_back({{"id",city.id},{"name",city.name}});
         out.instance({{"instance_id","instance_1"},{"cities",cities},{"distances",in.distances},{"start_city_id",in.startCityId}});
         if (std::string(mode) != "unknown") out.sample(fixture("held_karp",actual.totalDistance,true));
-        auto observation = fixture(std::string(mode) == "exact_conflict" ? "brute_force" : "nearest_neighbor",
+        auto observation = fixture(std::string(mode) == "exact_conflict" ? "held_karp" : "kenny_recursive",
             std::string(mode) == "equivalent" ? std::nextafter(actual.totalDistance,0.0) : std::string(mode) == "exact_conflict" ? actual.totalDistance+1 : std::string(mode) == "heuristic_conflict" ? actual.totalDistance-1 : actual.totalDistance,
             std::string(mode) == "exact_conflict");
         out.sample(observation);
         if (std::string(mode) == "states") {
-            auto omitted = fixture("brute_force",actual.totalDistance,false); omitted.update({{"status","skipped"},{"is_valid",false},{"route",Json::array()},{"termination","finished"}}); out.sample(omitted);
-            auto timed = omitted; timed.update({{"algorithm","two_opt"},{"status","timeout"},{"termination","time_limit"}}); out.sample(timed);
+            auto omitted = fixture("held_karp",actual.totalDistance,false); omitted.update({{"city_count",6},{"status","skipped"},{"is_valid",false},{"route",Json::array()},{"termination","finished"}}); out.sample(omitted);
+            auto timed = omitted; timed.update({{"algorithm","kenny_recursive"},{"status","timeout"},{"termination","time_limit"}}); out.sample(timed);
         }
         out.finalize({{"test_fixture",true}},Json::object()); const auto package = read(out.directory/"results.json");
         if (std::string(mode) == "equivalent") check(package["results"][1]["optimality_gap_percent"] == 0,"CSV/JSON rounding normalization missing");
@@ -121,7 +121,7 @@ void unit_tests() {
         } else if (std::string(mode) == "unknown") check(package["results"][0]["optimality_gap_percent"].is_null(),"Unknown optimum replaced by zero");
         else {
             check(package["results"][2]["termination"] == "not_started" && package["results"][2]["execution_time_ms"].is_null(),"Exporter skipped state inconsistent");
-            for (const auto& summary : package["summary"]) if (summary["algorithm"] == "brute_force" || summary["algorithm"] == "two_opt") check(summary["time_mean_ms"].is_null() && summary["sample_count"] == 0,"Non-completed execution timed as completion");
+            for (const auto& summary : package["summary"]) if (summary["city_count"] == 6) check(summary["time_mean_ms"].is_null() && summary["sample_count"] == 0,"Non-completed execution timed as completion");
         }
     }
     std::cout << checks << " stabilization checks passed\n";

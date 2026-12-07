@@ -17,6 +17,8 @@ export function ResultPanel({
       ? "Ruta parcial"
       : result.isOptimal
         ? "Ruta óptima"
+        : result.completed && result.errorPercent === 0 && result.algorithm === "kenny_recursive"
+          ? "Óptimo en esta instancia"
         : algorithm?.category === "heuristic"
           ? "Ruta heurística"
           : "Sin certificar";
