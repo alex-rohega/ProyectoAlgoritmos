@@ -65,7 +65,7 @@ const airportCities = (airports: Airport[]): City[] =>
     y: a.latitude,
   }));
 const initial = selectAirports(catalog, 10, 42);
-export const TravelerPortalPage = () => {
+export const TravelerPortalPage = ({ onReplayIntro }: { onReplayIntro?: () => void }) => {
   const navigate = useNavigate();
   const [tab, setTab] = useState<"operations" | "experimental">("operations");
   const [connected, setConnected] = useState(false),
@@ -393,6 +393,7 @@ export const TravelerPortalPage = () => {
         </span>
       </header>
       <nav className="flight-navigation" aria-label="Laboratorios Traveler">
+        {onReplayIntro && <button onClick={onReplayIntro} disabled={!!busy}>↻ REPETIR INTRODUCCIÓN</button>}
         <button
           aria-pressed={tab === "operations"}
           onClick={() => setTab("operations")}

@@ -1,0 +1,31 @@
+export const INTRO_STORAGE_KEY = 'traveler.intro.seen.v1';
+export const SCENE_NAMES = ['La gran entrada', 'La risa del ingeniero', 'La colección', 'El problema del viajero', 'La despedida', 'Comienza la misión'] as const;
+export const DIALOGUES: readonly (readonly string[])[] = [
+  [],
+  ['¡Jajaja! Te traigo un nuevo problema, si es que sos tan listo.'],
+  ['Como soy un viajero demasiado frecuente, quiero que resuelvas el problema que tiene mi aerolínea.'],
+  [
+    'Quiero que resuelvas el Problema del Viajante de Comercio, o como yo le digo: el problema del viajero frecuente.',
+    'Imaginá que tengo una lista de ciudades alrededor del mundo y conozco la distancia que existe entre cada una de ellas.',
+    'Necesito salir de una ciudad, visitar todos los destinos exactamente una vez y, cuando termine, regresar al mismo lugar desde donde comencé.',
+    'Pero aquí viene lo interesante: quiero que encontrés la ruta más corta posible. No tiene sentido gastar una fortuna en combustible si podemos encontrar un recorrido mejor.',
+    'Para resolverlo, tendrás varios algoritmos a tu disposición. Algunos encontrarán la solución óptima, mientras que otros buscarán una buena solución en menos tiempo.',
+    'Tu misión será comparar sus resultados y descubrir cuál conviene utilizar dependiendo de la cantidad de ciudades, la distancia recorrida y el tiempo que necesitan para resolver el problema.',
+  ],
+  ['En lo que vos resolvés eso, andaré en mi avión privado por el mundo para ver si funciona.', '¡Suerte! Y procurá que mi ruta sea más corta que tu explicación.'],
+  [],
+];
+export const SCENE_LEAD = [7, 1.1, 4.6, 0.8, 2.6, 12] as const;
+export const ALGORITHM_NAMES = ['Held-Karp', 'Brute Force', 'Nearest Neighbor', 'Nearest Neighbor + 2-Opt', 'Kenny Recursive'];
+export const clamp = (n: number, min = 0, max = 1) => Math.min(max, Math.max(min, n));
+export const smooth = (n: number) => { const p = clamp(n); return p * p * (3 - 2 * p); };
+export const easeOut = (n: number) => 1 - (1 - clamp(n)) ** 3;
+export const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
+
+// These two closed cycles illustrate the same six destinations; they are not solver output.
+export const DEMO_CITIES = [
+  { name: 'GUA', lon: -90.5, lat: 14.6 }, { name: 'JFK', lon: -73.8, lat: 40.6 },
+  { name: 'LHR', lon: -0.5, lat: 51.5 }, { name: 'DXB', lon: 55.4, lat: 25.3 },
+  { name: 'SIN', lon: 104, lat: 1.4 }, { name: 'NRT', lon: 140.4, lat: 35.8 },
+];
+export const DEMO_TOURS = { long: [0, 3, 1, 4, 2, 5, 0], short: [0, 1, 2, 3, 4, 5, 0] };
