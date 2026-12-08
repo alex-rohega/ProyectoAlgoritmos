@@ -1,0 +1,12 @@
+{
+  "checks": 114565,
+  "distinct_stored_matrices": 76,
+  "executions": 1890,
+  "inconsistent_results": 0,
+  "instances_registered": 90,
+  "instances_with_exact_observations": 54,
+  "invalid_routes": 0,
+  "negative_valid_gaps": 0,
+  "unavailable_routes": 0,
+  "valid_routes": 1890
+}

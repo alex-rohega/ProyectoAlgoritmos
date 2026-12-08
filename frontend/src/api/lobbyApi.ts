@@ -38,7 +38,7 @@ export const DEFAULT_LOBBY_CONFIG: LobbyConfig = {
       secondaryColor: '#2dd4bf',
       x: 910,
       y: 265,
-      status: 'coming_soon',
+      status: 'ready',
     },
   ],
 };

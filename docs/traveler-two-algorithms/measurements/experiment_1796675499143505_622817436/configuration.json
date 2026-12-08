@@ -1,0 +1,32 @@
+{
+  "algorithms": [
+    "held_karp",
+    "kenny_recursive"
+  ],
+  "batch_size": 1,
+  "distributions": [
+    "uniform"
+  ],
+  "execution_profile": "experimental",
+  "held_karp_limit": 22,
+  "measure_memory": true,
+  "memory_budget_bytes": 536870912,
+  "memory_budget_semantics": "existing per-component cap; optional independent combined matrix+auxiliary cap",
+  "output": "/workspace/docs/traveler-two-algorithms/measurements",
+  "preset": "quick",
+  "repetitions": 1,
+  "schema_version": 1,
+  "seeds": [
+    42
+  ],
+  "sizes": [
+    5,
+    19,
+    201
+  ],
+  "start_index": 0,
+  "time_budget_ms": 5.0,
+  "total_budget_ms": 120000.0,
+  "total_memory_budget_bytes": null,
+  "warmup": 0
+}

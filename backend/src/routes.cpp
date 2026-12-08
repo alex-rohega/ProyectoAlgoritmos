@@ -1,5 +1,6 @@
 #include "routes.hpp"
 #include "graph_coloring.hpp"
+#include "traveler/traveler_routes.hpp"
 
 namespace proyecto {
 
@@ -47,7 +48,7 @@ void register_routes(HttpServer& server) {
       "secondaryColor": "#2dd4bf",
       "x": 910,
       "y": 265,
-      "status": "coming_soon"
+      "status": "ready"
     }
   ]
 })json";
@@ -87,13 +88,7 @@ void register_routes(HttpServer& server) {
         return HttpResponse::json(200, "OK", serialize_coloring_result(result));
     });
 
-    server.get("/api/traveler/status", [](const HttpRequest&) {
-        return HttpResponse::json(
-            200,
-            "OK",
-            R"json({"portal":"traveler","title":"El Viajero (TSP)","ready":false,"message":"El módulo del portal El Viajero está listo para implementarse en su rama."})json"
-        );
-    });
+    traveler::register_routes(server);
 }
 
 }  // namespace proyecto

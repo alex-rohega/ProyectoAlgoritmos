@@ -1,0 +1,7 @@
+instance_id,algorithm,city_count,repetition,states_evaluated,transitions_evaluated,candidate_evaluations,n_squared,log_n_squared_times_two_power_n,status
+instance_1,held_karp,5,0,32,48,,25.0,6.684611727667927,completed
+instance_1,kenny_recursive,5,0,,,10,25.0,6.684611727667927,completed
+instance_2,held_karp,19,0,0,0,,361.0,19.05867438897184,timeout
+instance_2,kenny_recursive,19,0,,,171,361.0,19.05867438897184,completed
+instance_3,held_karp,201,0,,,,40401.0,149.92919310866716,skipped
+instance_3,kenny_recursive,201,0,,,20100,40401.0,149.92919310866716,completed

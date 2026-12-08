@@ -1,0 +1,43 @@
+[
+  [
+    "press-bodies",
+    {
+      "referenced_image_paths": [
+        "C:/Users/Latitude/OneDrive/Escritorio/Personal/WebYaiego/ProyectoAlgoritmos/docs/traveler-intro/source-art/exec-40c0f0a4-6766-44a3-a524-e0a6c0af3c5c.png",
+        "C:/Users/Latitude/OneDrive/Escritorio/Personal/WebYaiego/ProyectoAlgoritmos/docs/traveler-intro/source-art/exec-1940eff9-5e18-458a-8818-974013cf0f55.png"
+      ],
+      "transparent_background": true,
+      "prompt": "Production game sprite atlas, original 2.5D painted illustration matching the supplied engineer cutout and warm private airport sunset. EXACT 4 columns x 2 rows, 8 separate full-body ADULT press crew bases, each entirely contained in its cell, same scale, transparent background. No text labels or grid. Bodies include head torso hips and both legs/dress shoes, but NO ARMS so arms/cameras can animate independently. All standing natural near-human proportions, slight three quarter view facing RIGHT, medium detail. Row1: male photographer charcoal blazer; female photographer tan blazer dark pants; male photographer navy casual jacket; female photographer plum jacket. Row2: male professional video operator dark vest; female video operator black jacket; male journalist cream jacket dark trousers; female journalist slate business suit. Diverse adult faces and skin tones, attentive friendly expressions, subtle amber rim lighting and blue shadows. Feet on consistent baseline. No cameras microphones equipment or props attached to bases, no ground, no cast floor shadow. No white backgrounds no checkerboard. These are individual animation rig base sprites, not a crowd illustration."
+    }
+  ],
+  [
+    "press-arms",
+    {
+      "referenced_image_paths": [
+        "C:/Users/Latitude/OneDrive/Escritorio/Personal/WebYaiego/ProyectoAlgoritmos/docs/traveler-intro/source-art/exec-40c0f0a4-6766-44a3-a524-e0a6c0af3c5c.png"
+      ],
+      "transparent_background": true,
+      "prompt": "Production 2.5D painted game rig atlas matching the supplied engineer art's detailed sunset amber highlights and teal shadows. EXACT FOUR columns TWO rows, each cell one isolated pair of bent ARMS AND HANDS holding professional press equipment. No bodies no heads no faces. All viewed three quarters facing RIGHT, equipment points right toward a celebrity. Upper arm sleeve starts at shoulder, elbow bent, both hands naturally grip camera or microphone, coherent human anatomy. Transparent alpha around each self-contained assembly, no labels no text no grid. Row1: charcoal blazer sleeves holding black DSLR with silver flash on top; tan blazer sleeves holding DSLR; navy jacket sleeves holding DSLR with long lens and external flash; plum sleeves holding compact professional camera with flash. Row2: dark vest/black sleeves holding a shoulder-mounted broadcast video camera; black jacket sleeves holding professional video camera; cream blazer sleeves holding reporter microphone; slate suit sleeves holding reporter microphone and small recorder. Keep every complete assembly inside its cell with generous transparent margins. Camera flashes off, recording LED small red on video cameras. No logos no trademarks no background."
+    }
+  ],
+  [
+    "mouths",
+    {
+      "referenced_image_paths": [
+        "C:/Users/Latitude/OneDrive/Escritorio/Personal/WebYaiego/ProyectoAlgoritmos/docs/traveler-intro/source-art/exec-a2802a54-9989-4a05-9744-182744ddedf2.png"
+      ],
+      "transparent_background": true,
+      "prompt": "Identity-preserving animation asset. Input is the exact fictional engineer face atlas; extract its recognizable lips, teeth and medium warm skin complexion consistently for a NEW mouth-only atlas. EXACT FOUR columns TWO rows 8 isolated LOWER FACE PATCHES, each same frontal view same scale; each includes mouth and a small soft oval feathered surrounding skin patch only, no chin edge no neck no eyes no noses no full heads. Each patch centered separate in equal cell. Row1 closed relaxed lips; slightly parted lips; open A with teeth tongue; wide E/I with visible teeth. Row2 round O/U lips; closed confident smile; warm toothy smile; open laughing mouth. Original illustrated detailed game style matching the reference, natural adult male lips, consistent geometry and skin shading in all 8, warm light from upper left. Real transparency outside the soft oval patches. No words no labels no background, no checkerboard. Do not invent different identities; this is a facial animation replacement kit for the supplied single person."
+    }
+  ],
+  [
+    "turns",
+    {
+      "referenced_image_paths": [
+        "C:/Users/Latitude/OneDrive/Escritorio/Personal/WebYaiego/ProyectoAlgoritmos/docs/traveler-intro/source-art/exec-40c0f0a4-6766-44a3-a524-e0a6c0af3c5c.png"
+      ],
+      "transparent_background": true,
+      "prompt": "Identity-preserving additional rig parts for the EXACT engineer character in supplied atlas, same suit charcoal jacket dark teal waistcoat and tie, same warm sunset light, same illustrated style and proportions. ONE transparent atlas EXACT TWO columns TWO rows. TOP LEFT: isolated head and neck only of this same dark-haired black rectangular eyeglasses adult man in LEFT FACING three-quarter/profile view smiling gently, no torso. TOP RIGHT: isolated head and neck of same man viewed from BACK LEFT THREE QUARTER (walking away toward airplane), recognizable same side-parted hair and glasses arm, no torso. BOTTOM LEFT: isolated same executive suit torso from neck to hips seen LEFT THREE QUARTER, NO head NO arms NO legs. BOTTOM RIGHT: isolated same suit torso from neck to hips seen BACK LEFT THREE QUARTER, NO head arms or legs. Each part centered within its own cell, consistent anatomy and body volume, generous transparent margin. No full-body figures, no equipment, no text no labels no background no floor shadows. Intended to turn a skeletal character using actual directional artwork instead of squashing its width."
+    }
+  ]
+]

@@ -1,0 +1,9 @@
+Instance 1 n=5 uniform scale=1 seed=42
+Instance 2 n=19 uniform scale=1 seed=42
+Instance 3 n=201 uniform scale=1 seed=42
+{
+  "directory": "/workspace/docs/traveler-two-algorithms/measurements/experiment_1796675499143505_622817436",
+  "elapsed_ms": 391.703175,
+  "groups": 6,
+  "rows": 6
+}

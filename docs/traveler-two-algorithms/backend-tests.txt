@@ -1,0 +1,17 @@
+Test project /workspace/backend/build
+    Start 1: traveler_kenny
+1/6 Test #1: traveler_kenny ...................   Passed    0.02 sec
+    Start 2: traveler_stabilization
+2/6 Test #2: traveler_stabilization ...........   Passed    0.19 sec
+    Start 3: traveler_benchmark_unit
+3/6 Test #3: traveler_benchmark_unit ..........   Passed    0.11 sec
+    Start 4: traveler_benchmark_help
+4/6 Test #4: traveler_benchmark_help ..........   Passed    0.04 sec
+    Start 5: traveler_unit
+5/6 Test #5: traveler_unit ....................   Passed    0.06 sec
+    Start 6: traveler_http
+6/6 Test #6: traveler_http ....................   Passed    0.31 sec
+
+100% tests passed, 0 tests failed out of 6
+
+Total Test time (real) =   1.23 sec
