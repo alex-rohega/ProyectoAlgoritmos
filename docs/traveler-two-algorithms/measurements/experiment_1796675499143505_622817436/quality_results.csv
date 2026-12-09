@@ -1,0 +1,7 @@
+instance_id,seed,algorithm,city_count,distribution,scale,executions,completed,skipped,timeouts,errors,time_mean_ms,time_median_ms,time_stddev_ms,distance_mean,optimality_gap_mean_percent,improvement_mean_percent,valid_rate,proven_optimal_rate,inconsistent_results
+instance_1,42,held_karp,5,uniform,1.0,1,1,0,0,0,0.007752,0.007752,,2118.3182606020173,0.0,,1.0,1.0,0
+instance_1,42,kenny_recursive,5,uniform,1.0,1,1,0,0,0,0.004571,0.004571,,2118.3182606020173,0.0,,1.0,0.0,0
+instance_2,42,held_karp,19,uniform,1.0,1,0,0,1,0,,,,,,,0.0,0.0,0
+instance_2,42,kenny_recursive,19,uniform,1.0,1,1,0,0,0,0.014892,0.014892,,5132.803897277248,,,1.0,0.0,0
+instance_3,42,held_karp,201,uniform,1.0,1,0,1,0,0,,,,,,,0.0,0.0,0
+instance_3,42,kenny_recursive,201,uniform,1.0,1,1,0,0,0,0.256186,0.256186,,13003.748535781091,,,1.0,0.0,0

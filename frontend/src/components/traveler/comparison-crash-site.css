@@ -1,0 +1,122 @@
+.comparison-crash-site {
+  --crash-ground: calc(var(--flyby-floor) - var(--flyby-top));
+  --crash-vehicle-size: clamp(72px, 10vw, 150px);
+  --crash-searchlight-height: clamp(65px, 20dvh, 170px);
+}
+
+.comparison-crash-wreck {
+  position: absolute;
+  top: var(--crash-ground);
+  left: var(--flyby-impact-x);
+  width: calc(var(--flyby-size) * .76);
+  aspect-ratio: 1.5;
+  translate: -50% -69%;
+  filter: brightness(.58) saturate(.53) drop-shadow(0 2px 2px #000);
+  animation: comparison-wreck-settle 430ms ease-out var(--flyby-action-end) both;
+}
+
+.comparison-crash-wreck-piece {
+  position: absolute;
+  inset: 0;
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+}
+
+.comparison-crash-site.amber .comparison-crash-wreck-piece {
+  background-position: right;
+}
+
+.comparison-crash-site.police .comparison-crash-wreck-piece {
+  background-size: contain;
+  background-position: center;
+}
+
+.comparison-crash-wreck-piece.tail {
+  clip-path: polygon(0 0, 53% 0, 43% 36%, 52% 50%, 37% 62%, 46% 100%, 0 100%);
+  transform: translate(-17%, 6%) rotate(-22deg);
+}
+
+.comparison-crash-wreck-piece.fuselage {
+  clip-path: polygon(58% 0, 100% 0, 100% 100%, 48% 100%, 48% 66%, 60% 50%, 49% 36%);
+  transform: translate(1%, 9%) rotate(14deg);
+}
+
+.comparison-crash-patrol,
+.comparison-crash-helicopter-body {
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 2px 3px #0a1726);
+}
+
+.comparison-crash-patrol {
+  position: absolute;
+  top: var(--crash-ground);
+  left: calc(var(--flyby-impact-x) + max(26px, 5vw));
+  width: calc(var(--crash-vehicle-size) * .78);
+  aspect-ratio: 1;
+  translate: -50% -67%;
+  animation: comparison-crash-patrol-drive 2550ms ease-in-out
+    calc(var(--flyby-action-end) + 270ms) both;
+}
+
+.comparison-crash-helicopter {
+  position: absolute;
+  top: calc(var(--crash-ground) - var(--crash-searchlight-height));
+  left: var(--flyby-impact-x);
+  width: var(--crash-vehicle-size);
+  aspect-ratio: 1;
+  translate: -88% -68%;
+  animation: comparison-crash-helicopter-flight 2350ms ease-in-out
+    calc(var(--flyby-action-end) + 450ms) both;
+}
+
+.comparison-crash-helicopter-body {
+  position: absolute;
+  inset: 0;
+  background-position: right;
+}
+
+.comparison-crash-searchlight {
+  position: absolute;
+  top: 67%;
+  left: 88%;
+  width: 75%;
+  height: calc(var(--crash-searchlight-height) + 15px);
+  translate: -50%;
+  transform-origin: top center;
+  clip-path: polygon(48% 0, 52% 0, 100% 94%, 76% 100%, 24% 100%, 0 94%);
+  background:
+    radial-gradient(ellipse 55% 9% at 50% 95%, #fff6bfa8, transparent 95%),
+    linear-gradient(#fff8d9a8, #ade4ff36);
+  animation: comparison-crash-search 1360ms ease-in-out
+    calc(var(--flyby-action-end) + 840ms) both;
+}
+
+@keyframes comparison-wreck-settle {
+  from { opacity: 0; transform: translateY(-8px) scale(.84); }
+  35% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes comparison-crash-patrol-drive {
+  0% { transform: translateX(100vw) scaleX(-1); }
+  33%, 59% { transform: translateX(0) scaleX(-1); }
+  66% { transform: translate(-4px, 3px) perspective(140px) rotateY(75deg) scaleX(-1); }
+  73% { transform: translate(3px, 5px) scaleX(1); }
+  100% { transform: translate(100vw, 5px) scaleX(1); }
+}
+
+@keyframes comparison-crash-helicopter-flight {
+  0% { transform: translate(19vw, -75dvh) rotate(-9deg); }
+  26% { transform: none; }
+  53% { transform: translateY(-5px) rotate(2deg); }
+  70% { transform: none; }
+  100% { transform: translate(38vw, -100dvh) rotate(7deg); }
+}
+
+@keyframes comparison-crash-search {
+  0%, 100% { opacity: 0; }
+  24%, 76% { opacity: .92; }
+  25% { transform: rotate(6deg); }
+  68% { transform: rotate(-8deg); }
+}

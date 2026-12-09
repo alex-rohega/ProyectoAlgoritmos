@@ -1,0 +1,146 @@
+.traveler-lab .flight-source-modal {
+  width: 85vw !important;
+  height: 85dvh;
+  max-width: 1600px;
+  max-height: calc(100dvh - 24px);
+}
+.traveler-lab .flight-source-modal[open] {
+  display: flex;
+  flex-direction: column;
+}
+.traveler-lab .flight-source-modal.full-screen {
+  width: calc(100vw - 16px) !important;
+  height: calc(100dvh - 16px);
+  max-width: none;
+}
+.traveler-lab .flight-source-modal > .flight-modal-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+  gap: 10px;
+  padding: 16px 22px;
+}
+.traveler-lab .flight-source-modal > header {
+  flex-shrink: 0;
+}
+.traveler-lab .flight-source-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 12px;
+  color: var(--flight-muted);
+}
+.traveler-lab .flight-source-meta > span:first-child {
+  color: var(--flight-cyan);
+}
+.traveler-lab .flight-source-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+}
+.traveler-lab .flight-source-toolbar > div {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.traveler-lab .flight-source-toolbar button {
+  font-size: 12px;
+  padding: 6px 10px;
+}
+.traveler-lab .flight-source-toolbar button[aria-selected="true"] {
+  border-color: var(--flight-yellow);
+  color: var(--flight-yellow);
+}
+.traveler-lab .flight-source-toolbar svg {
+  vertical-align: middle;
+}
+.traveler-lab .flight-source-copy-status {
+  font:
+    12px Consolas,
+    monospace;
+  color: var(--flight-cyan);
+  margin: 0;
+}
+.traveler-lab .flight-source-scroll {
+  flex: 1;
+  min-height: 80px;
+  overflow: auto;
+  background: #080f19;
+  border: 1px solid #304758;
+}
+.traveler-lab .flight-source-scroll pre {
+  margin: 0;
+  padding: 14px 0;
+  white-space: pre;
+  overflow: visible;
+  font:
+    13px/1.7 Consolas,
+    "Courier New",
+    monospace;
+  tab-size: 4;
+  max-height: none;
+}
+.traveler-lab .flight-code-line {
+  display: flex;
+  min-width: max-content;
+}
+.traveler-lab .flight-line-number {
+  flex-shrink: 0;
+  width: 54px;
+  padding-right: 14px;
+  margin-right: 16px;
+  text-align: right;
+  border-right: 1px solid #25394a;
+  color: #738ba1;
+  user-select: none;
+}
+.traveler-lab .flight-code-line > span:last-child {
+  padding-right: 20px;
+}
+.traveler-lab .cpp-comment {
+  color: #86a47b;
+}
+.traveler-lab .cpp-string {
+  color: #f3ba87;
+}
+.traveler-lab .cpp-keyword {
+  color: #a9b8fa;
+}
+.traveler-lab .cpp-number {
+  color: #facc15;
+}
+.traveler-lab .cpp-directive {
+  color: #22d3ee;
+}
+.traveler-lab button.flight-source-eye {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 6px;
+  margin-left: 8px;
+  color: var(--flight-muted);
+  background: transparent;
+  vertical-align: middle;
+}
+.traveler-lab .flight-source-eye:hover {
+  color: var(--flight-cyan);
+}
+@media (max-width: 650px) {
+  .traveler-lab .flight-source-modal {
+    width: calc(100vw - 16px) !important;
+    height: 92dvh;
+  }
+  .traveler-lab .flight-source-modal > .flight-modal-content {
+    padding: 12px;
+  }
+  .traveler-lab .flight-source-toolbar button {
+    font-size: 11px;
+  }
+  .traveler-lab .flight-line-number {
+    width: 40px;
+    margin-right: 10px;
+  }
+}

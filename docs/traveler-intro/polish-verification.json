@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-07",
+  "url": "http://localhost:18080/traveler",
+  "dialoguesUnchanged": true,
+  "allOriginalAssetsRetained": true,
+  "changesLimitedToIntroTestsAndDocumentation": true,
+  "changedAndNewFiles": 68,
+  "frontendTests": {
+    "passed": 44,
+    "failed": 0
+  },
+  "backendTestGroups": {
+    "passed": 6,
+    "failed": 0
+  },
+  "build": "passed",
+  "browser": {
+    "allSixScenesPlayed": true,
+    "finalConsoleWarningsAndErrors": [],
+    "responsiveViewports": [
+      [
+        390,
+        844
+      ],
+      [
+        319,
+        740
+      ]
+    ],
+    "activeControlsNoOverflowAt319": true,
+    "introCanvasRemovedAfterMission": true,
+    "realUIComparisonAlgorithmsCompleted": 5,
+    "sourceViewer": "kenny_recursive.cpp, 52 lines",
+    "experimentImporterLoaded": true,
+    "normalHologramSamples": [
+      {
+        "fps": 56.1,
+        "renderMs": 4.06
+      },
+      {
+        "fps": 48.2,
+        "renderMs": 4.42
+      }
+    ],
+    "reducedHologramSamples": [
+      {
+        "fps": 60,
+        "renderMs": 4.07
+      },
+      {
+        "fps": 60,
+        "renderMs": 4.43
+      }
+    ],
+    "normalStairsSample": {
+      "fps": 60,
+      "renderMs": 2.95
+    },
+    "normalTaxiSample": {
+      "fps": 60,
+      "renderMs": 1.88
+    },
+    "measurementLimit": "Approximate one-second RAF windows in integrated browser; CPU drawing time only; not a GPU or controlled hardware benchmark",
+    "audioLimit": "Event integration and controls checked; auditory mix quality requires human listening"
+  },
+  "commitOrPushPerformed": false
+}

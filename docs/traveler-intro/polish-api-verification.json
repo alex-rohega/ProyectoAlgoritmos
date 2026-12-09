@@ -1,0 +1,364 @@
+{
+  "base": "http://localhost:18080",
+  "checkedAt": "2026-12-07T14:14:35.249Z",
+  "algorithms": [
+    {
+      "algorithm": "held_karp",
+      "status": "completed",
+      "isValid": true,
+      "result": {
+        "algorithm": "held_karp",
+        "cityCount": 4,
+        "completed": true,
+        "estimatedAuxiliaryMemoryBytes": 420,
+        "estimatedTotalMemoryBytes": 668,
+        "executionTimeMs": 0.003744,
+        "inputMatrixMemoryBytes": 248,
+        "isOptimal": true,
+        "isValid": true,
+        "memoryBudgetBytes": 67108864,
+        "metrics": {
+          "statesEvaluated": 12
+        },
+        "reason": "",
+        "reasonCode": "",
+        "route": [
+          0,
+          3,
+          2,
+          1,
+          0
+        ],
+        "started": true,
+        "status": "completed",
+        "termination": "finished",
+        "totalDistance": 4,
+        "totalMemoryBudgetBytes": null
+      }
+    },
+    {
+      "algorithm": "brute_force",
+      "status": "completed",
+      "isValid": true,
+      "result": {
+        "algorithm": "brute_force",
+        "cityCount": 4,
+        "completed": true,
+        "estimatedAuxiliaryMemoryBytes": 92,
+        "estimatedTotalMemoryBytes": 340,
+        "executionTimeMs": 0.002435,
+        "inputMatrixMemoryBytes": 248,
+        "isOptimal": true,
+        "isValid": true,
+        "memoryBudgetBytes": 67108864,
+        "metrics": {
+          "permutationsEvaluated": 6
+        },
+        "reason": "",
+        "reasonCode": "",
+        "route": [
+          0,
+          1,
+          2,
+          3,
+          0
+        ],
+        "started": true,
+        "status": "completed",
+        "termination": "finished",
+        "totalDistance": 4,
+        "totalMemoryBudgetBytes": null
+      }
+    },
+    {
+      "algorithm": "nearest_neighbor",
+      "status": "completed",
+      "isValid": true,
+      "result": {
+        "algorithm": "nearest_neighbor",
+        "cityCount": 4,
+        "completed": true,
+        "estimatedAuxiliaryMemoryBytes": 156,
+        "estimatedTotalMemoryBytes": 404,
+        "executionTimeMs": 0.002522,
+        "inputMatrixMemoryBytes": 248,
+        "isOptimal": false,
+        "isValid": true,
+        "memoryBudgetBytes": 67108864,
+        "metrics": {
+          "candidateEvaluations": 6
+        },
+        "reason": "",
+        "reasonCode": "",
+        "route": [
+          0,
+          1,
+          2,
+          3,
+          0
+        ],
+        "started": true,
+        "status": "completed",
+        "termination": "finished",
+        "totalDistance": 4,
+        "totalMemoryBudgetBytes": null
+      }
+    },
+    {
+      "algorithm": "two_opt",
+      "status": "completed",
+      "isValid": true,
+      "result": {
+        "algorithm": "two_opt",
+        "cityCount": 4,
+        "completed": true,
+        "estimatedAuxiliaryMemoryBytes": 464,
+        "estimatedTotalMemoryBytes": 712,
+        "executionTimeMs": 0.00488,
+        "inputMatrixMemoryBytes": 248,
+        "isOptimal": false,
+        "isValid": true,
+        "memoryBudgetBytes": 67108864,
+        "metrics": {
+          "candidateEvaluations": 6,
+          "improvementAbsolute": 0,
+          "improvementPercent": 0,
+          "initialDistance": 4,
+          "initialTimeMs": 0.002017,
+          "numericalRestorations": 0,
+          "optimizationTimeMs": 0.002067,
+          "passes": 1,
+          "swapsAccepted": 0,
+          "swapsEvaluated": 2
+        },
+        "reason": "",
+        "reasonCode": "",
+        "route": [
+          0,
+          1,
+          2,
+          3,
+          0
+        ],
+        "started": true,
+        "status": "completed",
+        "termination": "local_optimum",
+        "totalDistance": 4,
+        "totalMemoryBudgetBytes": null
+      }
+    },
+    {
+      "algorithm": "kenny_recursive",
+      "status": "completed",
+      "isValid": true,
+      "result": {
+        "algorithm": "kenny_recursive",
+        "cityCount": 4,
+        "completed": true,
+        "estimatedAuxiliaryMemoryBytes": 660,
+        "estimatedTotalMemoryBytes": 908,
+        "executionTimeMs": 0.004855,
+        "inputMatrixMemoryBytes": 248,
+        "isOptimal": false,
+        "isValid": true,
+        "memoryBudgetBytes": 67108864,
+        "metrics": {
+          "candidateEvaluations": 6
+        },
+        "reason": "",
+        "reasonCode": "",
+        "route": [
+          0,
+          1,
+          2,
+          3,
+          0
+        ],
+        "started": true,
+        "status": "completed",
+        "termination": "finished",
+        "totalDistance": 4,
+        "totalMemoryBudgetBytes": null
+      }
+    }
+  ],
+  "comparison": {
+    "bestAlgorithm": "held_karp",
+    "experimentalInconsistency": false,
+    "fastestAlgorithm": "brute_force",
+    "optimalDistance": 4,
+    "referenceDistance": null,
+    "results": [
+      {
+        "algorithm": "held_karp",
+        "cityCount": 4,
+        "completed": true,
+        "errorPercent": 0,
+        "errorPercentReason": "Costs equivalent within the relative numerical policy",
+        "errorPercentStatus": "equivalent",
+        "estimatedAuxiliaryMemoryBytes": 420,
+        "estimatedTotalMemoryBytes": 668,
+        "executionTimeMs": 0.003889,
+        "inputMatrixMemoryBytes": 248,
+        "isOptimal": true,
+        "isValid": true,
+        "memoryBudgetBytes": 67108864,
+        "metrics": {
+          "statesEvaluated": 12
+        },
+        "reason": "",
+        "reasonCode": "",
+        "route": [
+          0,
+          3,
+          2,
+          1,
+          0
+        ],
+        "started": true,
+        "status": "completed",
+        "termination": "finished",
+        "totalDistance": 4,
+        "totalMemoryBudgetBytes": null
+      },
+      {
+        "algorithm": "brute_force",
+        "cityCount": 4,
+        "completed": true,
+        "errorPercent": 0,
+        "errorPercentReason": "Costs equivalent within the relative numerical policy",
+        "errorPercentStatus": "equivalent",
+        "estimatedAuxiliaryMemoryBytes": 92,
+        "estimatedTotalMemoryBytes": 340,
+        "executionTimeMs": 0.001758,
+        "inputMatrixMemoryBytes": 248,
+        "isOptimal": true,
+        "isValid": true,
+        "memoryBudgetBytes": 67108864,
+        "metrics": {
+          "permutationsEvaluated": 6
+        },
+        "reason": "",
+        "reasonCode": "",
+        "route": [
+          0,
+          1,
+          2,
+          3,
+          0
+        ],
+        "started": true,
+        "status": "completed",
+        "termination": "finished",
+        "totalDistance": 4,
+        "totalMemoryBudgetBytes": null
+      },
+      {
+        "algorithm": "nearest_neighbor",
+        "cityCount": 4,
+        "completed": true,
+        "errorPercent": 0,
+        "errorPercentReason": "Costs equivalent within the relative numerical policy",
+        "errorPercentStatus": "equivalent",
+        "estimatedAuxiliaryMemoryBytes": 156,
+        "estimatedTotalMemoryBytes": 404,
+        "executionTimeMs": 0.001867,
+        "inputMatrixMemoryBytes": 248,
+        "isOptimal": false,
+        "isValid": true,
+        "memoryBudgetBytes": 67108864,
+        "metrics": {
+          "candidateEvaluations": 6
+        },
+        "reason": "",
+        "reasonCode": "",
+        "route": [
+          0,
+          1,
+          2,
+          3,
+          0
+        ],
+        "started": true,
+        "status": "completed",
+        "termination": "finished",
+        "totalDistance": 4,
+        "totalMemoryBudgetBytes": null
+      },
+      {
+        "algorithm": "two_opt",
+        "cityCount": 4,
+        "completed": true,
+        "errorPercent": 0,
+        "errorPercentReason": "Costs equivalent within the relative numerical policy",
+        "errorPercentStatus": "equivalent",
+        "estimatedAuxiliaryMemoryBytes": 464,
+        "estimatedTotalMemoryBytes": 712,
+        "executionTimeMs": 0.004192,
+        "inputMatrixMemoryBytes": 248,
+        "isOptimal": false,
+        "isValid": true,
+        "memoryBudgetBytes": 67108864,
+        "metrics": {
+          "candidateEvaluations": 6,
+          "improvementAbsolute": 0,
+          "improvementPercent": 0,
+          "initialDistance": 4,
+          "initialTimeMs": 0.00116,
+          "numericalRestorations": 0,
+          "optimizationTimeMs": 0.002287,
+          "passes": 1,
+          "swapsAccepted": 0,
+          "swapsEvaluated": 2
+        },
+        "reason": "",
+        "reasonCode": "",
+        "route": [
+          0,
+          1,
+          2,
+          3,
+          0
+        ],
+        "started": true,
+        "status": "completed",
+        "termination": "local_optimum",
+        "totalDistance": 4,
+        "totalMemoryBudgetBytes": null
+      },
+      {
+        "algorithm": "kenny_recursive",
+        "cityCount": 4,
+        "completed": true,
+        "errorPercent": 0,
+        "errorPercentReason": "Costs equivalent within the relative numerical policy",
+        "errorPercentStatus": "equivalent",
+        "estimatedAuxiliaryMemoryBytes": 660,
+        "estimatedTotalMemoryBytes": 908,
+        "executionTimeMs": 0.004678,
+        "inputMatrixMemoryBytes": 248,
+        "isOptimal": false,
+        "isValid": true,
+        "memoryBudgetBytes": 67108864,
+        "metrics": {
+          "candidateEvaluations": 6
+        },
+        "reason": "",
+        "reasonCode": "",
+        "route": [
+          0,
+          1,
+          2,
+          3,
+          0
+        ],
+        "started": true,
+        "status": "completed",
+        "termination": "finished",
+        "totalDistance": 4,
+        "totalMemoryBudgetBytes": null
+      }
+    ],
+    "twoOptImprovementPercent": 0
+  }
+}

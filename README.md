@@ -69,3 +69,59 @@ npm --prefix frontend run build
 ```
 
 Open `http://localhost:8080/home`.
+
+## Traveler Lab (TSP)
+
+`/traveler` supports exactly Held-Karp (default, exact dynamic programming, up to 18 cities)
+and Kenny Recursive (our recursive nearest-unvisited-city heuristic, up to 200). Both algorithms run
+in C++ with real timings, cooperative budgets and independent route validation.
+Generate reproducible uniform/circular/clustered cities, click to add coordinates,
+edit city IDs/names/origin, or enter a symmetric distance matrix. Compare selected
+algorithms and select a result to display its tour. Esc returns to the lobby.
+
+The POSIX backend requires Linux or WSL. Build and test in Release:
+
+```bash
+cmake -S backend -B backend/build -DCMAKE_BUILD_TYPE=Release
+cmake --build backend/build --parallel
+ctest --test-dir backend/build --output-on-failure
+npm --prefix frontend ci
+npm --prefix frontend run build
+```
+
+Start the backend and Vite using the commands above, then open
+`http://localhost:5173/traveler`. Traveler endpoints: GET `/api/traveler/status`,
+GET `/api/traveler/algorithms`, POST `/api/traveler/generate`,
+POST `/api/traveler/solve`, POST `/api/traveler/compare`.
+
+See [Traveler architecture](docs/traveler-architecture.md) for limits, dependencies
+and tests, and [API contracts](docs/traveler-api.md) for JSON examples.
+JSON uses vendored nlohmann/json 3.11.3 (MIT); frontend dependencies are pinned
+by `frontend/package-lock.json`. The academic report remains deferred.
+
+### Offline experimental lab
+
+The C++ `traveler_benchmark` executable uses the same two algorithms with separate
+CLI-only experimental limits. It exports real measurements, instances, metadata,
+statistics, quality, memory and complexity CSVs plus an importable `results.json`.
+
+```bash
+./backend/build/traveler_benchmark --help
+./backend/build/traveler_benchmark --profile quick --output results/traveler
+```
+
+Open **Experimentación** inside `/traveler` and import `results.json`, or
+`raw_results.csv` with optional configuration/metadata files. Filtering, tables
+and SVG charts work without a backend connection. Unknown gaps remain unknown;
+heuristic distances are never used as mathematical optima. Historical files with retired
+algorithms remain importable and unchanged; the viewer defaults to the active pair.
+
+See [benchmark commands and formats](docs/traveler-benchmark.md),
+[experimental methodology](docs/traveler-experimental-methodology.md),
+[numerical policy](docs/traveler-numerical-policy.md) and
+[complexity analysis](docs/traveler-complexity.md). `standard` and `extended`
+presets are explicit opt-ins; the extensive final experiment has not been run.
+
+Frontend importer regressions: `node --test frontend/tests/benchmark-import.test.mjs`.
+Sanitizers: configure a separate build with `-DTRAVELER_ENABLE_SANITIZERS=ON`;
+use Release without instrumentation for performance measurements.

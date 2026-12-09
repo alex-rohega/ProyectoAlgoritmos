@@ -1,4 +1,5 @@
 #include "routes.hpp"
+#include "traveler/traveler_routes.hpp"
 
 namespace proyecto {
 
@@ -61,13 +62,7 @@ void register_routes(HttpServer& server) {
         );
     });
 
-    server.get("/api/traveler/status", [](const HttpRequest&) {
-        return HttpResponse::json(
-            200,
-            "OK",
-            R"json({"portal":"traveler","title":"Traveler (TSP)","ready":false,"message":"Traveler portal module is ready to be implemented on its feature branch."})json"
-        );
-    });
+    traveler::register_routes(server);
 }
 
 }  // namespace proyecto

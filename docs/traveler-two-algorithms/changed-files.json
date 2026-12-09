@@ -1,0 +1,318 @@
+[
+  {
+    "status": "M",
+    "path": "README.md"
+  },
+  {
+    "status": "M",
+    "path": "backend/CMakeLists.txt"
+  },
+  {
+    "status": "D",
+    "path": "backend/src/traveler/algorithms/brute_force.cpp"
+  },
+  {
+    "status": "D",
+    "path": "backend/src/traveler/algorithms/brute_force.hpp"
+  },
+  {
+    "status": "D",
+    "path": "backend/src/traveler/algorithms/nearest_neighbor.cpp"
+  },
+  {
+    "status": "D",
+    "path": "backend/src/traveler/algorithms/nearest_neighbor.hpp"
+  },
+  {
+    "status": "D",
+    "path": "backend/src/traveler/algorithms/two_opt.cpp"
+  },
+  {
+    "status": "D",
+    "path": "backend/src/traveler/algorithms/two_opt.hpp"
+  },
+  {
+    "status": "M",
+    "path": "backend/src/traveler/benchmark/benchmark_config.cpp"
+  },
+  {
+    "status": "M",
+    "path": "backend/src/traveler/benchmark/benchmark_config.hpp"
+  },
+  {
+    "status": "M",
+    "path": "backend/src/traveler/benchmark/benchmark_runner.cpp"
+  },
+  {
+    "status": "M",
+    "path": "backend/src/traveler/benchmark/csv_exporter.cpp"
+  },
+  {
+    "status": "M",
+    "path": "backend/src/traveler/models/tsp.hpp"
+  },
+  {
+    "status": "M",
+    "path": "backend/src/traveler/services/json_api.cpp"
+  },
+  {
+    "status": "M",
+    "path": "backend/src/traveler/services/tsp_service.cpp"
+  },
+  {
+    "status": "M",
+    "path": "backend/src/traveler/utils/resources.cpp"
+  },
+  {
+    "status": "M",
+    "path": "backend/src/traveler/utils/validator.cpp"
+  },
+  {
+    "status": "M",
+    "path": "backend/tests/traveler/benchmark_tests.cpp"
+  },
+  {
+    "status": "M",
+    "path": "backend/tests/traveler/http_tests.cpp"
+  },
+  {
+    "status": "M",
+    "path": "backend/tests/traveler/kenny_tests.cpp"
+  },
+  {
+    "status": "M",
+    "path": "backend/tests/traveler/stabilization_tests.cpp"
+  },
+  {
+    "status": "M",
+    "path": "backend/tests/traveler/tsp_tests.cpp"
+  },
+  {
+    "status": "M",
+    "path": "docs/traveler-api.md"
+  },
+  {
+    "status": "M",
+    "path": "docs/traveler-architecture.md"
+  },
+  {
+    "status": "M",
+    "path": "docs/traveler-benchmark.md"
+  },
+  {
+    "status": "M",
+    "path": "docs/traveler-complexity.md"
+  },
+  {
+    "status": "M",
+    "path": "docs/traveler-experimental-methodology.md"
+  },
+  {
+    "status": "M",
+    "path": "docs/traveler-intro/production.md"
+  },
+  {
+    "status": "M",
+    "path": "docs/traveler-intro/verify-api.mjs"
+  },
+  {
+    "status": "M",
+    "path": "docs/traveler-kenny-recursive.md"
+  },
+  {
+    "status": "M",
+    "path": "docs/traveler-numerical-policy.md"
+  },
+  {
+    "status": "M",
+    "path": "frontend/algorithm-source-plugin.mjs"
+  },
+  {
+    "status": "M",
+    "path": "frontend/src/components/traveler/AlgorithmSelector.tsx"
+  },
+  {
+    "status": "M",
+    "path": "frontend/src/components/traveler/AlgorithmSourceModal.tsx"
+  },
+  {
+    "status": "M",
+    "path": "frontend/src/components/traveler/ComparisonCharts.tsx"
+  },
+  {
+    "status": "M",
+    "path": "frontend/src/components/traveler/ComparisonTable.tsx"
+  },
+  {
+    "status": "M",
+    "path": "frontend/src/components/traveler/ResultPanel.tsx"
+  },
+  {
+    "status": "M",
+    "path": "frontend/src/components/traveler/TravelerControls.tsx"
+  },
+  {
+    "status": "M",
+    "path": "frontend/src/components/traveler/experiment/ExperimentCharts.tsx"
+  },
+  {
+    "status": "M",
+    "path": "frontend/src/components/traveler/experiment/ExperimentLab.tsx"
+  },
+  {
+    "status": "M",
+    "path": "frontend/src/components/traveler/experiment/importResults.ts"
+  },
+  {
+    "status": "M",
+    "path": "frontend/src/components/traveler/intro/MissionTitle.tsx"
+  },
+  {
+    "status": "M",
+    "path": "frontend/src/game/travelerIntro/CharacterAnimator.ts"
+  },
+  {
+    "status": "M",
+    "path": "frontend/src/game/travelerIntro/CharacterPerformance.ts"
+  },
+  {
+    "status": "M",
+    "path": "frontend/src/game/travelerIntro/SceneRenderer.ts"
+  },
+  {
+    "status": "M",
+    "path": "frontend/src/game/travelerIntro/introConfig.ts"
+  },
+  {
+    "status": "M",
+    "path": "frontend/src/pages/TravelerPortalPage.tsx"
+  },
+  {
+    "status": "M",
+    "path": "frontend/src/types/traveler.ts"
+  },
+  {
+    "status": "M",
+    "path": "frontend/tests/algorithm-source.test.mjs"
+  },
+  {
+    "status": "M",
+    "path": "frontend/tests/benchmark-import.test.mjs"
+  },
+  {
+    "status": "M",
+    "path": "frontend/tests/traveler-intro.test.mjs"
+  },
+  {
+    "status": "??",
+    "path": "backend/tests/traveler/oracle.hpp"
+  },
+  {
+    "status": "??",
+    "path": "docs/traveler-two-algorithms/REPORT.md"
+  },
+  {
+    "status": "??",
+    "path": "docs/traveler-two-algorithms/api-verification.json"
+  },
+  {
+    "status": "??",
+    "path": "docs/traveler-two-algorithms/backend-tests.txt"
+  },
+  {
+    "status": "??",
+    "path": "docs/traveler-two-algorithms/baseline-hashes.json"
+  },
+  {
+    "status": "??",
+    "path": "docs/traveler-two-algorithms/benchmark-audit.json"
+  },
+  {
+    "status": "??",
+    "path": "docs/traveler-two-algorithms/benchmark-run.txt"
+  },
+  {
+    "status": "??",
+    "path": "docs/traveler-two-algorithms/current-import-tests.txt"
+  },
+  {
+    "status": "??",
+    "path": "docs/traveler-two-algorithms/frontend-build.txt"
+  },
+  {
+    "status": "??",
+    "path": "docs/traveler-two-algorithms/frontend-tests.txt"
+  },
+  {
+    "status": "??",
+    "path": "docs/traveler-two-algorithms/historical-import-tests.txt"
+  },
+  {
+    "status": "??",
+    "path": "docs/traveler-two-algorithms/measurements/experiment_1796675499143505_622817436/completion.json"
+  },
+  {
+    "status": "??",
+    "path": "docs/traveler-two-algorithms/measurements/experiment_1796675499143505_622817436/complexity_results.csv"
+  },
+  {
+    "status": "??",
+    "path": "docs/traveler-two-algorithms/measurements/experiment_1796675499143505_622817436/configuration.json"
+  },
+  {
+    "status": "??",
+    "path": "docs/traveler-two-algorithms/measurements/experiment_1796675499143505_622817436/instances.json"
+  },
+  {
+    "status": "??",
+    "path": "docs/traveler-two-algorithms/measurements/experiment_1796675499143505_622817436/instances.jsonl"
+  },
+  {
+    "status": "??",
+    "path": "docs/traveler-two-algorithms/measurements/experiment_1796675499143505_622817436/memory_results.csv"
+  },
+  {
+    "status": "??",
+    "path": "docs/traveler-two-algorithms/measurements/experiment_1796675499143505_622817436/metadata.json"
+  },
+  {
+    "status": "??",
+    "path": "docs/traveler-two-algorithms/measurements/experiment_1796675499143505_622817436/quality_results.csv"
+  },
+  {
+    "status": "??",
+    "path": "docs/traveler-two-algorithms/measurements/experiment_1796675499143505_622817436/raw_results.csv"
+  },
+  {
+    "status": "??",
+    "path": "docs/traveler-two-algorithms/measurements/experiment_1796675499143505_622817436/raw_results.jsonl"
+  },
+  {
+    "status": "??",
+    "path": "docs/traveler-two-algorithms/measurements/experiment_1796675499143505_622817436/results.json"
+  },
+  {
+    "status": "??",
+    "path": "docs/traveler-two-algorithms/measurements/experiment_1796675499143505_622817436/summary.json"
+  },
+  {
+    "status": "??",
+    "path": "docs/traveler-two-algorithms/measurements/experiment_1796675499143505_622817436/summary_results.csv"
+  },
+  {
+    "status": "??",
+    "path": "docs/traveler-two-algorithms/scope-verification.json"
+  },
+  {
+    "status": "??",
+    "path": "docs/traveler-two-algorithms/verify-api.mjs"
+  },
+  {
+    "status": "??",
+    "path": "docs/traveler-two-algorithms/verify-scope.py"
+  },
+  {
+    "status": "??",
+    "path": "docs/traveler-two-algorithms/changed-files.json"
+  }
+]

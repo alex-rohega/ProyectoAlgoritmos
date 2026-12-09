@@ -1,0 +1,28 @@
+{
+  "previous_lines_missing": 0,
+  "format_failures": 0,
+  "new_runs_checked": 35,
+  "code_checks": [
+    {
+      "file": "two_opt.cpp",
+      "matches": true
+    },
+    {
+      "file": "kenny_recursive.cpp",
+      "matches": true
+    },
+    {
+      "file": "held_karp.cpp",
+      "matches": true
+    },
+    {
+      "file": "brute_force.cpp",
+      "matches": true
+    },
+    {
+      "file": "nearest_neighbor.cpp",
+      "matches": true
+    }
+  ],
+  "document_images": 5
+}

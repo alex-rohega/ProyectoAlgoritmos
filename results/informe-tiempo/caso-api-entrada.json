@@ -1,0 +1,70 @@
+{
+  "algorithms": [
+    "held_karp",
+    "brute_force",
+    "nearest_neighbor",
+    "two_opt",
+    "kenny_recursive"
+  ],
+  "cities": [
+    {
+      "name": "C0",
+      "id": 10
+    },
+    {
+      "name": "C1",
+      "id": 17
+    },
+    {
+      "name": "C2",
+      "id": 24
+    },
+    {
+      "name": "C3",
+      "id": 31
+    },
+    {
+      "name": "C4",
+      "id": 38
+    }
+  ],
+  "inputMode": "matrix",
+  "distances": [
+    [
+      0,
+      1,
+      2,
+      2,
+      35
+    ],
+    [
+      1,
+      0,
+      1,
+      2,
+      2
+    ],
+    [
+      2,
+      1,
+      0,
+      1,
+      2
+    ],
+    [
+      2,
+      2,
+      1,
+      0,
+      1
+    ],
+    [
+      35,
+      2,
+      2,
+      1,
+      0
+    ]
+  ],
+  "startCityId": 10
+}

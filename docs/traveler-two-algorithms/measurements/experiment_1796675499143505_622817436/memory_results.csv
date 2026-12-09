@@ -1,0 +1,7 @@
+instance_id,algorithm,repetition,estimated_auxiliary_memory_bytes,matrix_memory_bytes,peak_process_memory_bytes,memory_measurement_status,status,input_matrix_memory_bytes,estimated_total_memory_bytes,memory_budget_bytes,total_memory_budget_bytes,reason_code
+instance_1,held_karp,0,800,344,925696,isolated_rerun_process_peak,completed,344,1144,536870912,,
+instance_1,kenny_recursive,0,804,344,925696,isolated_rerun_process_peak,completed,344,1148,536870912,,
+instance_2,held_karp,0,42467832,3368,,not_measured_for_incomplete_or_budget,timeout,3368,42471200,536870912,,time_limit
+instance_2,kenny_recursive,0,2820,3368,942080,isolated_rerun_process_peak,completed,3368,6188,536870912,,
+instance_3,held_karp,0,,328056,,not_measured_for_incomplete_or_budget,skipped,328056,,536870912,,city_limit
+instance_3,kenny_recursive,0,29028,328056,1536000,isolated_rerun_process_peak,completed,328056,357084,536870912,,
