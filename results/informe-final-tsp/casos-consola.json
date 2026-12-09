@@ -1,0 +1,526 @@
+{
+  "airports": {
+    "bestAlgorithm": "held_karp",
+    "experimentalInconsistency": false,
+    "fastestAlgorithm": "kenny_recursive",
+    "optimalDistance": 18902.878828954967,
+    "referenceDistance": null,
+    "results": [
+      {
+        "algorithm": "held_karp",
+        "cityCount": 6,
+        "completed": true,
+        "errorPercent": 0.0,
+        "errorPercentReason": "Costs equivalent within the relative numerical policy",
+        "errorPercentStatus": "equivalent",
+        "estimatedAuxiliaryMemoryBytes": 1684,
+        "estimatedTotalMemoryBytes": 2140,
+        "executionTimeMs": 0.02146,
+        "inputMatrixMemoryBytes": 456,
+        "isOptimal": true,
+        "isValid": true,
+        "memoryBudgetBytes": 67108864,
+        "metrics": {
+          "statesEvaluated": 80
+        },
+        "reason": "",
+        "reasonCode": "",
+        "route": [
+          4661,
+          3685,
+          4019,
+          2434,
+          3622,
+          4644,
+          4661
+        ],
+        "started": true,
+        "status": "completed",
+        "termination": "finished",
+        "totalDistance": 18902.878828954967,
+        "totalMemoryBudgetBytes": null
+      },
+      {
+        "algorithm": "kenny_recursive",
+        "cityCount": 6,
+        "completed": true,
+        "errorPercent": 0.017236223415650224,
+        "errorPercentReason": "",
+        "errorPercentStatus": "valid",
+        "estimatedAuxiliaryMemoryBytes": 948,
+        "estimatedTotalMemoryBytes": 1404,
+        "executionTimeMs": 0.001927,
+        "inputMatrixMemoryBytes": 456,
+        "isOptimal": false,
+        "isValid": true,
+        "memoryBudgetBytes": 67108864,
+        "metrics": {
+          "candidateEvaluations": 15
+        },
+        "reason": "",
+        "reasonCode": "",
+        "route": [
+          4661,
+          4644,
+          3685,
+          3622,
+          2434,
+          4019,
+          4661
+        ],
+        "started": true,
+        "status": "completed",
+        "termination": "finished",
+        "totalDistance": 18906.136971381915,
+        "totalMemoryBudgetBytes": null
+      }
+    ]
+  },
+  "cases": [
+    {
+      "cities": [
+        {
+          "id": 0,
+          "name": "A",
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "id": 1,
+          "name": "B",
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "id": 2,
+          "name": "C",
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "id": 3,
+          "name": "D",
+          "x": 0.0,
+          "y": 0.0
+        }
+      ],
+      "distances": [
+        [
+          0.0,
+          10.0,
+          15.0,
+          20.0
+        ],
+        [
+          10.0,
+          0.0,
+          35.0,
+          25.0
+        ],
+        [
+          15.0,
+          35.0,
+          0.0,
+          30.0
+        ],
+        [
+          20.0,
+          25.0,
+          30.0,
+          0.0
+        ]
+      ],
+      "name": "manual_4",
+      "oracle": 80.0,
+      "results": [
+        {
+          "algorithm": "held_karp",
+          "candidates": 0,
+          "distance": 80.0,
+          "route": [
+            0,
+            2,
+            3,
+            1,
+            0
+          ],
+          "states": 12,
+          "status": "completed",
+          "time_ms": 0.002069,
+          "transitions": 12,
+          "valid": true
+        },
+        {
+          "algorithm": "kenny_recursive",
+          "candidates": 6,
+          "distance": 80.0,
+          "route": [
+            0,
+            1,
+            3,
+            2,
+            0
+          ],
+          "states": 0,
+          "status": "completed",
+          "time_ms": 0.001578,
+          "transitions": 0,
+          "valid": true
+        }
+      ],
+      "startCityId": 0
+    },
+    {
+      "cities": [
+        {
+          "id": 10,
+          "name": "C0",
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "id": 17,
+          "name": "C1",
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "id": 24,
+          "name": "C2",
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "id": 31,
+          "name": "C3",
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "id": 38,
+          "name": "C4",
+          "x": 0.0,
+          "y": 0.0
+        }
+      ],
+      "distances": [
+        [
+          0.0,
+          1.0,
+          2.0,
+          2.0,
+          35.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0,
+          2.0,
+          2.0
+        ],
+        [
+          2.0,
+          1.0,
+          0.0,
+          1.0,
+          2.0
+        ],
+        [
+          2.0,
+          2.0,
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          35.0,
+          2.0,
+          2.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "name": "adversarial_5",
+      "oracle": 7.0,
+      "results": [
+        {
+          "algorithm": "held_karp",
+          "candidates": 0,
+          "distance": 7.0,
+          "route": [
+            10,
+            31,
+            38,
+            24,
+            17,
+            10
+          ],
+          "states": 32,
+          "status": "completed",
+          "time_ms": 0.002293,
+          "transitions": 48,
+          "valid": true
+        },
+        {
+          "algorithm": "kenny_recursive",
+          "candidates": 10,
+          "distance": 39.0,
+          "route": [
+            10,
+            17,
+            24,
+            31,
+            38,
+            10
+          ],
+          "states": 0,
+          "status": "completed",
+          "time_ms": 0.00085,
+          "transitions": 0,
+          "valid": true
+        }
+      ],
+      "startCityId": 10
+    },
+    {
+      "cities": [
+        {
+          "id": 0,
+          "name": "C0",
+          "x": 172.1325635444373,
+          "y": 327.1390537265688
+        },
+        {
+          "id": 1,
+          "name": "C1",
+          "x": 811.0363918822259,
+          "y": 859.1374966781586
+        },
+        {
+          "id": 2,
+          "name": "C2",
+          "x": 74.74134908989072,
+          "y": 666.0902160219848
+        },
+        {
+          "id": 3,
+          "name": "C3",
+          "x": 45.05286319181323,
+          "y": 541.1622130777687
+        },
+        {
+          "id": 4,
+          "name": "C4",
+          "x": 612.1321469545364,
+          "y": 29.013820691034198
+        },
+        {
+          "id": 5,
+          "name": "C5",
+          "x": 594.8285756167024,
+          "y": 733.7482986040413
+        },
+        {
+          "id": 6,
+          "name": "C6",
+          "x": 250.61043980531394,
+          "y": 394.9500198941678
+        }
+      ],
+      "distances": [
+        [
+          0.0,
+          831.3966833994458,
+          352.66547757661925,
+          248.9079407740577,
+          531.4868652878946,
+          586.5176865548259,
+          103.71646057883349
+        ],
+        [
+          831.3966833994458,
+          0.0,
+          761.1817408538583,
+          829.3606255458265,
+          853.6206511587162,
+          249.9365335599751,
+          727.6999803245849
+        ],
+        [
+          352.66547757661925,
+          761.1817408538583,
+          0.0,
+          128.40721208152766,
+          833.4597789440581,
+          524.4695790367937,
+          323.18252277204107
+        ],
+        [
+          248.9079407740577,
+          829.3606255458265,
+          128.40721208152766,
+          0.0,
+          764.1170655712119,
+          582.531316163026,
+          252.25368726497112
+        ],
+        [
+          531.4868652878946,
+          853.6206511587162,
+          833.4597789440581,
+          764.1170655712119,
+          0.0,
+          704.9468759703544,
+          514.3998898010416
+        ],
+        [
+          586.5176865548259,
+          249.9365335599751,
+          524.4695790367937,
+          582.531316163026,
+          704.9468759703544,
+          0.0,
+          482.98074358947343
+        ],
+        [
+          103.71646057883349,
+          727.6999803245849,
+          323.18252277204107,
+          252.25368726497112,
+          514.3998898010416,
+          482.98074358947343,
+          0.0
+        ]
+      ],
+      "name": "metrica_7",
+      "oracle": 2623.4582669909455,
+      "results": [
+        {
+          "algorithm": "held_karp",
+          "candidates": 0,
+          "distance": 2623.4582669909455,
+          "route": [
+            0,
+            6,
+            4,
+            1,
+            5,
+            2,
+            3,
+            0
+          ],
+          "states": 192,
+          "status": "completed",
+          "time_ms": 0.01649,
+          "transitions": 480,
+          "valid": true
+        },
+        {
+          "algorithm": "kenny_recursive",
+          "candidates": 21,
+          "distance": 2643.8909889687116,
+          "route": [
+            0,
+            6,
+            3,
+            2,
+            5,
+            1,
+            4,
+            0
+          ],
+          "states": 0,
+          "status": "completed",
+          "time_ms": 0.001039,
+          "transitions": 0,
+          "valid": true
+        }
+      ],
+      "startCityId": 0
+    },
+    {
+      "cities": [
+        {
+          "id": 0,
+          "name": "A",
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "id": 1,
+          "name": "B",
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "id": 2,
+          "name": "C",
+          "x": 0.0,
+          "y": 0.0
+        }
+      ],
+      "distances": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "name": "cero_3",
+      "oracle": 0.0,
+      "results": [
+        {
+          "algorithm": "held_karp",
+          "candidates": 0,
+          "distance": 0.0,
+          "route": [
+            0,
+            2,
+            1,
+            0
+          ],
+          "states": 4,
+          "status": "completed",
+          "time_ms": 0.000789,
+          "transitions": 2,
+          "valid": true
+        },
+        {
+          "algorithm": "kenny_recursive",
+          "candidates": 3,
+          "distance": 0.0,
+          "route": [
+            0,
+            1,
+            2,
+            0
+          ],
+          "states": 0,
+          "status": "completed",
+          "time_ms": 0.000764,
+          "transitions": 0,
+          "valid": true
+        }
+      ],
+      "startCityId": 0
+    }
+  ],
+  "sizeof": {
+    "TspResult": 336,
+    "double": 8,
+    "int": 4,
+    "int8_t": 1,
+    "size_t": 8,
+    "vector_double": 24
+  }
+}

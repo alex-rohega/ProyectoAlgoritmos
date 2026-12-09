@@ -39,3 +39,12 @@ export function comparisonBarFraction(
     return null;
   return maximum === 0 ? 0 : Math.min(1, value / maximum);
 }
+
+export function comparisonMemoryScale(comparison: Comparison) {
+  const mib = 1024 * 1024;
+  return comparison.results.some(
+    (result) => (comparisonValue(result, "memory", comparison) ?? 0) >= mib,
+  )
+    ? { divisor: mib, unit: "MiB" }
+    : { divisor: 1024, unit: "KiB" };
+}

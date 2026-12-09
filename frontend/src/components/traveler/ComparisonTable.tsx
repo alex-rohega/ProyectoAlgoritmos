@@ -1,6 +1,7 @@
 import { Algorithm, Comparison, Result } from "../../types/traveler";
 import { formatNumber } from "./formatNumber";
 import { ComparisonCharts } from "./ComparisonCharts";
+import type { ComparisonMetric } from "./comparisonMetrics";
 import { lazy, Suspense, useState } from "react";
 import "./algorithm-source.css";
 const AlgorithmSourceModal = lazy(() => import("./AlgorithmSourceModal"));
@@ -9,11 +10,13 @@ export function ComparisonTable({
   algorithms,
   onSelect,
   unit = "u.",
+  highlightedMetric,
 }: {
   comparison: Comparison;
   algorithms: Algorithm[];
   onSelect: (r: Result) => void;
   unit?: string;
+  highlightedMetric?: ComparisonMetric;
 }) {
   const [sourceAlgorithm, setSourceAlgorithm] = useState<Algorithm | null>(
     null,
@@ -42,6 +45,7 @@ export function ComparisonTable({
         algorithms={algorithms}
         unit={unit}
         onSelect={onSelect}
+        highlightedMetric={highlightedMetric}
       />
       <details className="flight-comparison-table" open>
         <summary>Resultados numéricos y estados</summary>

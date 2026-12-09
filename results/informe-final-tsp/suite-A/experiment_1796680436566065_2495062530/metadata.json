@@ -1,0 +1,18 @@
+{
+  "architecture": "x86_64",
+  "build_mode": "Release",
+  "clock_period_denominator": 1000000000,
+  "clock_period_numerator": 1,
+  "compiler": "15.2.0",
+  "container_memory_limit": "max",
+  "cplusplus": 201703,
+  "cpu_model": "11th Gen Intel(R) Core(TM) i5-1145G7 @ 2.60GHz",
+  "date_utc": "2026-12-07T21:53:56Z",
+  "estimated_memory_policy": "nominal vector payloads and headers; Kenny includes a nominal 128 bytes per recursion level; excludes allocator metadata, HTTP, JSON and shared input matrix; not measured RSS",
+  "implementation_version": "traveler-phase2.1-1",
+  "memory_method": "optional separate Linux fork + wait4 ru_maxrss; process RSS including inherited baseline, not exclusive auxiliary memory",
+  "numeric_policy": "8*gamma_(additions+2)*scale; equivalent optimality gaps are zero; significant lower costs invalidate reference",
+  "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+  "ram_available_bytes": 6404825088,
+  "sanitizers": 0
+}

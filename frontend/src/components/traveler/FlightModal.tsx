@@ -7,6 +7,7 @@ export function FlightModal({
   wide = false,
   eyebrow = "TRAVELER / CONTROL CENTER",
   className = "",
+  scene,
 }: {
   title: string;
   onClose: () => void;
@@ -14,6 +15,7 @@ export function FlightModal({
   wide?: boolean;
   eyebrow?: string;
   className?: string;
+  scene?: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -25,6 +27,20 @@ export function FlightModal({
       previous?.focus();
     };
   }, []);
+  const panel = (
+    <>
+      <header>
+        <div>
+          <span className="flight-kicker">{eyebrow}</span>
+          <h2>{title}</h2>
+        </div>
+        <button onClick={onClose} aria-label="Cerrar ventana">
+          ✕
+        </button>
+      </header>
+      <div className="flight-modal-content">{children}</div>
+    </>
+  );
   return (
     <dialog
       ref={ref}
@@ -39,16 +55,12 @@ export function FlightModal({
       }}
       aria-label={title}
     >
-      <header>
-        <div>
-          <span className="flight-kicker">{eyebrow}</span>
-          <h2>{title}</h2>
-        </div>
-        <button onClick={onClose} aria-label="Cerrar ventana">
-          ✕
-        </button>
-      </header>
-      <div className="flight-modal-content">{children}</div>
+      {scene ? (
+        <>
+          {scene}
+          <div className="flight-modal-panel">{panel}</div>
+        </>
+      ) : panel}
     </dialog>
   );
 }

@@ -1,0 +1,39 @@
+{
+  "algorithms": [
+    "held_karp",
+    "kenny_recursive"
+  ],
+  "batch_size": 1,
+  "distributions": [
+    "uniform",
+    "circular",
+    "clusters"
+  ],
+  "execution_profile": "experimental",
+  "held_karp_limit": 22,
+  "measure_memory": true,
+  "memory_budget_bytes": 536870912,
+  "memory_budget_semantics": "existing per-component cap; optional independent combined matrix+auxiliary cap",
+  "output": "results/informe-final-tsp/suite-A",
+  "preset": "quick",
+  "repetitions": 10,
+  "schema_version": 1,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "sizes": [
+    8,
+    10,
+    12,
+    14,
+    16,
+    18
+  ],
+  "start_index": 0,
+  "time_budget_ms": 5000.0,
+  "total_budget_ms": 600000.0,
+  "total_memory_budget_bytes": null,
+  "warmup": 2
+}
