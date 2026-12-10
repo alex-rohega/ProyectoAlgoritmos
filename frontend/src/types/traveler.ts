@@ -1,4 +1,4 @@
-export const ACTIVE_ALGORITHM_IDS = ["held_karp", "kenny_recursive"] as const;
+export const ACTIVE_ALGORITHM_IDS = ["two_opt", "kenny_recursive"] as const;
 export type AlgorithmId = typeof ACTIVE_ALGORITHM_IDS[number];
 export type InputMode = "coordinates" | "matrix";
 export interface City {

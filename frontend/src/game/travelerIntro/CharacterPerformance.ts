@@ -10,7 +10,7 @@ export const PERFORMANCES: Record<string, DialoguePerformance> = {
   '3:1':{expression:'direct',initialPose:'present',gestures:[{at:'ciudades alrededor',pose:'point'},{at:'distancia',pose:'present'}],finalPose:'present',cameraPreset:'map'},
   '3:2':{expression:'direct',initialPose:'point',gestures:[{at:'visitar todos',pose:'present'},{at:'exactamente una vez',pose:'point'},{at:'regresar',pose:'present'}],finalPose:'point',cameraPreset:'route'},
   '3:3':{expression:'confident',initialPose:'think',gestures:[{at:'más corta posible',pose:'point'},{at:'fortuna',pose:'money'},{at:'recorrido mejor',pose:'present'}],finalPose:'proud',cameraPreset:'challenge'},
-  '3:4':{expression:'direct',initialPose:'present',gestures:[{at:'Held-Karp',pose:'point'},{at:'Kenny Recursive',pose:'present'}],finalPose:'present',cameraPreset:'algorithms'},
+  '3:4':{expression:'direct',initialPose:'present',gestures:[{at:'2-opt',pose:'point'},{at:'Kenny Recursive',pose:'present'}],finalPose:'present',cameraPreset:'algorithms'},
   '3:5':{expression:'confident',initialPose:'point',gestures:[{at:'distancia recorrida',pose:'present'},{at:'tiempo de ejecución',pose:'watch'},{at:'recursos computacionales',pose:'present'}],finalPose:'proud',cameraPreset:'briefing'},
   '3:6':{expression:'confident',initialPose:'proud',gestures:[{at:'mejor ruta',pose:'present'},{at:'¡Demostrame',pose:'point'}],finalPose:'proud',cameraPreset:'briefing'},
   '4:0':{expression:'confident',initialPose:'jacket',gestures:[{at:'avión privado',pose:'present'},{at:'por el mundo',pose:'watch'},{at:'si funciona',pose:'wave'}],finalPose:'wave',cameraPreset:'farewell'},

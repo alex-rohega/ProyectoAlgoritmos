@@ -23,11 +23,11 @@ const row = {
   errorPercent: 0,
   estimatedTotalMemoryBytes: 2048,
 };
-const comparison = { optimalDistance: 100, experimentalInconsistency: false };
+const comparison = { results: [row], optimalDistance: null, experimentalInconsistency: false };
 test("charts retain real zeros and never convert missing values to zero", () => {
   assert.equal(comparisonValue(row, "gap", comparison), 0);
   assert.equal(
-    comparisonValue({ ...row, errorPercent: null }, "gap", comparison),
+    comparisonValue({ ...row, totalDistance: null }, "gap", comparison),
     null,
   );
   assert.equal(
@@ -51,25 +51,55 @@ test("timeouts retain valid incumbent costs but do not compete on completion tim
   assert.equal(comparisonValue(skipped, "distance", comparison), null);
   assert.equal(comparisonValue(skipped, "memory", comparison), 2048);
 });
-test("unknown or inconsistent references cannot produce a quality bar", () => {
+test("relative differences do not require a certified optimum", () => {
   assert.equal(
     comparisonValue(row, "gap", { ...comparison, optimalDistance: null }),
-    null,
+    0,
   );
   assert.equal(
     comparisonValue(row, "gap", {
       ...comparison,
       experimentalInconsistency: true,
     }),
-    null,
+    0,
   );
 });
 test("invalid numeric inputs are not drawable observations", () => {
   for (const value of [-1, NaN, Infinity]) {
     assert.equal(
-      comparisonValue({ ...row, errorPercent: value }, "gap", comparison),
+      comparisonValue({ ...row, totalDistance: value }, "gap", comparison),
       null,
     );
     assert.equal(comparisonBarFraction(value, 10), null);
   }
+});
+
+test("compares each distance with the best valid route in the same comparison", () => {
+  const other = { ...row, totalDistance: 120 };
+  const data = { ...comparison, results: [row, other] };
+  assert.equal(comparisonValue(row, "gap", data), 0);
+  assert.equal(comparisonValue(other, "gap", data), 20);
+  const invalid = { ...row, totalDistance: 1, isValid: false };
+  assert.equal(comparisonValue(other, "gap", { ...data, results: [...data.results, invalid] }), 20);
+  const tied = { ...row, totalDistance: 100.00000000000001 };
+  assert.equal(comparisonValue(tied, "gap", { ...comparison, results: [row, tied] }), 0);
+});
+
+test("zero references and missing routes never invent a percentage", () => {
+  const zero = { ...row, totalDistance: 0 };
+  const data = { ...comparison, results: [zero, row] };
+  assert.equal(comparisonValue(zero, "gap", data), 0);
+  assert.equal(comparisonValue(row, "gap", data), null);
+  assert.equal(comparisonValue(row, "gap", { ...comparison, results: [] }), null);
+  assert.equal(comparisonValue(row, "gap", { ...comparison, results: [{ ...row, isValid: false }] }), null);
+});
+
+test("valid timeout incumbents participate in the distance baseline", () => {
+  const timed = { ...row, totalDistance: 80, status: "timeout" };
+  const data = { ...comparison, results: [row, timed] };
+  assert.equal(comparisonValue(timed, "gap", data), 0);
+  assert.equal(comparisonValue(row, "gap", data), 25);
+  assert.equal(comparisonValue(timed, "time", data), null);
+  const skipped = { ...row, totalDistance: 1, status: "skipped" };
+  assert.equal(comparisonValue(skipped, "gap", { ...data, results: [...data.results, skipped] }), null);
 });

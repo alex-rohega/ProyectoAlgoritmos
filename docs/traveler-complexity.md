@@ -1,3 +1,5 @@
+> Actualización: la pareja activa es **2-opt y Kenny Recursive**, ambos heurísticos. Las referencias a Held-Karp de este documento corresponden a la versión anterior. Consulta la [especificación vigente](traveler-two-heuristics.md).
+
 # Complejidad de los dos algoritmos actuales
 
 Este documento describe el código conservado, no el informe académico definitivo ni una conclusión de rendimiento. Las cotas corresponden a ejecuciones completas; un timeout no constituye un mejor caso teórico.

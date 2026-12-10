@@ -17,7 +17,7 @@ const names: Record<string, string> = {
   held_karp: "Held-Karp",
   brute_force: "Brute Force",
   nearest_neighbor: "Nearest Neighbor",
-  two_opt: "NN + 2-Opt",
+  two_opt: "2-opt",
   kenny_recursive: 'Kenny Recursive',
 };
 const finite = (value: unknown): value is number =>
@@ -211,7 +211,7 @@ export function ExperimentCharts({ rows }: { rows: ExperimentRow[] }) {
   const make = (field: string, selected = ids, balanced = false): Series[] =>
     selected.map((id) => ({
       name: names[id] ?? id,
-      color:id==="held_karp"?"#facc15":id==="kenny_recursive"?"#fb923c":undefined,
+      color:(id==="two_opt"||id==="held_karp")?"#facc15":id==="kenny_recursive"?"#fb923c":undefined,
       points: sizes.map((n) => ({
         x: n,
         y: aggregate(groupFor(id, n), field, balanced),
@@ -262,7 +262,7 @@ export function ExperimentCharts({ rows }: { rows: ExperimentRow[] }) {
     transitions_evaluated: "transiciones DP",
     candidate_evaluations: "candidatos del vecino más cercano recursivo",
     ...(ids.includes("brute_force")?{permutations_evaluated:"permutaciones históricas"}:{}),
-    ...(ids.includes("two_opt")?{swaps_evaluated:"intercambios 2-Opt históricos"}:{}),
+    ...(ids.includes("two_opt")?{swaps_evaluated:"intercambios 2-opt"}:{}),
   };
   return (
     <>

@@ -1,8 +1,11 @@
 import type { IntroSnapshot } from './CinematicController';
 import type {SceneSignals} from './SceneSignals';
+import { ENGINEER_ENTRANCE_TIME } from './introConfig';
+
+const entranceMusicUrl = new URL('../../assets/traveler/intro/audio/back-in-black.mp3', import.meta.url).href;
 
 export interface AudioLevels { muted: boolean; music: number; effects: number }
-/** Original synthesized score and foley. No recordings, commercial tracks or voice cloning. */
+/** Synthesized foley and the entrance song supplied by the user. */
 export class AudioManager {
   private context: AudioContext | null = null;
   private musicBus: GainNode | null = null;
@@ -19,6 +22,10 @@ export class AudioManager {
   private noiseBuffers=new Map<number,AudioBuffer>();
   private lastEvent=0;
   private disposed = false;
+  private entranceBuffer: AudioBuffer | null = null;
+  private entranceLoad: Promise<void> | null = null;
+  private entranceStarted = false;
+  private entranceGain: GainNode | null = null;
   async unlock() {
     if (this.disposed) return;
     if (!this.context) {
@@ -30,6 +37,18 @@ export class AudioManager {
       this.setLevels(this.levels);
     }
     await this.context.resume(); this.nextNote = this.context.currentTime + .03;
+    if (!this.entranceLoad) {
+      const context = this.context;
+      this.entranceLoad = fetch(entranceMusicUrl)
+        .then(response => {
+          if (!response.ok) throw new Error('No se pudo cargar la música de entrada.');
+          return response.arrayBuffer();
+        })
+        .then(bytes => context.decodeAudioData(bytes))
+        .then(buffer => { if (!this.disposed) this.entranceBuffer = buffer; })
+        .catch(error => { this.entranceLoad = null; throw error; });
+    }
+    await this.entranceLoad;
   }
   setLevels(levels: AudioLevels) {
     this.levels = levels;
@@ -87,6 +106,19 @@ export class AudioManager {
   update(s: IntroSnapshot,signals:SceneSignals) {
     const c = this.context;
     if (!c || !s.started || s.paused || this.disposed || c.state !== 'running') return;
+    if (!this.entranceStarted && this.entranceBuffer && this.musicBus &&
+      (s.scene > 0 || s.sceneTime >= ENGINEER_ENTRANCE_TIME)) {
+      const source = c.createBufferSource(), gain = c.createGain();
+      source.buffer = this.entranceBuffer;
+      source.connect(gain); gain.connect(this.musicBus);
+      gain.gain.value = 3;
+      this.entranceGain = gain; this.entranceStarted = true;
+      this.nodes.add(source);
+      source.onended = () => { source.disconnect(); gain.disconnect(); this.nodes.delete(source); };
+      source.start();
+    }
+    // Lower the song during the explanation while retaining the music controls.
+    this.entranceGain?.gain.setTargetAtTime(s.scene === 3 ? 1.2 : 3, c.currentTime, .25);
     if (this.scene !== s.scene) { this.scene = s.scene; this.cue(s.scene === 5 ? 'jet' : 'transition'); }
     for(const event of signals.events){if(event.id<=this.lastEvent)continue;this.lastEvent=event.id;this.cue(event.kind,event.variant,event.volume);}
     signals.cars.forEach((car,i)=>{
@@ -99,7 +131,7 @@ export class AudioManager {
     if (c.currentTime >= this.nextAmbient) { this.noise(7, .035, 420); this.nextAmbient = c.currentTime + 6; }
     if(s.scene!==3&&s.scene<5&&c.currentTime>=this.nextCrowd){this.noise(.8,.025,900);this.tone(150+(this.note%5)*14,.55,.012,'triangle');this.nextCrowd=c.currentTime+1.7+(this.note%4)*.31;}
     if (s.typing && /[\p{L}]/u.test(s.text[Math.max(0,Math.floor(s.visibleCharacters)-1)]??'') && c.currentTime - this.lastType > .075) { this.lastType = c.currentTime; this.cue('type'); }
-    if (c.currentTime >= this.nextNote) {
+    if (!this.entranceStarted && c.currentTime >= this.nextNote) {
       const progression = [[146.83, 174.61, 220], [130.81, 164.81, 196], [116.54, 146.83, 174.61], [130.81, 164.81, 220]];
       const chord = progression[Math.floor(this.note / 8) % progression.length];
       const duck = s.scene === 3 ? .47 : 1;
@@ -108,6 +140,6 @@ export class AudioManager {
       this.note++; this.nextNote = c.currentTime + (s.scene === 5 ? .24 : .36);
     }
   }
-  restart() { for (const n of this.nodes) { try { n.stop(); } catch { /* ended */ } } this.nodes.clear();for(const e of this.engines.values()){e.osc.disconnect();e.gain.disconnect();}this.engines.clear(); this.scene = -1;this.lastEvent=0; this.note = 0; this.nextNote=this.nextAmbient=this.nextCrowd=0; }
+  restart() { for (const n of this.nodes) { try { n.stop(); } catch { /* ended */ } } this.nodes.clear();for(const e of this.engines.values()){e.osc.disconnect();e.gain.disconnect();}this.engines.clear(); this.entranceGain?.disconnect();this.entranceGain=null;this.entranceStarted=false; this.scene = -1;this.lastEvent=0; this.note = 0; this.nextNote=this.nextAmbient=this.nextCrowd=0; }
   dispose() { this.disposed = true; this.restart();this.noiseBuffers.clear(); if (this.context) void this.context.close().catch(() => {}); this.context = null; this.musicBus = this.effectsBus = null; }
 }

@@ -28,7 +28,8 @@ ResourceEstimate estimate_resources(std::size_t n, const std::string& algorithm)
         e.subsets = std::size_t{1} << (n-1); e.states = multiply(e.subsets,n-1);
         e.dpBytes = multiply(e.states,sizeof(double)); e.predecessorBytes = multiply(e.states,sizeof(std::int8_t));
         e.auxiliaryBytes = add(add(e.dpBytes,e.predecessorBytes),add(add(multiply(n-1,sizeof(std::size_t)),path),add(route,5*sizeof(std::vector<double>))));
-    } else if (algorithm == "kenny_recursive") { e.auxiliaryBytes = add(add(multiply(n,sizeof(int)),path),add(route,add(3*sizeof(std::vector<int>),multiply(n,128)))); }
+    } else if (algorithm == "two_opt") { e.auxiliaryBytes = add(add(multiply(n,sizeof(int)),multiply(path,2)),add(route,4*sizeof(std::vector<int>))); }
+    else if (algorithm == "kenny_recursive") { e.auxiliaryBytes = add(add(multiply(n,sizeof(int)),path),add(route,add(3*sizeof(std::vector<int>),multiply(n,128)))); }
     else throw std::invalid_argument("Unknown algorithm");
     e.totalBytes = checked_size_add(e.matrixBytes,e.auxiliaryBytes);
     return e;

@@ -1,6 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import { Direction, LobbyConfig, PortalInfo, Vec2 } from '../types/lobby';
 import { drawCharacter } from './characterRenderer';
+import {
+  drawCandySale, drawCandySceneLine, drawCandyVisitor, getCandyStallScene,
+  LAWYER_DECISION_AT, POLICE_ARRIVAL_AT, YOUNG_MIGUEL, type LawyerChoice,
+} from './candyStallScene';
+import { CANDY_STALL, drawCandyStall, drawClassroom } from './classroomRenderer';
 import { drawPortal } from './portalRenderer';
 
 interface LobbyCanvasProps {
@@ -10,6 +15,14 @@ interface LobbyCanvasProps {
   onConsumeTargetPortal: () => void;
   onNearbyPortalChange: (portal: PortalInfo | null) => void;
   onEnterPortal: (portal: PortalInfo) => void;
+  onTalkToMiguel: () => void;
+  lawyerChoice: LawyerChoice | null;
+  onLawyerQuestion: () => void;
+  candySceneStarted: boolean;
+  onPoliceArrival: () => void;
+  onLawyerArrival: () => void;
+  onLawyerTakeover: () => void;
+  onMiguelArrest: () => void;
 }
 
 interface ClickRipple {
@@ -54,14 +67,45 @@ export const LobbyCanvas: React.FC<LobbyCanvasProps> = ({
   onConsumeTargetPortal,
   onNearbyPortalChange,
   onEnterPortal,
+  onTalkToMiguel,
+  lawyerChoice,
+  onLawyerQuestion,
+  candySceneStarted,
+  onPoliceArrival,
+  onLawyerArrival,
+  onLawyerTakeover,
+  onMiguelArrest,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const arrivalRef = useRef<{ position: Vec2; startedAt: number } | null>(null);
+  const sceneTimeRef = useRef(0);
+  const decisionShownRef = useRef(false);
+  const policeArrivalRef = useRef(false);
+  const lawyerArrivalRef = useRef(false);
+  const lawyerTakeoverRef = useRef(false);
+  const miguelArrestRef = useRef(false);
+  const candySceneStartedRef = useRef(candySceneStarted);
+  const onPoliceArrivalRef = useRef(onPoliceArrival);
+  const onLawyerArrivalRef = useRef(onLawyerArrival);
+  const onLawyerTakeoverRef = useRef(onLawyerTakeover);
+  const onMiguelArrestRef = useRef(onMiguelArrest);
+  candySceneStartedRef.current = candySceneStarted;
+  onPoliceArrivalRef.current = onPoliceArrival;
+  onLawyerArrivalRef.current = onLawyerArrival;
+  onLawyerTakeoverRef.current = onLawyerTakeover;
+  onMiguelArrestRef.current = onMiguelArrest;
+  const lawyerChoiceRef = useRef(lawyerChoice);
+  const onLawyerQuestionRef = useRef(onLawyerQuestion);
+  lawyerChoiceRef.current = lawyerChoice;
+  onLawyerQuestionRef.current = onLawyerQuestion;
 
   const onNearbyChangeRef = useRef(onNearbyPortalChange);
   const onEnterPortalRef = useRef(onEnterPortal);
+  const onTalkToMiguelRef = useRef(onTalkToMiguel);
   onNearbyChangeRef.current = onNearbyPortalChange;
   onEnterPortalRef.current = onEnterPortal;
+  onTalkToMiguelRef.current = onTalkToMiguel;
 
   // Compute safe spawn position (offset below portal if returning from one)
   const getInitialSpawn = (): Vec2 => {
@@ -148,6 +192,9 @@ export const LobbyCanvas: React.FC<LobbyCanvasProps> = ({
 
     const handleKeyDown = (e: KeyboardEvent) => {
       const key = e.key.toLowerCase();
+      if (key === 'enter' && e.target instanceof Element && e.target.closest('button')) {
+        return;
+      }
       if (
         [
           'w',
@@ -211,6 +258,11 @@ export const LobbyCanvas: React.FC<LobbyCanvasProps> = ({
     let logicalScale = 1;
     let offsetX = 0;
     let offsetY = 0;
+    let viewportWidth = 1;
+    let viewportHeight = 1;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let steps: ClickRipple[] = [];
+    let nextStepAt = 0;
 
     const resize = () => {
       const rect = container.getBoundingClientRect();
@@ -220,9 +272,11 @@ export const LobbyCanvas: React.FC<LobbyCanvasProps> = ({
 
       const scaleX = rect.width / config.world.width;
       const scaleY = rect.height / config.world.height;
-      logicalScale = Math.min(scaleX, scaleY);
+      logicalScale = Math.max(0.001, Math.min(scaleX, scaleY));
       offsetX = (rect.width - config.world.width * logicalScale) / 2;
       offsetY = (rect.height - config.world.height * logicalScale) / 2;
+      viewportWidth = canvas.width / dpr;
+      viewportHeight = canvas.height / dpr;
     };
 
     resize();
@@ -248,11 +302,22 @@ export const LobbyCanvas: React.FC<LobbyCanvasProps> = ({
       return null;
     };
 
+    const isOverCandyStall = ({ x, y }: Vec2) =>
+      Math.abs(x - CANDY_STALL.x) <= CANDY_STALL.width / 2 &&
+      y >= CANDY_STALL.y - CANDY_STALL.height &&
+      y <= CANDY_STALL.y + 8;
+
+    const isOverYoungMiguel = ({ x, y }: Vec2) =>
+      Math.abs(x - YOUNG_MIGUEL.x) <= 32 &&
+      y >= YOUNG_MIGUEL.y - 73 &&
+      y <= YOUNG_MIGUEL.y + 10;
+
     const handlePointerMove = (e: PointerEvent) => {
       const worldPt = toWorldCoords(e.clientX, e.clientY);
       const hovered = findPortalAt(worldPt);
       stateRef.current.hoveredPortalId = hovered ? hovered.id : null;
-      canvas.style.cursor = hovered ? 'pointer' : 'crosshair';
+      canvas.style.cursor =
+        hovered || isOverCandyStall(worldPt) || isOverYoungMiguel(worldPt) ? 'pointer' : 'crosshair';
     };
 
     const handlePointerDown = (e: PointerEvent) => {
@@ -260,6 +325,10 @@ export const LobbyCanvas: React.FC<LobbyCanvasProps> = ({
       if (st.warpPortal) return;
 
       const worldPt = toWorldCoords(e.clientX, e.clientY);
+      if (isOverCandyStall(worldPt) || isOverYoungMiguel(worldPt)) {
+        if (lawyerChoiceRef.current !== 'yes') onTalkToMiguelRef.current();
+        return;
+      }
       const clickedPortal = findPortalAt(worldPt);
 
       if (clickedPortal) {
@@ -304,48 +373,13 @@ export const LobbyCanvas: React.FC<LobbyCanvasProps> = ({
     const drawEnvironment = (timeSec: number) => {
       const { width, height } = config.world;
 
-      // Deep observatory arena backdrop
-      const bgGrad = ctx.createRadialGradient(
-        width / 2,
-        height * 0.42,
-        80,
-        width / 2,
-        height * 0.5,
-        width * 0.72
-      );
-      bgGrad.addColorStop(0, '#131d3b');
-      bgGrad.addColorStop(0.55, '#0d1429');
-      bgGrad.addColorStop(1, '#080c1a');
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, width, height);
-
-      // Subtle architectural perimeter frame
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(38, 92, width - 76, height - 132, 28);
-      ctx.stroke();
-
-      // Floor geometric grid inside arena
       ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(40, 94, width - 80, height - 136, 26);
-      ctx.clip();
-
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
-      ctx.lineWidth = 1;
-      for (let gx = 40; gx <= width - 40; gx += 48) {
-        ctx.beginPath();
-        ctx.moveTo(gx, 94);
-        ctx.lineTo(gx, height - 42);
-        ctx.stroke();
-      }
-      for (let gy = 94; gy <= height - 42; gy += 48) {
-        ctx.beginPath();
-        ctx.moveTo(40, gy);
-        ctx.lineTo(width - 40, gy);
-        ctx.stroke();
-      }
+      drawClassroom(ctx, width, height, {
+        left: -offsetX / logicalScale,
+        top: -offsetY / logicalScale,
+        width: viewportWidth / logicalScale,
+        height: viewportHeight / logicalScale,
+      });
 
       // Illuminated walkways from spawn plaza to each portal
       const spawn = config.spawn;
@@ -356,11 +390,11 @@ export const LobbyCanvas: React.FC<LobbyCanvasProps> = ({
           portal.x,
           portal.y + 38
         );
-        pathGrad.addColorStop(0, 'rgba(56, 189, 248, 0.18)');
+        pathGrad.addColorStop(0, 'rgba(255, 221, 165, 0.08)');
         pathGrad.addColorStop(1, `${portal.accentColor}44`);
 
         ctx.strokeStyle = pathGrad;
-        ctx.lineWidth = 26;
+        ctx.lineWidth = 13;
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(spawn.x, spawn.y);
@@ -373,7 +407,7 @@ export const LobbyCanvas: React.FC<LobbyCanvasProps> = ({
         ctx.stroke();
 
         // Dashed center guide line
-        ctx.strokeStyle = 'rgba(226, 232, 240, 0.22)';
+        ctx.strokeStyle = 'rgba(253, 227, 186, 0.32)';
         ctx.lineWidth = 2;
         ctx.setLineDash([8, 10]);
         ctx.lineDashOffset = -timeSec * 16;
@@ -389,33 +423,9 @@ export const LobbyCanvas: React.FC<LobbyCanvasProps> = ({
         ctx.setLineDash([]);
       }
 
-      // Central Spawn Plaza emblem
-      ctx.save();
-      ctx.translate(spawn.x, spawn.y);
-      ctx.scale(1, 0.56);
-      ctx.fillStyle = 'rgba(30, 41, 59, 0.65)';
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(0, 0, 92, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.arc(0, 0, 62, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-
-      ctx.font = '600 11px "JetBrains Mono", monospace';
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
-      ctx.textAlign = 'center';
-      ctx.fillText('HUB PLAZA · /home', spawn.x, spawn.y + 68);
-
       // Ambient drifting motes
       for (const mote of stateRef.current.motes) {
-        ctx.fillStyle = `rgba(148, 197, 255, ${mote.alpha})`;
+        ctx.fillStyle = `rgba(255, 216, 151, ${mote.alpha})`;
         ctx.beginPath();
         ctx.arc(mote.x, mote.y, mote.radius, 0, Math.PI * 2);
         ctx.fill();
@@ -424,12 +434,82 @@ export const LobbyCanvas: React.FC<LobbyCanvasProps> = ({
       ctx.restore();
     };
 
+    const drawCharacterEffects = (timeSec: number) => {
+      const st = stateRef.current;
+      const arrival = arrivalRef.current ??= { position: { ...st.pos }, startedAt: timeSec };
+      const { x, y } = st.pos;
+      const halo = ctx.createRadialGradient(x, y, 2, x, y, 44);
+      halo.addColorStop(0, 'rgba(253, 224, 157, 0.28)');
+      halo.addColorStop(0.58, 'rgba(251, 191, 99, 0.10)');
+      halo.addColorStop(1, 'transparent');
+      ctx.fillStyle = halo;
+      ctx.fillRect(x - 44, y - 44, 88, 88);
+
+      if (reducedMotion.matches || st.warpPortal) return;
+
+      if (st.isMoving && timeSec >= nextStepAt) {
+        steps.push({ x, y, createdAt: timeSec });
+        nextStepAt = timeSec + 0.12;
+      }
+      steps = steps.filter((step) => timeSec - step.createdAt < 0.45);
+      for (const step of steps) {
+        const age = (timeSec - step.createdAt) / 0.45;
+        ctx.fillStyle = `rgba(253, 208, 123, ${0.46 * (1 - age)})`;
+        ctx.beginPath();
+        ctx.ellipse(step.x, step.y + 1, 3 + age * 10, 2 + age * 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const progress = (timeSec - arrival.startedAt) / 1.15;
+      if (progress >= 1) return;
+      const radius = 22 + 96 * (1 - (1 - progress) ** 2);
+      ctx.strokeStyle = `rgba(255, 216, 141, ${0.78 * (1 - progress) ** 2})`;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.ellipse(arrival.position.x, arrival.position.y, radius, radius * 0.47, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = `rgba(255, 231, 168, ${0.85 * (1 - progress)})`;
+      for (let i = 0; i < 12; i++) {
+        const angle = i * Math.PI / 6;
+        const sparkX = arrival.position.x + Math.cos(angle) * radius * 0.8;
+        const sparkY = arrival.position.y + Math.sin(angle) * radius * 0.36 - progress * 34;
+        ctx.fillRect(sparkX, sparkY, 2.4, 2.4);
+      }
+    };
+
     const tick = (now: number) => {
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
       const timeSec = now / 1000;
 
       const st = stateRef.current;
+      const choice = lawyerChoiceRef.current;
+      if (candySceneStartedRef.current && !document.hidden && !st.warpPortal) {
+        const next = sceneTimeRef.current + dt;
+        sceneTimeRef.current = choice === null ? Math.min(next, LAWYER_DECISION_AT) : next;
+      }
+      const scene = getCandyStallScene(sceneTimeRef.current, config.world.width, choice);
+      if (sceneTimeRef.current >= POLICE_ARRIVAL_AT && !policeArrivalRef.current) {
+        policeArrivalRef.current = true;
+        onPoliceArrivalRef.current();
+      }
+      if (scene.lawyer && !lawyerArrivalRef.current) {
+        lawyerArrivalRef.current = true;
+        onLawyerArrivalRef.current();
+      }
+      if (scene.lawyerTakeover && !lawyerTakeoverRef.current) {
+        lawyerTakeoverRef.current = true;
+        onLawyerTakeoverRef.current();
+      }
+      if (scene.arrestingMiguel && !miguelArrestRef.current) {
+        miguelArrestRef.current = true;
+        onMiguelArrestRef.current();
+      }
+      if (scene.awaitingDecision && !decisionShownRef.current) {
+        decisionShownRef.current = true;
+        onLawyerQuestionRef.current();
+      }
 
       // Update ambient motes
       for (const mote of st.motes) {
@@ -566,6 +646,7 @@ export const LobbyCanvas: React.FC<LobbyCanvasProps> = ({
       );
 
       drawEnvironment(timeSec);
+      drawCharacterEffects(timeSec);
 
       // Click target ripples
       for (const r of st.ripples) {
@@ -580,6 +661,7 @@ export const LobbyCanvas: React.FC<LobbyCanvasProps> = ({
       }
 
       // Depth-sort portals and character by ground Y coordinate
+      const { student, officer, lawyer, miguel } = scene;
       const renderables: Array<{ y: number; draw: () => void }> = [
         ...config.portals.map((portal) => ({
           y: portal.y + 38,
@@ -593,6 +675,35 @@ export const LobbyCanvas: React.FC<LobbyCanvasProps> = ({
                 st.warpPortal?.id === portal.id ? st.warpProgress : 0,
             }),
         })),
+        { y: CANDY_STALL.y, draw: () => drawCandyStall(ctx) },
+        {
+          y: miguel?.y ?? YOUNG_MIGUEL.y,
+          draw: () => {
+            if (!miguel) return;
+            const recoil = scene.startled && !miguel.moving
+              ? Math.min(scene.frightAge * 24, 9)
+              : 0;
+            const jump = scene.startled && !miguel.moving && !reducedMotion.matches
+              ? Math.sin(Math.PI * Math.min(scene.frightAge / 0.48, 1)) * 11
+              : 0;
+            drawCharacter(ctx, {
+              x: miguel.x - recoil,
+              y: miguel.y - jump,
+              look: 'child',
+              direction: miguel.moving ? 'right' : 'down',
+              walkPhase: reducedMotion.matches ? 0 : sceneTimeRef.current * 11,
+              isMoving: miguel.moving,
+              startled: scene.startled,
+              timeSec: reducedMotion.matches ? 0 : timeSec,
+            });
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.font = '700 12px system-ui, sans-serif';
+            ctx.fillStyle = '#ffedc7';
+            ctx.fillText('Miguelito', miguel.x - recoil, miguel.y + 16);
+            ctx.restore();
+          },
+        },
         {
           y: st.pos.y,
           draw: () => {
@@ -623,10 +734,20 @@ export const LobbyCanvas: React.FC<LobbyCanvasProps> = ({
         },
       ];
 
+      const drawVisitor = (actor: NonNullable<typeof student>, role: Parameters<typeof drawCandyVisitor>[3]) => {
+        drawCandyVisitor(ctx, actor, reducedMotion.matches ? 0 : sceneTimeRef.current, role);
+      };
+      if (student) renderables.push({ y: student.y, draw: () => drawVisitor(student, 'student') });
+      if (officer) renderables.push({ y: officer.y, draw: () => drawVisitor(officer, 'officer') });
+      if (lawyer) renderables.push({ y: lawyer.y, draw: () => drawVisitor(lawyer, 'lawyer') });
+
       renderables.sort((a, b) => a.y - b.y);
       for (const item of renderables) {
         item.draw();
       }
+      if (scene.exchange !== null) drawCandySale(ctx, scene.exchange);
+      if (scene.lawyerExchange !== null) drawCandySale(ctx, scene.lawyerExchange, true);
+      if (scene.line) drawCandySceneLine(ctx, scene.line.actor, scene.line.text, config.world.width);
 
       // Full-screen warp fade overlay
       if (st.warpPortal) {
