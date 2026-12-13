@@ -48,7 +48,7 @@ export async function solveGraphColoring(
     const message = err instanceof Error ? err.message : '';
     if (message.includes('18')) {
       return {
-        result: solveLocally('dsatur', nodeCount, edges),
+        result: solveLocally('alexgoritmo', nodeCount, edges),
         fromBackend: true,
         error: message,
       };

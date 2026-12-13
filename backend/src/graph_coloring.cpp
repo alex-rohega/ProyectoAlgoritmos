@@ -194,258 +194,6 @@ void push_step(
     res.steps.push_back(std::move(step));
 }
 
-ColoringResult run_welsh_powell(int n, const std::vector<std::vector<int>>& adj) {
-    ColoringResult res;
-    res.algorithm = "welsh_powell";
-    res.name = "Welsh-Powell";
-    res.category = "Heuristica Estatica";
-    res.timeComplexity = "O(V log V + E)";
-    res.spaceComplexity = "O(V + E)";
-    res.summary = "Ordena los vertices una vez por grado descendente y asigna cada color a tantos vertices no adyacentes como sea posible.";
-    res.isOptimalGuaranteed = false;
-
-    const std::vector<int> degrees = compute_degrees(adj);
-    std::vector<int> order(n);
-    std::iota(order.begin(), order.end(), 0);
-    std::sort(order.begin(), order.end(), [&](int a, int b) {
-        if (degrees[a] != degrees[b]) return degrees[a] > degrees[b];
-        return a < b;
-    });
-
-    std::vector<int> colors(n, -1);
-
-    std::ostringstream sort_msg;
-    sort_msg << "Se ordenaron " << n << " esferas por grado descendente: [";
-    for (int i = 0; i < n; ++i) {
-        if (i > 0) sort_msg << ", ";
-        sort_msg << order[i] << "(g=" << degrees[order[i]] << ")";
-    }
-    sort_msg << "].";
-    push_step(res, adj, degrees, order, "sort", -1, -1, -1, colors, sort_msg.str());
-
-    int colored_count = 0;
-    int current_color = 0;
-
-    while (colored_count < n) {
-        for (int u : order) {
-            if (colors[u] != -1) continue;
-
-            int conflict_neighbor = -1;
-            for (int v : adj[u]) {
-                if (colors[v] == current_color) {
-                    conflict_neighbor = v;
-                    break;
-                }
-            }
-
-            if (conflict_neighbor != -1) {
-                ++res.conflictCount;
-                std::ostringstream msg;
-                msg << "Color #" << current_color << " bloqueado en la esfera " << u
-                    << " por su vecina " << conflict_neighbor << ".";
-                push_step(res, adj, degrees, order, "conflict", u, current_color, conflict_neighbor, colors, msg.str());
-            } else {
-                colors[u] = current_color;
-                ++colored_count;
-                std::ostringstream msg;
-                msg << "Se asigno el Color #" << current_color << " a la esfera " << u
-                    << " (grado " << degrees[u] << ").";
-                push_step(res, adj, degrees, order, "assign", u, current_color, -1, colors, msg.str());
-            }
-        }
-        ++current_color;
-    }
-
-    res.finalColors = colors;
-    res.chromaticCount = count_used_colors(colors);
-    std::ostringstream done_msg;
-    done_msg << "Welsh-Powell termino usando " << res.chromaticCount
-             << (res.chromaticCount == 1 ? " color navideño." : " colores navideños.");
-    push_step(res, adj, degrees, order, "complete", -1, -1, -1, colors, done_msg.str());
-    return res;
-}
-
-ColoringResult run_dsatur(int n, const std::vector<std::vector<int>>& adj) {
-    ColoringResult res;
-    res.algorithm = "dsatur";
-    res.name = "DSATUR";
-    res.category = "Heuristica Dinamica";
-    res.timeComplexity = "O(V^2)";
-    res.spaceComplexity = "O(V + E)";
-    res.summary = "Elige dinamicamente el vertice sin color con mayor grado de saturacion (colores distintos en vecinos), desempatando por mayor grado.";
-    res.isOptimalGuaranteed = false;
-
-    const std::vector<int> degrees = compute_degrees(adj);
-    std::vector<int> colors(n, -1);
-    std::vector<int> order;
-    order.reserve(n);
-
-    for (int step = 0; step < n; ++step) {
-        std::vector<int> sat = compute_saturation(adj, colors);
-        int chosen = -1;
-        for (int u = 0; u < n; ++u) {
-            if (colors[u] != -1) continue;
-            if (chosen == -1 ||
-                sat[u] > sat[chosen] ||
-                (sat[u] == sat[chosen] && degrees[u] > degrees[chosen]) ||
-                (sat[u] == sat[chosen] && degrees[u] == degrees[chosen] && u < chosen)) {
-                chosen = u;
-            }
-        }
-
-        order.push_back(chosen);
-        std::ostringstream insp_msg;
-        insp_msg << "Esfera seleccionada " << chosen << " (saturacion=" << sat[chosen]
-                 << ", grado=" << degrees[chosen] << ").";
-        push_step(res, adj, degrees, order, "inspect", chosen, -1, -1, colors, insp_msg.str());
-
-        int candidate = 0;
-        while (true) {
-            int conflict_neighbor = -1;
-            for (int v : adj[chosen]) {
-                if (colors[v] == candidate) {
-                    conflict_neighbor = v;
-                    break;
-                }
-            }
-            if (conflict_neighbor != -1) {
-                ++res.conflictCount;
-                std::ostringstream conf_msg;
-                conf_msg << "El Color #" << candidate << " en la esfera " << chosen
-                         << " choca con la vecina " << conflict_neighbor << ".";
-                push_step(res, adj, degrees, order, "conflict", chosen, candidate, conflict_neighbor, colors, conf_msg.str());
-                ++candidate;
-            } else {
-                colors[chosen] = candidate;
-                std::ostringstream assign_msg;
-                assign_msg << "Se asigno el Color #" << candidate
-                           << " (menor disponible) a la esfera " << chosen << ".";
-                push_step(res, adj, degrees, order, "assign", chosen, candidate, -1, colors, assign_msg.str());
-                break;
-            }
-        }
-    }
-
-    res.finalColors = colors;
-    res.chromaticCount = count_used_colors(colors);
-    std::ostringstream done_msg;
-    done_msg << "DSATUR termino usando " << res.chromaticCount
-             << (res.chromaticCount == 1 ? " color navideño." : " colores navideños.");
-    push_step(res, adj, degrees, order, "complete", -1, -1, -1, colors, done_msg.str());
-    return res;
-}
-
-ColoringResult run_backtracking(int n, const std::vector<std::vector<int>>& adj) {
-    ColoringResult res;
-    res.algorithm = "backtracking";
-    res.name = "Backtracking (Exacto)";
-    res.category = "Busqueda Exacta Optima";
-    res.timeComplexity = "O(k^V)";
-    res.spaceComplexity = "O(V + E)";
-    res.summary = "Prueba k = 1, 2, ... colores de forma exhaustiva con retroceso para garantizar el numero cromatico exacto chi(G).";
-    res.isOptimalGuaranteed = true;
-
-    const std::vector<int> degrees = compute_degrees(adj);
-    std::vector<int> order(n);
-    std::iota(order.begin(), order.end(), 0);
-    std::sort(order.begin(), order.end(), [&](int a, int b) {
-        if (degrees[a] != degrees[b]) return degrees[a] > degrees[b];
-        return a < b;
-    });
-
-    std::vector<int> final_colors(n, -1);
-    int states_visited = 0;
-    bool aborted = false;
-
-    for (int k = 1; k <= n; ++k) {
-        std::vector<int> colors(n, -1);
-        std::ostringstream k_msg;
-        k_msg << "Probando coloracion exacta con k = " << k << (k == 1 ? " color." : " colores.");
-        push_step(res, adj, degrees, order, "new_k", -1, k, -1, colors, k_msg.str());
-
-        auto dfs = [&](auto& self, int idx) -> bool {
-            if (idx == n) return true;
-            if (states_visited >= kMaxBacktrackStates) {
-                aborted = true;
-                return false;
-            }
-
-            int u = order[idx];
-            int max_c = (idx == 0) ? 0 : (k - 1);
-
-            for (int c = 0; c <= max_c; ++c) {
-                ++states_visited;
-                if (states_visited > kMaxBacktrackStates) {
-                    aborted = true;
-                    return false;
-                }
-
-                std::ostringstream try_msg;
-                try_msg << "[k=" << k << "] Probando Color #" << c << " en la esfera " << u << ".";
-                push_step(res, adj, degrees, order, "try_color", u, c, -1, colors, try_msg.str());
-
-                int conflict_neighbor = -1;
-                for (int v : adj[u]) {
-                    if (colors[v] == c) {
-                        conflict_neighbor = v;
-                        break;
-                    }
-                }
-
-                if (conflict_neighbor != -1) {
-                    ++res.conflictCount;
-                    std::ostringstream conf_msg;
-                    conf_msg << "[k=" << k << "] El Color #" << c << " en la esfera " << u
-                             << " choca con la vecina " << conflict_neighbor << ".";
-                    push_step(res, adj, degrees, order, "conflict", u, c, conflict_neighbor, colors, conf_msg.str());
-                    continue;
-                }
-
-                colors[u] = c;
-                std::ostringstream assign_msg;
-                assign_msg << "[k=" << k << "] Color #" << c << " colocado en la esfera " << u << ".";
-                push_step(res, adj, degrees, order, "assign", u, c, -1, colors, assign_msg.str());
-
-                if (self(self, idx + 1)) {
-                    return true;
-                }
-                if (aborted) return false;
-
-                colors[u] = -1;
-                ++res.backtrackCount;
-                std::ostringstream bt_msg;
-                bt_msg << "[k=" << k << "] Retrocediendo desde la esfera " << u
-                       << " (se quita Color #" << c << ").";
-                push_step(res, adj, degrees, order, "backtrack", u, c, -1, colors, bt_msg.str());
-            }
-            return false;
-        };
-
-        if (dfs(dfs, 0)) {
-            final_colors = std::move(colors);
-            break;
-        }
-        if (aborted) {
-            break;
-        }
-    }
-
-    if (aborted || std::any_of(final_colors.begin(), final_colors.end(), [](int c) { return c < 0; })) {
-        ColoringResult fallback = run_dsatur(n, adj);
-        final_colors = std::move(fallback.finalColors);
-        res.isOptimalGuaranteed = false;
-    }
-
-    res.finalColors = final_colors;
-    res.chromaticCount = count_used_colors(final_colors);
-    std::ostringstream done_msg;
-    done_msg << "Backtracking encontro la coloracion optima chi(G) = " << res.chromaticCount
-             << " con " << res.backtrackCount
-             << (res.backtrackCount == 1 ? " retroceso." : " retrocesos.");
-    push_step(res, adj, degrees, order, "complete", -1, -1, -1, final_colors, done_msg.str());
-    return res;
-}
-
 ColoringResult run_alexgoritmo(int n, const std::vector<std::vector<int>>& adj) {
     ColoringResult res;
     res.algorithm = "alexgoritmo";
@@ -563,6 +311,117 @@ ColoringResult run_alexgoritmo(int n, const std::vector<std::vector<int>>& adj) 
     return res;
 }
 
+ColoringResult run_backtracking(int n, const std::vector<std::vector<int>>& adj) {
+    ColoringResult res;
+    res.algorithm = "backtracking";
+    res.name = "Backtracking (Exacto)";
+    res.category = "Busqueda Exacta Optima";
+    res.timeComplexity = "O(k^V)";
+    res.spaceComplexity = "O(V + E)";
+    res.summary = "Prueba k = 1, 2, ... colores de forma exhaustiva con retroceso para garantizar el numero cromatico exacto chi(G).";
+    res.isOptimalGuaranteed = true;
+
+    const std::vector<int> degrees = compute_degrees(adj);
+    std::vector<int> order(n);
+    std::iota(order.begin(), order.end(), 0);
+    std::sort(order.begin(), order.end(), [&](int a, int b) {
+        if (degrees[a] != degrees[b]) return degrees[a] > degrees[b];
+        return a < b;
+    });
+
+    std::vector<int> final_colors(n, -1);
+    int states_visited = 0;
+    bool aborted = false;
+
+    for (int k = 1; k <= n; ++k) {
+        std::vector<int> colors(n, -1);
+        std::ostringstream k_msg;
+        k_msg << "Probando coloracion exacta con k = " << k << (k == 1 ? " color." : " colores.");
+        push_step(res, adj, degrees, order, "new_k", -1, k, -1, colors, k_msg.str());
+
+        auto dfs = [&](auto& self, int idx) -> bool {
+            if (idx == n) return true;
+            if (states_visited >= kMaxBacktrackStates) {
+                aborted = true;
+                return false;
+            }
+
+            int u = order[idx];
+            int max_c = (idx == 0) ? 0 : (k - 1);
+
+            for (int c = 0; c <= max_c; ++c) {
+                ++states_visited;
+                if (states_visited > kMaxBacktrackStates) {
+                    aborted = true;
+                    return false;
+                }
+
+                std::ostringstream try_msg;
+                try_msg << "[k=" << k << "] Probando Color #" << c << " en la esfera " << u << ".";
+                push_step(res, adj, degrees, order, "try_color", u, c, -1, colors, try_msg.str());
+
+                int conflict_neighbor = -1;
+                for (int v : adj[u]) {
+                    if (colors[v] == c) {
+                        conflict_neighbor = v;
+                        break;
+                    }
+                }
+
+                if (conflict_neighbor != -1) {
+                    ++res.conflictCount;
+                    std::ostringstream conf_msg;
+                    conf_msg << "[k=" << k << "] El Color #" << c << " en la esfera " << u
+                             << " choca con la vecina " << conflict_neighbor << ".";
+                    push_step(res, adj, degrees, order, "conflict", u, c, conflict_neighbor, colors, conf_msg.str());
+                    continue;
+                }
+
+                colors[u] = c;
+                std::ostringstream assign_msg;
+                assign_msg << "[k=" << k << "] Color #" << c << " colocado en la esfera " << u << ".";
+                push_step(res, adj, degrees, order, "assign", u, c, -1, colors, assign_msg.str());
+
+                if (self(self, idx + 1)) {
+                    return true;
+                }
+                if (aborted) return false;
+
+                colors[u] = -1;
+                ++res.backtrackCount;
+                std::ostringstream bt_msg;
+                bt_msg << "[k=" << k << "] Retrocediendo desde la esfera " << u
+                       << " (se quita Color #" << c << ").";
+                push_step(res, adj, degrees, order, "backtrack", u, c, -1, colors, bt_msg.str());
+            }
+            return false;
+        };
+
+        if (dfs(dfs, 0)) {
+            final_colors = std::move(colors);
+            break;
+        }
+        if (aborted) {
+            break;
+        }
+    }
+
+    if (aborted || std::any_of(final_colors.begin(), final_colors.end(), [](int c) { return c < 0; })) {
+        ColoringResult fallback = run_alexgoritmo(n, adj);
+        final_colors = std::move(fallback.finalColors);
+        res.isOptimalGuaranteed = false;
+    }
+
+    res.finalColors = final_colors;
+    res.chromaticCount = count_used_colors(final_colors);
+    std::ostringstream done_msg;
+    done_msg << "Backtracking encontro la coloracion optima chi(G) = " << res.chromaticCount
+             << " con " << res.backtrackCount
+             << (res.backtrackCount == 1 ? " retroceso." : " retrocesos.");
+    push_step(res, adj, degrees, order, "complete", -1, -1, -1, final_colors, done_msg.str());
+    return res;
+}
+
 }  // namespace
 
 bool parse_solve_request(const std::string& body, SolveRequest& out_req, std::string& out_error) {
@@ -664,11 +523,9 @@ bool parse_solve_request(const std::string& body, SolveRequest& out_req, std::st
         out_error = "nodeCount debe estar entre 1 y 32.";
         return false;
     }
-    if (out_req.algorithm != "welsh_powell" &&
-        out_req.algorithm != "dsatur" &&
-        out_req.algorithm != "backtracking" &&
-        out_req.algorithm != "alexgoritmo") {
-        out_error = "algorithm debe ser 'welsh_powell', 'dsatur', 'backtracking' o 'alexgoritmo'.";
+    if (out_req.algorithm != "alexgoritmo" &&
+        out_req.algorithm != "backtracking") {
+        out_error = "algorithm debe ser 'alexgoritmo' o 'backtracking'.";
         return false;
     }
     if (out_req.algorithm == "backtracking" && out_req.nodeCount > kMaxNodesBacktracking) {
@@ -693,14 +550,10 @@ bool solve_graph_coloring(const SolveRequest& req, ColoringResult& out_result, s
     const auto adj = build_adjacency(req.nodeCount, req.edges);
     const auto start = std::chrono::steady_clock::now();
 
-    if (req.algorithm == "welsh_powell") {
-        out_result = run_welsh_powell(req.nodeCount, adj);
-    } else if (req.algorithm == "dsatur") {
-        out_result = run_dsatur(req.nodeCount, adj);
+    if (req.algorithm == "alexgoritmo") {
+        out_result = run_alexgoritmo(req.nodeCount, adj);
     } else if (req.algorithm == "backtracking") {
         out_result = run_backtracking(req.nodeCount, adj);
-    } else if (req.algorithm == "alexgoritmo") {
-        out_result = run_alexgoritmo(req.nodeCount, adj);
     } else {
         out_error = "Algoritmo desconocido.";
         return false;
@@ -716,24 +569,14 @@ std::string algorithms_metadata_json() {
     return R"json({
   "algorithms": [
     {
-      "id": "welsh_powell",
-      "name": "Welsh-Powell",
-      "category": "Heuristica Estatica",
-      "timeComplexity": "O(V log V + E)",
+      "id": "alexgoritmo",
+      "name": "Alexgoritmo",
+      "category": "Cola de Prioridad",
+      "timeComplexity": "O((V + E) log V)",
       "spaceComplexity": "O(V + E)",
-      "description": "Ordena los vertices una vez por grado descendente y asigna cada color a tantos vertices no adyacentes como sea posible.",
-      "pros": "Muy rapido y determinista; mejora bastante frente al algoritmo voraz en orden aleatorio.",
-      "cons": "El orden estatico por grado no se adapta tras colocar colores, por lo que no garantiza optimo."
-    },
-    {
-      "id": "dsatur",
-      "name": "DSATUR",
-      "category": "Heuristica Dinamica",
-      "timeComplexity": "O(V^2)",
-      "spaceComplexity": "O(V + E)",
-      "description": "Selecciona dinamicamente el vertice sin color con mayor grado de saturacion (colores distintos en vecinos), desempatando por mayor grado.",
-      "pros": "Considerado la mejor heuristica general; exacto en grafos bipartitos y muchos grafos estructurados.",
-      "cons": "Buscar el maximo linealmente toma O(V^2) sin heap y aun asi no garantiza optimo en todos los grafos."
+      "description": "Utiliza una cola de prioridad (max-heap) ordenada por (saturacion, vecinos libres, grado) para extraer en O(log V) la esfera mas restringida y actualizar vecinos.",
+      "pros": "Reduce la seleccion dinamica de O(V^2) a O((V + E) log V) en grafos dispersos manteniendo excelente calidad de coloracion.",
+      "cons": "Usa actualizacion perezosa en el heap y, al ser heuristico, tampoco garantiza chi(G) en casos adversos."
     },
     {
       "id": "backtracking",
@@ -744,16 +587,6 @@ std::string algorithms_metadata_json() {
       "description": "Prueba k = 1, 2, ... colores con busqueda en profundidad y retroceso ante conflictos para garantizar el numero cromatico chi(G).",
       "pros": "Garantiza encontrar la cantidad minima exacta de colores chi(G).",
       "cons": "Complejidad exponencial O(k^V) en el peor caso; practico solo en grafos pequeños (limite 18 nodos)."
-    },
-    {
-      "id": "alexgoritmo",
-      "name": "Alexgoritmo",
-      "category": "Cola de Prioridad",
-      "timeComplexity": "O((V + E) log V)",
-      "spaceComplexity": "O(V + E)",
-      "description": "Utiliza una cola de prioridad (max-heap) ordenada por (saturacion, vecinos libres, grado) para extraer en O(log V) la esfera mas restringida y actualizar vecinos.",
-      "pros": "Reduce la seleccion dinamica de O(V^2) a O((V + E) log V) en grafos dispersos manteniendo excelente calidad de coloracion.",
-      "cons": "Usa actualizacion perezosa en el heap y, al ser heuristico, tampoco garantiza chi(G) en casos adversos."
     }
   ]
 })json";

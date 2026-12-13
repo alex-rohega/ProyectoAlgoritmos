@@ -59,7 +59,7 @@ void register_routes(HttpServer& server) {
         return HttpResponse::json(
             200,
             "OK",
-            R"json({"portal":"color","title":"Coloración de Grafos","ready":true,"message":"Motor C++17 de Coloración de Grafos en línea (Welsh-Powell, DSATUR, Backtracking, Alexgoritmo)."})json"
+            R"json({"portal":"color","title":"Coloración de Grafos","ready":true,"message":"Motor C++17 de Coloración de Grafos en línea (Alexgoritmo, Backtracking)."})json"
         );
     });
 

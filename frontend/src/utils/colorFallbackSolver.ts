@@ -9,26 +9,15 @@ import {
 
 export const ALGORITHM_METADATA: AlgorithmMeta[] = [
   {
-    id: 'welsh_powell',
-    name: 'Welsh-Powell',
-    category: 'Heurística Estática',
-    timeComplexity: 'O(V log V + E)',
+    id: 'alexgoritmo',
+    name: 'Alexgoritmo',
+    category: 'Cola de Prioridad',
+    timeComplexity: 'O((V + E) log V)',
     spaceComplexity: 'O(V + E)',
     description:
-      'Ordena los vértices una vez por grado descendente y asigna cada color a tantos vértices no adyacentes como sea posible.',
-    pros: 'Muy rápido y determinista; mejora bastante frente al algoritmo voraz en orden aleatorio.',
-    cons: 'El orden estático por grado no se adapta tras colocar colores, por lo que no garantiza óptimo.',
-  },
-  {
-    id: 'dsatur',
-    name: 'DSATUR',
-    category: 'Heurística Dinámica',
-    timeComplexity: 'O(V^2)',
-    spaceComplexity: 'O(V + E)',
-    description:
-      'Selecciona dinámicamente el vértice sin color con mayor grado de saturación (colores distintos en vecinos), desempatando por mayor grado.',
-    pros: 'Considerado la mejor heurística general; exacto en grafos bipartitos y muchos grafos estructurados.',
-    cons: 'Buscar el máximo linealmente toma O(V^2) sin heap y aun así no garantiza óptimo en todos los grafos.',
+      'Utiliza una cola de prioridad (max-heap) ordenada por (saturación, vecinos libres, grado) para extraer en O(log V) la esfera más restringida y actualizar vecinos.',
+    pros: 'Reduce la selección dinámica de O(V^2) a O((V + E) log V) en grafos dispersos manteniendo excelente calidad de coloración.',
+    cons: 'Usa actualización perezosa en el heap y, al ser heurístico, tampoco garantiza chi(G) en casos adversos.',
   },
   {
     id: 'backtracking',
@@ -40,17 +29,6 @@ export const ALGORITHM_METADATA: AlgorithmMeta[] = [
       'Prueba k = 1, 2, ... colores con búsqueda en profundidad y retroceso ante conflictos para garantizar el número cromático chi(G).',
     pros: 'Garantiza encontrar la cantidad mínima exacta de colores chi(G).',
     cons: 'Complejidad exponencial O(k^V) en el peor caso; práctico solo en grafos pequeños (límite 18 nodos).',
-  },
-  {
-    id: 'alexgoritmo',
-    name: 'Alexgoritmo',
-    category: 'Cola de Prioridad',
-    timeComplexity: 'O((V + E) log V)',
-    spaceComplexity: 'O(V + E)',
-    description:
-      'Utiliza una cola de prioridad (max-heap) ordenada por (saturación, vecinos libres, grado) para extraer en O(log V) la esfera más restringida y actualizar vecinos.',
-    pros: 'Reduce la selección dinámica de O(V^2) a O((V + E) log V) en grafos dispersos manteniendo excelente calidad de coloración.',
-    cons: 'Usa actualización perezosa en el heap y, al ser heurístico, tampoco garantiza chi(G) en casos adversos.',
   },
 ];
 
@@ -190,142 +168,7 @@ export function solveLocally(
   let finalColors = Array(nodeCount).fill(-1);
   let isOptimalGuaranteed = false;
 
-  if (algorithm === 'welsh_powell') {
-    const order = Array.from({ length: nodeCount }, (_, i) => i).sort((a, b) =>
-      degrees[b] !== degrees[a] ? degrees[b] - degrees[a] : a - b
-    );
-    const colors = Array(nodeCount).fill(-1);
-    makeStep(
-      steps,
-      adj,
-      degrees,
-      order,
-      'sort',
-      -1,
-      -1,
-      -1,
-      colors,
-      `Se ordenaron ${nodeCount} esferas por grado descendente: [${order
-        .map((u) => `${u}(g=${degrees[u]})`)
-        .join(', ')}].`,
-      counters
-    );
-
-    let colored = 0;
-    let c = 0;
-    while (colored < nodeCount) {
-      for (const u of order) {
-        if (colors[u] !== -1) continue;
-        const conflictNeighbor = adj[u].find((v) => colors[v] === c) ?? -1;
-        if (conflictNeighbor !== -1) {
-          conflictCount += 1;
-          makeStep(
-            steps,
-            adj,
-            degrees,
-            order,
-            'conflict',
-            u,
-            c,
-            conflictNeighbor,
-            colors,
-            `Color #${c} bloqueado en la esfera ${u} por su vecina ${conflictNeighbor}.`,
-            counters
-          );
-        } else {
-          colors[u] = c;
-          colored += 1;
-          makeStep(
-            steps,
-            adj,
-            degrees,
-            order,
-            'assign',
-            u,
-            c,
-            -1,
-            colors,
-            `Se asignó el Color #${c} a la esfera ${u} (grado ${degrees[u]}).`,
-            counters
-          );
-        }
-      }
-      c += 1;
-    }
-    finalColors = colors;
-  } else if (algorithm === 'dsatur') {
-    const colors = Array(nodeCount).fill(-1);
-    const order: number[] = [];
-
-    for (let i = 0; i < nodeCount; i++) {
-      const sat = computeSat(adj, colors);
-      let chosen = -1;
-      for (let u = 0; u < nodeCount; u++) {
-        if (colors[u] !== -1) continue;
-        if (
-          chosen === -1 ||
-          sat[u] > sat[chosen] ||
-          (sat[u] === sat[chosen] && degrees[u] > degrees[chosen]) ||
-          (sat[u] === sat[chosen] && degrees[u] === degrees[chosen] && u < chosen)
-        ) {
-          chosen = u;
-        }
-      }
-      order.push(chosen);
-      makeStep(
-        steps,
-        adj,
-        degrees,
-        order,
-        'inspect',
-        chosen,
-        -1,
-        -1,
-        colors,
-        `Esfera seleccionada ${chosen} (saturación=${sat[chosen]}, grado=${degrees[chosen]}).`,
-        counters
-      );
-
-      let candidate = 0;
-      while (true) {
-        const conflictNeighbor = adj[chosen].find((v) => colors[v] === candidate) ?? -1;
-        if (conflictNeighbor !== -1) {
-          conflictCount += 1;
-          makeStep(
-            steps,
-            adj,
-            degrees,
-            order,
-            'conflict',
-            chosen,
-            candidate,
-            conflictNeighbor,
-            colors,
-            `El Color #${candidate} en la esfera ${chosen} choca con la vecina ${conflictNeighbor}.`,
-            counters
-          );
-          candidate += 1;
-        } else {
-          colors[chosen] = candidate;
-          makeStep(
-            steps,
-            adj,
-            degrees,
-            order,
-            'assign',
-            chosen,
-            candidate,
-            -1,
-            colors,
-            `Se asignó el Color #${candidate} (menor disponible) a la esfera ${chosen}.`,
-            counters
-          );
-          break;
-        }
-      }
-    }
-    finalColors = colors;
-  } else if (algorithm === 'alexgoritmo') {
+  if (algorithm === 'alexgoritmo') {
     const colors = Array(nodeCount).fill(-1);
     const uncoloredDeg = [...degrees];
     const sat = Array(nodeCount).fill(0);
@@ -550,7 +393,7 @@ export function solveLocally(
     }
 
     if (aborted || finalColors.some((c) => c < 0)) {
-      const fb = solveLocally('dsatur', nodeCount, edges);
+      const fb = solveLocally('alexgoritmo', nodeCount, edges);
       finalColors = fb.finalColors;
       isOptimalGuaranteed = false;
     }

@@ -293,10 +293,8 @@ export const ColorPortalPage: React.FC = () => {
     setIsComparing(true);
     setErrorMsg(null);
     const ids: AlgorithmId[] = [
-      'welsh_powell',
-      'dsatur',
-      'backtracking',
       'alexgoritmo',
+      'backtracking',
     ];
     const responses = await Promise.all(
       ids.map((id) => solveGraphColoring(id, nodes.length, edges))
@@ -356,7 +354,7 @@ export const ColorPortalPage: React.FC = () => {
       </header>
 
       <main className="retro-main">
-        {/* Los 4 Algoritmos + Complejidad Big-O */}
+        {/* Los 2 Algoritmos + Complejidad Big-O */}
         <section className="algo-deck" aria-label="Algoritmos de Coloración de Grafos">
           {algorithms.map((algo) => {
             const isSelected = algo.id === selectedAlgo;
@@ -602,7 +600,7 @@ export const ColorPortalPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Derecha: Telemetría + Big-O + Comparativa de los 4 Algoritmos */}
+          {/* Derecha: Telemetría + Big-O + Comparativa de los 2 Algoritmos */}
           <div className="telemetry-column">
             <div className="arcade-panel">
               <h2 className="panel-heading">
@@ -683,15 +681,15 @@ export const ColorPortalPage: React.FC = () => {
                   disabled={isComparing || nodes.length === 0}
                   onClick={handleCompareAll}
                 >
-                  {isComparing ? 'EJECUTANDO...' : 'COMPARAR LOS 4'}
+                  {isComparing ? 'EJECUTANDO...' : 'COMPARAR LOS 2'}
                 </button>
               </div>
 
               {comparison.length === 0 ? (
                 <p className="cartridge-desc">
-                  Haz clic en <strong>COMPARAR LOS 4</strong> para comparar
-                  Welsh-Powell, DSATUR, Backtracking y Alexgoritmo (Cola de
-                  Prioridad) sobre el grafo actual.
+                  Haz clic en <strong>COMPARAR LOS 2</strong> para comparar
+                  Alexgoritmo (Cola de Prioridad) y Backtracking sobre el grafo
+                  actual.
                 </p>
               ) : (
                 <table className="leaderboard-table">
