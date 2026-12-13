@@ -21,7 +21,7 @@ export default function AlgorithmSourceModal({
     try {
       if (!file) throw new Error();
       await navigator.clipboard.writeText(file.content);
-      setMessage("Código copiado");
+      setMessage("Versión en español copiada");
     } catch {
       setMessage(
         "No se pudo copiar. Selecciona el texto del archivo y cópialo manualmente.",
@@ -31,7 +31,7 @@ export default function AlgorithmSourceModal({
   return (
     <FlightModal
       title={algorithm.name}
-      eyebrow="TRAVELER / SOURCE CODE"
+      eyebrow="VIAJERO / CÓDIGO EN ESPAÑOL"
       className={`flight-source-modal ${full ? "full-screen" : ""}`}
       onClose={onClose}
     >
@@ -46,6 +46,10 @@ export default function AlgorithmSourceModal({
         <span>Tiempo {algorithm.timeComplexity}</span>
         <span>Espacio auxiliar {algorithm.spaceComplexity}</span>
       </div>
+      <p className="tsp-muted flight-source-language-note">
+        Versión de lectura en español: nombres, comentarios y mensajes traducidos.
+        La sintaxis de C++ y los archivos originales conservan sus nombres.
+      </p>
       {algorithm.id === "kenny_recursive" && (
         <p className="tsp-muted">
           Recursividad explícita · profundidad O(n) · vecino más cercano.

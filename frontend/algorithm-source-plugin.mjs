@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { spanishAlgorithmSource } from "./algorithm-source-spanish.mjs";
 const root = resolve(
   dirname(fileURLToPath(import.meta.url)),
   "../backend/src/traveler/algorithms",
@@ -15,7 +16,7 @@ export async function readAlgorithmSources() {
     result[id] = await Promise.all(
       files.map(async (name) => ({
         name,
-        content: await readFile(resolve(root, name), "utf8"),
+        content: spanishAlgorithmSource(await readFile(resolve(root, name), "utf8")),
       })),
     );
   }
