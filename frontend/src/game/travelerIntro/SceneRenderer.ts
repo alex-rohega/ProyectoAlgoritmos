@@ -171,7 +171,7 @@ export class SceneRenderer {
     ctx.fillText(label, 32, 461);
     if (s.dialogueIndex >= 4) {
       ctx.fillStyle = 'rgba(4,19,34,.95)'; ctx.fillRect(26, 112, 808, 310);
-      if (s.dialogueIndex === 4) ALGORITHM_NAMES.slice(0,Math.min(ALGORITHM_NAMES.length,Math.floor(progress*ALGORITHM_NAMES.length)+1)).forEach((name, i) => { ctx.fillStyle = '#f1cf82'; ctx.font = '700 22px system-ui'; ctx.fillText(`0${i + 1}`, 54, 151 + i * 100); ctx.fillStyle = '#e3f2f3'; ctx.font = '500 23px system-ui'; ctx.fillText(name, 112, 151 + i * 100);ctx.fillStyle=i===0?'#f0cd76':'#78d4d5';ctx.font='600 12px system-ui';ctx.fillText(i===0?'EXACTO':'HEURÍSTICO',640,151+i*100); });
+      if (s.dialogueIndex === 4) ALGORITHM_NAMES.slice(0,Math.min(ALGORITHM_NAMES.length,Math.floor(progress*ALGORITHM_NAMES.length)+1)).forEach((name, i) => { ctx.fillStyle = '#f1cf82'; ctx.font = '700 22px system-ui'; ctx.fillText(`0${i + 1}`, 54, 151 + i * 100); ctx.fillStyle = '#e3f2f3'; ctx.font = '500 23px system-ui'; ctx.fillText(name, 112, 151 + i * 100);ctx.fillStyle=i===0?'#f0cd76':'#78d4d5';ctx.font='600 12px system-ui';ctx.fillText('HEURÍSTICO',640,151+i*100); });
       else ['DISTANCIA', 'TIEMPO', 'CALIDAD DE LA SOLUCIÓN'].forEach((name, i) => { ctx.fillStyle = '#73dcde'; ctx.font = '600 16px system-ui'; ctx.fillText(`0${i + 1} / ${name}`, 54, 162 + i * 89); ctx.fillStyle = '#e7edee'; ctx.font = '500 22px system-ui'; ctx.fillText(['Recorrer menos kilómetros', 'Comparar el tiempo de cálculo', 'Óptimo demostrado o solución heurística'][i], 54, 195 + i * 89); });
     }
     ctx.restore();
