@@ -72,7 +72,7 @@ int main() {
         check(csv_cell("a,\"b\"\nc") == "\"a,\"\"b\"\"\nc\"","CSV escaping");
         check(csv_cell(nullptr).empty(),"Missing CSV field is not empty");
         for (const auto& args : std::vector<std::vector<std::string>>{{"--sizes","0"},{"--seeds","-1"},{"--timeout-ms","nan"},{"--profile","bad"},{"--execution-profile","web","--sizes","201"},{"--algorithms","held_karp,held_karp"},{"--batch-size","0"},{"--warmup","-1"},{"--bogus","1"}}) rejects([&]{parse_config(args);});
-        for(const auto* retired:{"brute_force","nearest_neighbor","two_opt"}) rejects([&]{parse_config({"--algorithms",retired});});
+        for(const auto* retired:{"held_karp","brute_force","nearest_neighbor"}) rejects([&]{parse_config({"--algorithms",retired});});
         auto standard = parse_config({"--profile","standard"}); check(standard.repetitions >= 10 && standard.seeds.size() >= 5,"Standard scientific sample sizes");
         auto config = parse_config({"--sizes","5","--distributions","adversarial","--seeds","42","--repetitions","2","--warmup","0","--batch-size","2"});
         config.output = std::filesystem::temp_directory_path()/"traveler-benchmark-tests";
@@ -81,7 +81,7 @@ int main() {
         check(read(dir/"instances.json").size() == 1,"Instance array export");
         for (const auto& row : package["results"]) {
             check(row["is_valid"] == true && row["internal_executions"] == 2,"Grouped sample validity");
-            check(!row["optimality_gap_percent"].is_null(),"Late exact reference not propagated");
+            check(row["optimality_gap_percent"].is_null() && row["is_optimal"] == false,"Heuristic fabricated exact reference");
             if (row["algorithm"] != "held_karp") check(row["states_evaluated"].is_null(),"Invented non-applicable metric");
         }
         for (const auto& row : package["summary"]) {
@@ -92,7 +92,7 @@ int main() {
         }
         { Exporter inconsistent(config.output);
             inconsistent.instance(read(dir/"instances.json")[0]);
-            Json first = package["results"][0]; first["algorithm"] = "held_karp";
+            Json first = package["results"][0]; first["algorithm"] = "held_karp"; first["is_optimal"] = true;
             inconsistent.sample(first);
             Json second = first; second["algorithm"] = "held_karp"; second["total_distance"] = first["total_distance"].get<double>()+1;
             inconsistent.sample(second); inconsistent.finalize(Json::object(),Json::object());
@@ -117,6 +117,7 @@ int main() {
             check(static_cast<bool>(std::getline(journal,line)) && Json::parse(line)["status"] == "skipped","Incremental journal not flushed");
         }
         check(isolated_peak_memory(equal,"kenny_recursive",limits).value_or(0) > 0,"Linux isolated RSS unavailable");
+
         std::cout << checks << " benchmark/numeric checks passed\n"; return 0;
     } catch (const std::exception& e) { std::cerr << "FAILED: " << e.what() << '\n'; return 1; }
 }

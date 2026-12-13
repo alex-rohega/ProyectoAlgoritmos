@@ -1,3 +1,5 @@
+> Actualización: la pareja activa es **2-opt y Kenny Recursive**, ambos heurísticos. Las referencias a Held-Karp de este documento corresponden a la versión anterior. Consulta la [especificación vigente](traveler-two-heuristics.md).
+
 # Traveler: arquitectura
 
 El TSP de optimización es NP-hard; su versión de decisión es NP-completa. El proyecto conserva C++17, CMake, el servidor HTTP POSIX y React/TypeScript/Vite. No se agregan algoritmos de resolución, bases de datos ni servicios externos.

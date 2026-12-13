@@ -1,3 +1,5 @@
+> Actualización: la pareja activa es **2-opt y Kenny Recursive**, ambos heurísticos. Las referencias a Held-Karp de este documento corresponden a la versión anterior. Consulta la [especificación vigente](traveler-two-heuristics.md).
+
 # API Traveler
 
 Todas las rutas usan el servidor C++ existente en `http://localhost:8080`. Vite reenvía `/api`. JSON UTF-8; distancias en unidades genéricas y tiempos en milisegundos decimales reales.

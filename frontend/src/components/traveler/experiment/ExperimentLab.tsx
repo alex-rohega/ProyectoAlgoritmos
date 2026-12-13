@@ -170,7 +170,7 @@ export function ExperimentLab() {
         <>
           {data.rows.some((row) => !isCurrentAlgorithm(row.algorithm)) && (
             <p className="tsp-muted" role="status">
-              Experimento histórico. Por defecto se muestran Held-Karp y Kenny Recursive;
+              Experimento histórico. Por defecto se muestran 2-opt y Kenny Recursive;
               los datos originales se conservan completos.{" "}
               <label>
                 <input

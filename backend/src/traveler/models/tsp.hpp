@@ -27,6 +27,8 @@ struct Limits {
     }
 };
 struct Metrics {
+    std::uint64_t passes = 0, swapsEvaluated = 0, swapsAccepted = 0;
+    std::optional<double> initialDistance;
     std::uint64_t statesEvaluated = 0, candidateEvaluations = 0;
     std::uint64_t transitionsEvaluated = 0;
     std::size_t subsets = 0, dpBytes = 0, predecessorBytes = 0;

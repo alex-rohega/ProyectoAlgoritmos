@@ -1,0 +1,23 @@
+{
+  "executions": 3570,
+  "states": {
+    "completed": 3030,
+    "skipped": 540
+  },
+  "valid_routes": 3030,
+  "checks": 32127,
+  "errors": [],
+  "oracle_small_instances": 42,
+  "production_algorithms": [
+    "held_karp",
+    "kenny_recursive"
+  ],
+  "suite_counts": {
+    "suite-A": 1080,
+    "suite-A-complemento-5": 240,
+    "suite-A-complemento-igual": 360,
+    "suite-B": 90,
+    "suite-C": 1260,
+    "suite-D": 540
+  }
+}

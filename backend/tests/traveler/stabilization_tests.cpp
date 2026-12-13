@@ -72,18 +72,19 @@ void unit_tests() {
     const auto partial = solve(timedInstance,"held_karp",timedLimits);
     check(partial.status == "timeout" && partial.termination == "time_limit" && !partial.isOptimal && partial.started,"Interrupted exact search claimed completion");
     check(!partial.isValid && partial.route.empty(),"Interrupted DP invented a complete route");
-    Json request = {{"algorithm","held_karp"},{"inputMode","matrix"},{"startCityId",in.startCityId},{"distances",in.distances},{"cities",Json::array()}};
+    const auto apiEstimate = estimate_resources(5,"two_opt");
+    Json request = {{"algorithm","two_opt"},{"inputMode","matrix"},{"startCityId",in.startCityId},{"distances",in.distances},{"cities",Json::array()}};
     for (const auto& c : in.cities) request["cities"].push_back({{"id",c.id}});
-    request["limits"] = {{"totalMemoryBudgetBytes",e.totalBytes-1}};
+    request["limits"] = {{"totalMemoryBudgetBytes",apiEstimate.totalBytes-1}};
     auto apiSkip = process_request("solve",request);
     check(apiSkip["status"] == "skipped" && apiSkip["termination"] == "not_started" && apiSkip["executionTimeMs"].is_null(),"REST fabricated skipped resolution time");
-    request["limits"] = {{"totalMemoryBudgetBytes",e.totalBytes}};
+    request["limits"] = {{"totalMemoryBudgetBytes",apiEstimate.totalBytes}};
     check(process_request("solve",request)["isValid"] == true,"REST exact budget boundary");
     request["limits"] = {{"totalMemoryBudgetBytes",512*1024*1024}}; rejects([&]{process_request("solve",request);});
-    request.erase("limits"); request["algorithms"] = {"held_karp","kenny_recursive"};
+    request.erase("limits"); request["algorithms"] = {"two_opt","kenny_recursive"};
     const auto comparison = process_request("compare",request);
     for (const auto& row : comparison["results"])
-        check(row["errorPercent"] == 0 && row["errorPercentStatus"] == "equivalent","REST and numerical gap policy diverged");
+        check(row["errorPercent"].is_null() && row["errorPercentStatus"] == "unknown_optimum","REST and numerical gap policy diverged");
     auto config = parse_config({"--total-memory-mib","1","--sizes","5","--repetitions","1","--warmup","0"});
     check(config.limits.totalMemoryBudgetBytes == 1024*1024,"CLI combined budget parsing");
     rejects([]{parse_config({"--execution-profile","web","--total-memory-mib","65"});});

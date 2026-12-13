@@ -1,6 +1,7 @@
 import { Algorithm, Comparison, Result } from "../../types/traveler";
 import { formatNumber } from "./formatNumber";
 import { ComparisonCharts } from "./ComparisonCharts";
+import { bestFoundDistance, comparisonValue, type ComparisonMetric } from "./comparisonMetrics";
 import { lazy, Suspense, useState } from "react";
 import "./algorithm-source.css";
 const AlgorithmSourceModal = lazy(() => import("./AlgorithmSourceModal"));
@@ -9,11 +10,13 @@ export function ComparisonTable({
   algorithms,
   onSelect,
   unit = "u.",
+  highlightedMetric,
 }: {
   comparison: Comparison;
   algorithms: Algorithm[];
   onSelect: (r: Result) => void;
   unit?: string;
+  highlightedMetric?: ComparisonMetric;
 }) {
   const [sourceAlgorithm, setSourceAlgorithm] = useState<Algorithm | null>(
     null,
@@ -34,14 +37,15 @@ export function ComparisonTable({
         distancia encontrada: {name(comparison.bestAlgorithm)}
       </p>
       <p>
-        Óptimo conocido:{" "}
-        {comparison.optimalDistance?.toLocaleString() ?? "No disponible"}
+        Mejor distancia encontrada:{" "}
+        {formatNumber(bestFoundDistance(comparison))} {unit}. Es una referencia de esta comparación, no un óptimo demostrado.
       </p>
       <ComparisonCharts
         comparison={comparison}
         algorithms={algorithms}
         unit={unit}
         onSelect={onSelect}
+        highlightedMetric={highlightedMetric}
       />
       <details className="flight-comparison-table" open>
         <summary>Resultados numéricos y estados</summary>
@@ -53,7 +57,7 @@ export function ComparisonTable({
                   "Algoritmo",
                   `Distancia (${unit})`,
                   "Tiempo (ms)",
-                  "Error al óptimo",
+                  "Diferencia vs. mejor ruta (%)",
                   "Estado",
                 ].map((h) => (
                   <th key={h}>{h}</th>
@@ -127,9 +131,9 @@ export function ComparisonTable({
                       : formatNumber(r.executionTimeMs)}
                   </td>
                   <td>
-                    {r.errorPercent == null
+                    {comparisonValue(r, "gap", comparison) == null
                       ? "—"
-                      : `${r.errorPercent.toFixed(3)} %`}
+                      : `${formatNumber(comparisonValue(r, "gap", comparison))} %`}
                   </td>
                   <td title={r.reason}>
                     {r.status}

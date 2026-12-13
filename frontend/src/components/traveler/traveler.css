@@ -728,7 +728,7 @@
   background: #02070dcc;
   backdrop-filter: blur(4px);
 }
-.traveler-lab .flight-modal > header {
+.traveler-lab :is(.flight-modal, .flight-modal-panel) > header {
   display: flex;
   align-items: center;
   justify-content: space-between;

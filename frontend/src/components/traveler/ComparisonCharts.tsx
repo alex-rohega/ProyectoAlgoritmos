@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./comparison-charts.css";
 import type {
   Algorithm,
@@ -6,11 +6,16 @@ import type {
   Comparison,
   Result,
 } from "../../types/traveler";
-import { comparisonBarFraction, comparisonValue } from "./comparisonMetrics";
+import {
+  comparisonBarFraction,
+  comparisonMemoryScale,
+  comparisonValue,
+  bestFoundDistance,
+} from "./comparisonMetrics";
 import type { ComparisonMetric } from "./comparisonMetrics";
 import { formatNumber } from "./formatNumber";
 const colors: Record<AlgorithmId, string> = {
-  held_karp: "#facc15",
+  two_opt: "#facc15",
   kenny_recursive: '#fb923c',
 };
 function Bars({
@@ -20,6 +25,7 @@ function Bars({
   rows,
   onSelect,
   log = false,
+  highlighted,
 }: {
   title: string;
   note: string;
@@ -32,6 +38,7 @@ function Bars({
   }[];
   onSelect: (r: Result) => void;
   log?: boolean;
+  highlighted: boolean;
 }) {
   const values = rows.flatMap((row) =>
       row.value !== null && (!log || row.value > 0) ? [row.value] : [],
@@ -41,7 +48,11 @@ function Bars({
   const logMin = values.length ? Math.floor(Math.log10(minimum)) - 1 : 0,
     logMax = values.length ? Math.ceil(Math.log10(maximum)) : 1;
   return (
-    <section className="flight-comparison-chart" aria-label={title}>
+    <section
+      className={`flight-comparison-chart${highlighted ? " is-highlighted" : ""}`}
+      aria-label={title}
+      aria-current={highlighted ? "step" : undefined}
+    >
       <header>
         <h3>{title}</h3>
         <span>{unit}</span>
@@ -128,13 +139,28 @@ export function ComparisonCharts({
   algorithms,
   unit,
   onSelect,
+  highlightedMetric,
 }: {
   comparison: Comparison;
   algorithms: Algorithm[];
   unit: string;
   onSelect: (result: Result) => void;
+  highlightedMetric?: ComparisonMetric;
 }) {
   const [log, setLog] = useState(false);
+  const grid = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!highlightedMetric) return;
+    const frame = requestAnimationFrame(() => {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      grid.current?.querySelector(".is-highlighted")?.scrollIntoView({
+        block: "nearest",
+        inline: "nearest",
+        behavior: reduceMotion ? "instant" : "smooth",
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [highlightedMetric]);
   const rows = (metric: ComparisonMetric) =>
     comparison.results.map((result) => ({
       result,
@@ -150,18 +176,12 @@ export function ComparisonCharts({
               ? "No inició la ejecución."
               : "Sin tiempo de finalización válido."
           : metric === "gap"
-            ? comparison.experimentalInconsistency
-              ? "Referencia inconsistente; error retirado."
-              : result.errorPercentReason ||
-                "Sin referencia óptima o porcentaje definido."
+            ? bestFoundDistance(comparison) === 0 && result.isValid && (result.totalDistance ?? 0) > 0
+              ? "La mejor distancia es cero: el porcentaje no está definido."
+              : "Se necesita un recorrido válido y una mejor distancia de referencia."
             : "Dato no disponible.",
     }));
-  const memory = rows("memory"),
-    divisor = memory.some(
-      (row) => row.value !== null && row.value >= 1024 * 1024,
-    )
-      ? 1024 * 1024
-      : 1024;
+  const { divisor, unit: memoryUnit } = comparisonMemoryScale(comparison);
   return (
     <div className="flight-comparison-visuals">
       <div className="flight-comparison-chart-heading">
@@ -178,8 +198,9 @@ export function ComparisonCharts({
           Tiempo en escala logarítmica
         </label>
       </div>
-      <div className="flight-comparison-grid">
+      <div className="flight-comparison-grid" ref={grid}>
         <Bars
+          highlighted={highlightedMetric === "time"}
           title="Tiempo de cálculo"
           unit="ms"
           note="Menor es mejor · solo ejecuciones completas y válidas."
@@ -188,6 +209,7 @@ export function ComparisonCharts({
           onSelect={onSelect}
         />
         <Bars
+          highlighted={highlightedMetric === "distance"}
           title="Distancia del recorrido"
           unit={unit}
           note={
@@ -199,17 +221,19 @@ export function ComparisonCharts({
           onSelect={onSelect}
         />
         <Bars
-          title="Error respecto al óptimo"
+          highlighted={highlightedMetric === "gap"}
+          title="Diferencia respecto a la mejor ruta"
           unit="%"
-          note="Cero significa equivalencia con el óptimo conocido, sin certificar una heurística."
+          note="0 % identifica la mejor distancia encontrada en esta comparación; no garantiza el óptimo global."
           rows={rows("gap")}
           onSelect={onSelect}
         />
         <Bars
+          highlighted={highlightedMetric === "memory"}
           title="Memoria total estimada"
-          unit={divisor === 1024 ? "KiB" : "MiB"}
+          unit={memoryUnit}
           note="Matriz + auxiliar; incluye estimaciones previas de algoritmos omitidos. No es RSS."
-          rows={memory.map((row) => ({
+          rows={rows("memory").map((row) => ({
             ...row,
             value: row.value === null ? null : row.value / divisor,
           }))}

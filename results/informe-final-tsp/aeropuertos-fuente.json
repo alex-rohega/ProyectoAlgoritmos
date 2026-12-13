@@ -1,0 +1,61 @@
+{
+  "airports": [
+    {
+      "iata": "SAP",
+      "country": "HN",
+      "city": "San Pedro Sula",
+      "longitude": -87.923599,
+      "latitude": 15.4526,
+      "name": "Ramón Villeda Morales International Airport",
+      "id": 4661
+    },
+    {
+      "iata": "GUA",
+      "country": "GT",
+      "city": "Guatemala City",
+      "longitude": -90.527515,
+      "latitude": 14.582896,
+      "name": "La Aurora International Airport",
+      "id": 4644
+    },
+    {
+      "iata": "MIA",
+      "country": "US",
+      "city": "Miami",
+      "longitude": -80.289751,
+      "latitude": 25.796011,
+      "name": "Miami International Airport",
+      "id": 3685
+    },
+    {
+      "iata": "JFK",
+      "country": "US",
+      "city": "New York",
+      "longitude": -73.779317,
+      "latitude": 40.639447,
+      "name": "John F. Kennedy International Airport",
+      "id": 3622
+    },
+    {
+      "iata": "MAD",
+      "country": "ES",
+      "city": "Madrid",
+      "longitude": -3.572249,
+      "latitude": 40.493407,
+      "name": "Adolfo Suárez Madrid–Barajas Airport",
+      "id": 4019
+    },
+    {
+      "iata": "LHR",
+      "country": "GB",
+      "city": "London",
+      "longitude": -0.459909,
+      "latitude": 51.470748,
+      "name": "London Heathrow Airport",
+      "id": 2434
+    }
+  ],
+  "radius_km": 6371.0088,
+  "source": "frontend/src/assets/traveler/airports.json",
+  "method": "Haversine según frontend/src/components/traveler/geography.ts; gran círculo esférico, no trayectos operativos ni horarios."
+}

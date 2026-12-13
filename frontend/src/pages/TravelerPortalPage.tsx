@@ -35,7 +35,8 @@ import { CityCanvas } from "../components/traveler/CityCanvas";
 import { DistanceMatrix } from "../components/traveler/DistanceMatrix";
 import { ResultPanel } from "../components/traveler/ResultPanel";
 import { TechnicalDetails } from "../components/traveler/TechnicalDetails";
-import { ComparisonTable } from "../components/traveler/ComparisonTable";
+import { ComparisonLab } from "../components/traveler/ComparisonLab";
+import { preloadComparisonLab } from "../components/traveler/ComparisonLabAmbience";
 import { ExperimentLab } from "../components/traveler/experiment/ExperimentLab";
 import { FlightModal } from "../components/traveler/FlightModal";
 import { FlightItinerary } from "../components/traveler/FlightItinerary";
@@ -68,7 +69,7 @@ export const TravelerPortalPage = ({ onReplayIntro }: { onReplayIntro?: () => vo
     [busy, setBusy] = useState(""),
     [error, setError] = useState("");
   const [algorithms, setAlgorithms] = useState<Algorithm[]>([]),
-    [algorithm, setAlgorithm] = useState<AlgorithmId>("held_karp"),
+    [algorithm, setAlgorithm] = useState<AlgorithmId>("two_opt"),
     [compared, setCompared] = useState<AlgorithmId[]>(allAlgorithms);
   const [generation, setGeneration] = useState<Generation>(defaultGeneration),
     [limits, setLimits] = useState<Limits>(defaultLimits),
@@ -306,6 +307,7 @@ export const TravelerPortalPage = ({ onReplayIntro }: { onReplayIntro?: () => vo
             : ("matrix" as const),
       };
       if (compare) {
+        preloadComparisonLab();
         const data = await travelerApi.compare(instance, compared, limits);
         if (!guard.current.current(token)) return;
         setComparison(data);
@@ -341,7 +343,7 @@ export const TravelerPortalPage = ({ onReplayIntro }: { onReplayIntro?: () => vo
     invalidate();
     setGeneration(defaultGeneration);
     setLimits(defaultLimits);
-    setAlgorithm("held_karp");
+    setAlgorithm("two_opt");
     setCompared(allAlgorithms);
     setMode("airports");
     setCities(airportCities(initial));
@@ -465,11 +467,11 @@ export const TravelerPortalPage = ({ onReplayIntro }: { onReplayIntro?: () => vo
                     algorithms.map((a) => (
                       <option key={a.id} value={a.id}>
                         {a.name} —{" "}
-                        {a.author === 'project' ? 'Algoritmo propio · Recursividad · Heurístico' : 'Referencia · Programación dinámica · Exacto'}
+                        {a.author === 'project' ? 'Algoritmo propio · Recursividad · Heurístico' : 'Referencia · Búsqueda local · Heurístico'}
                       </option>
                     ))
                   ) : (
-                    <option value="held_karp">Held-Karp — Exacto</option>
+                    <option value="two_opt">2-opt — Heurístico</option>
                   )}
                 </select>
                 {chosen &&
@@ -634,18 +636,29 @@ export const TravelerPortalPage = ({ onReplayIntro }: { onReplayIntro?: () => vo
       <div hidden={tab !== "experimental"}>
         <ExperimentLab />
       </div>
-      {modal && (
+      {modal === "comparison" && comparison && (
+        <ComparisonLab
+          comparison={comparison}
+          algorithms={algorithms}
+          unit={unit}
+          onClose={() => setModal(null)}
+          onSelect={(selected) => {
+            setResult(selected);
+            setHighlight(null);
+            setModal(null);
+          }}
+        />
+      )}
+      {modal && modal !== "comparison" && (
         <FlightModal
           title={
             modal === "advanced"
               ? "Configuración avanzada"
               : modal === "algorithm"
                 ? "Ficha del algoritmo"
-                : modal === "comparison"
-                  ? "Tablero de salidas"
-                  : "Detalles técnicos"
+                : "Detalles técnicos"
           }
-          wide={modal === "advanced" || modal === "comparison"}
+          wide={modal === "advanced"}
           onClose={() => setModal(null)}
         >
           {modal === "algorithm" && chosen && (
@@ -669,18 +682,6 @@ export const TravelerPortalPage = ({ onReplayIntro }: { onReplayIntro?: () => vo
           )}
           {modal === "technical" && result && (
             <TechnicalDetails result={result} algorithm={resultAlgorithm} />
-          )}
-          {modal === "comparison" && comparison && (
-            <ComparisonTable
-              comparison={comparison}
-              algorithms={algorithms}
-              unit={unit}
-              onSelect={(r) => {
-                setResult(r);
-                setHighlight(null);
-                setModal(null);
-              }}
-            />
           )}
           {modal === "advanced" && (
             <fieldset disabled={!!busy} className="flight-advanced">

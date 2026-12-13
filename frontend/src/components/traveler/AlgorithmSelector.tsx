@@ -23,13 +23,13 @@ export function AlgorithmSelector({
           onChange={(e) => onSelect(e.target.value as AlgorithmId)}
         >
           {algorithms.length === 0 && (
-            <option value="held_karp">
-              Held-Karp · esperando catálogo C++
+            <option value="two_opt">
+              2-opt · esperando catálogo C++
             </option>
           )}
           {algorithms.map((a) => (
             <option key={a.id} value={a.id}>
-              {a.name} · {a.author === "project" ? "Algoritmo propio · Recursividad · Heurístico" : "Referencia · Programación dinámica · Exacto"} · máx. {a.maxCities}
+              {a.name} · {a.author === "project" ? "Algoritmo propio · Recursividad · Heurístico" : "Referencia · Búsqueda local · Heurístico"} · máx. {a.maxCities}
             </option>
           ))}
         </select>

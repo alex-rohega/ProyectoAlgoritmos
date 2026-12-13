@@ -1,3 +1,5 @@
+> Actualización: la pareja activa es **2-opt y Kenny Recursive**, ambos heurísticos. Las referencias a Held-Karp de este documento corresponden a la versión anterior. Consulta la [especificación vigente](traveler-two-heuristics.md).
+
 # Laboratorio experimental C++
 
 `traveler_benchmark` enlaza `traveler_core` directamente. No necesita servidor, frontend, navegador, Internet ni base de datos. Solo ejecuta Held-Karp y Kenny Recursive; Held-Karp sigue siendo el predeterminado y la referencia exacta. El código de configuración, escenarios, medición, memoria, estadísticas y exportación está en `backend/src/traveler/benchmark` y no se enlaza al servidor.

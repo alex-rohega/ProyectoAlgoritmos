@@ -1,0 +1,283 @@
+.comparison-flyby {
+  --flyby-impact-x: 92vw;
+  --flyby-floor: 91dvh;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.comparison-flyby-lane {
+  --flyby-top: -9px;
+  --flyby-size: clamp(96px, 10vw, 172px);
+  --flyby-base-duration: 1220ms;
+  --flyby-duration: calc(var(--flyby-base-duration) / .9);
+  --flyby-delay: 0ms;
+  --flyby-glow: #67e5ff;
+  --flyby-vapor: #bbddf1;
+  position: absolute;
+  inset: var(--flyby-top) 0 auto;
+  height: calc(var(--flyby-size) * 2 / 3);
+}
+
+.comparison-flyby-lane.amber {
+  --flyby-top: clamp(6px, 1.4dvh, 14px);
+  --flyby-base-duration: 1100ms;
+  --flyby-delay: 240ms;
+  --flyby-glow: #ffc46b;
+  --flyby-vapor: #f3ddc2;
+}
+
+.comparison-flyby-lane.police {
+  --flyby-top: 0px;
+  --flyby-base-duration: 1020ms;
+  --flyby-delay: 1500ms;
+  --flyby-glow: #b0c9ff;
+  --flyby-vapor: #c4cde6;
+}
+
+.comparison-flyby-aircraft {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: var(--flyby-size);
+  height: 100%;
+  background-position: left center;
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 4px var(--flyby-glow));
+  animation: comparison-aircraft-pass var(--flyby-duration) linear var(--flyby-delay) both;
+}
+
+.comparison-flyby-lane.amber .comparison-flyby-aircraft {
+  background-position: right center;
+}
+
+.comparison-flyby-lane.police .comparison-flyby-aircraft {
+  background-size: contain;
+  background-position: center;
+}
+
+.comparison-flyby-lane.police .comparison-flyby-aircraft::after {
+  position: absolute;
+  top: 22%;
+  left: 30%;
+  width: 21%;
+  height: 20%;
+  background:
+    radial-gradient(ellipse at 30% 50%, #2acaffba, transparent 53%),
+    radial-gradient(ellipse at 70% 50%, #ff5858ba, transparent 53%);
+  animation: comparison-police-beacon 1s ease-in-out var(--flyby-delay) both;
+  content: "";
+}
+
+.comparison-flyby-aircraft::before {
+  position: absolute;
+  top: 53%;
+  right: 94%;
+  width: 55%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--flyby-glow));
+  box-shadow: -12px -6px 5px var(--flyby-glow);
+  opacity: .75;
+  content: "";
+}
+
+.comparison-flyby-cloud {
+  position: absolute;
+  top: 54%;
+  width: calc(var(--flyby-size) * .44);
+  height: calc(var(--flyby-size) * .21);
+  background:
+    radial-gradient(ellipse at 22% 63%, var(--flyby-vapor) 0 17%, transparent 53%),
+    radial-gradient(ellipse at 48% 47%, #eaf6ff 0 21%, transparent 61%),
+    radial-gradient(ellipse at 75% 61%, var(--flyby-vapor) 0 16%, transparent 50%);
+  filter: blur(2px);
+  animation: comparison-aircraft-cloud 780ms ease-out both;
+}
+
+.comparison-flyby-cloud:nth-child(3n) {
+  top: 48%;
+  width: calc(var(--flyby-size) * .33);
+}
+
+.comparison-flyby-cloud:nth-child(3n + 2) {
+  top: 58%;
+  height: calc(var(--flyby-size) * .16);
+}
+
+.comparison-flyby-lane.police .comparison-flyby-cloud {
+  animation-duration: 440ms;
+}
+
+.comparison-flyby-lane.is-crashing,
+.comparison-flyby-lane.is-landing {
+  z-index: 3;
+  --flyby-ground-y: calc(var(--flyby-floor) - var(--flyby-top) - 50%);
+  --flyby-action-end: calc(var(--flyby-delay) + var(--flyby-duration));
+}
+
+.comparison-flyby-lane.is-crashing {
+  --flyby-base-duration: 1550ms;
+}
+
+.comparison-flyby-lane.is-crashing .comparison-flyby-aircraft {
+  animation-name: comparison-aircraft-crash;
+}
+
+.comparison-flyby-lane.is-landing {
+  --flyby-delay: 1850ms;
+  --flyby-base-duration: 1550ms;
+  --flyby-parked-x: calc(var(--flyby-impact-x) - max(6vw, 42px) - 50%);
+}
+
+.comparison-flyby-lane.is-landing .comparison-flyby-aircraft {
+  animation:
+    comparison-police-land var(--flyby-duration) linear var(--flyby-delay) both,
+    comparison-police-takeoff calc(990ms / .9) ease-in 4800ms forwards;
+}
+
+.comparison-flyby-lane.is-landing .comparison-flyby-aircraft::before {
+  display: none;
+}
+
+.comparison-flyby-lane.is-returning {
+  --flyby-delay: 3420ms;
+}
+
+.comparison-flyby-lane.amber.is-returning {
+  --flyby-delay: 3660ms;
+}
+
+.comparison-flyby-lane.is-returning .comparison-flyby-aircraft {
+  animation-name: comparison-aircraft-return;
+}
+
+.comparison-flyby-lane.is-returning .comparison-flyby-cloud {
+  scale: -1 1;
+}
+
+.comparison-flyby-failure-smoke {
+  position: absolute;
+  width: clamp(24px, 4vw, 64px);
+  aspect-ratio: 1.7;
+  background:
+    radial-gradient(ellipse at 31% 65%, #141723 17%, transparent 53%),
+    radial-gradient(ellipse at 57% 51%, #4a3540 12%, transparent 59%);
+  filter: blur(2px);
+  animation: comparison-aircraft-cloud 850ms ease-out both;
+}
+
+.comparison-flyby-impact {
+  position: absolute;
+  top: calc(var(--flyby-floor) - var(--flyby-top));
+  left: var(--flyby-impact-x);
+  width: clamp(56px, 9vw, 132px);
+  aspect-ratio: 1.12;
+  translate: -50% -67%;
+}
+
+.comparison-flyby-impact::before,
+.comparison-flyby-impact::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.comparison-flyby-impact::before {
+  background:
+    radial-gradient(ellipse at 52% 61%, #fff6b2 3%, #ffbb49 17%, #ef522d 36%, transparent 62%),
+    radial-gradient(ellipse at 27% 55%, #ffc153 7%, #f65432 22%, transparent 43%),
+    radial-gradient(ellipse at 71% 41%, #ffad3d 7%, #e84d2c 24%, transparent 44%);
+  animation: comparison-aircraft-fireball 900ms ease-out var(--flyby-action-end) both;
+}
+
+.comparison-flyby-impact::after {
+  background:
+    radial-gradient(ellipse at 40% 54%, #34313e 11%, transparent 48%),
+    radial-gradient(ellipse at 65% 66%, #26242c 12%, transparent 49%);
+  animation: comparison-aircraft-impact-smoke 1200ms ease-out
+    calc(var(--flyby-action-end) + 170ms) both;
+}
+
+@keyframes comparison-aircraft-pass {
+  from { transform: translate3d(calc(-100% - 12px), 4px, 0) rotate(-2deg); }
+  to { transform: translate3d(calc(100vw + 12px), -3px, 0) rotate(1deg); }
+}
+
+@keyframes comparison-aircraft-crash {
+  0% { transform: translate3d(calc(-100% - 12px), 4px, 0) rotate(-2deg); }
+  40% { transform: translate3d(calc(var(--flyby-impact-x) * .67 - 50%), 0, 0) rotate(-6deg); }
+  48% { transform: translate3d(calc(var(--flyby-impact-x) * .72 - 50%), 4dvh, 0) rotate(14deg); }
+  56% { transform: translate3d(calc(var(--flyby-impact-x) * .76 - 50%), 12dvh, 0) rotate(25deg); }
+  82% { transform: translate3d(calc(var(--flyby-impact-x) * .90 - 50%), 57dvh, 0) rotate(52deg) scale(.84); }
+  98% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--flyby-impact-x) - 50%), var(--flyby-ground-y), 0)
+      rotate(43deg) scale(.69);
+  }
+}
+
+@keyframes comparison-police-land {
+  0% { transform: translate3d(calc(-100% - 12px), 4px, 0); }
+  56% { transform: translate3d(calc(var(--flyby-impact-x) * .71 - 50%), 1dvh, 0) rotate(2deg); }
+  83% { transform: translate3d(calc(var(--flyby-impact-x) - 8vw - 50%), 69dvh, 0) rotate(19deg) scale(.72); }
+  100% {
+    transform: translate3d(var(--flyby-parked-x), var(--flyby-ground-y), 0)
+      rotate(-3deg) scale(.6);
+  }
+}
+
+@keyframes comparison-police-takeoff {
+  0% {
+    transform: translate3d(var(--flyby-parked-x), var(--flyby-ground-y), 0)
+      rotate(-3deg) scale(.6);
+  }
+  30% {
+    transform: translate3d(calc(var(--flyby-parked-x) + 6vw), var(--flyby-ground-y), 0)
+      rotate(-6deg) scale(.6);
+  }
+  65% {
+    transform: translate3d(calc(var(--flyby-parked-x) + 26vw), 55dvh, 0)
+      rotate(-24deg) scale(.78);
+  }
+  100% {
+    transform: translate3d(max(calc(var(--flyby-parked-x) + 55vw), 105vw), 14dvh, 0)
+      rotate(-21deg) scale(.86);
+  }
+}
+
+@keyframes comparison-aircraft-return {
+  from { transform: translate3d(calc(100vw + 12px), 4px, 0) scaleX(-1); }
+  to { transform: translate3d(calc(-100% - 12px), -3px, 0) scaleX(-1); }
+}
+
+@keyframes comparison-aircraft-fireball {
+  0% { opacity: 0; transform: scale(.24); }
+  17% { opacity: 1; transform: scale(1.04); }
+  47% { opacity: .8; transform: scale(1.24); }
+  100% { opacity: 0; transform: translateY(-19%) scale(1.55); }
+}
+
+@keyframes comparison-aircraft-impact-smoke {
+  0% { opacity: 0; transform: scale(.46); }
+  30% { opacity: .9; }
+  100% { opacity: 0; transform: translate(-12%, -74%) scale(1.44); }
+}
+
+@keyframes comparison-aircraft-cloud {
+  0% { opacity: 0; transform: translate(-48%, -50%) scale(.4); }
+  22% { opacity: .76; }
+  100% { opacity: 0; transform: translate(-94%, -76%) scale(1.7); }
+}
+
+@keyframes comparison-police-beacon {
+  0%, 100% { opacity: .3; }
+  45% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comparison-flyby {
+    display: none;
+  }
+}

@@ -30,7 +30,7 @@ export interface ExperimentData {
 }
 const algorithms = ["held_karp", "brute_force", "nearest_neighbor", "two_opt", "kenny_recursive"];
 // Retired identifiers remain valid only for reading historical files.
-export function isCurrentAlgorithm(id:string){return id==="held_karp"||id==="kenny_recursive";}
+export function isCurrentAlgorithm(id:string){return id==="two_opt"||id==="kenny_recursive";}
 export function currentExperimentRows(rows:ExperimentRow[],includeHistorical=false){
   return includeHistorical?rows:rows.filter(row=>isCurrentAlgorithm(row.algorithm));
 }

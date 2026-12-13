@@ -72,8 +72,10 @@ Open `http://localhost:8080/home`.
 
 ## Traveler Lab (TSP)
 
-`/traveler` supports exactly Held-Karp (default, exact dynamic programming, up to 18 cities)
-and Kenny Recursive (our recursive nearest-unvisited-city heuristic, up to 200). Both algorithms run
+Current algorithm specification: [Two TSP heuristics](docs/traveler-two-heuristics.md).
+
+`/traveler` compares two heuristics: 2-opt (default; nearest-neighbor construction followed by local edge exchanges)
+and Kenny Recursive (our recursive nearest-unvisited-city heuristic), both up to 200 cities. Neither guarantees a global optimum. Both algorithms run
 in C++ with real timings, cooperative budgets and independent route validation.
 Generate reproducible uniform/circular/clustered cities, click to add coordinates,
 edit city IDs/names/origin, or enter a symmetric distance matrix. Compare selected
