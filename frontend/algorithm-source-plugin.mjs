@@ -6,7 +6,7 @@ const root = resolve(
   "../backend/src/traveler/algorithms",
 );
 export const sourceFiles = Object.freeze({
-  held_karp: ["held_karp.cpp", "held_karp.hpp", "common.hpp"],
+  two_opt: ["two_opt.cpp", "two_opt.hpp", "common.hpp"],
   kenny_recursive: ["kenny_recursive.cpp", "kenny_recursive.hpp", "common.hpp"],
 });
 export async function readAlgorithmSources() {

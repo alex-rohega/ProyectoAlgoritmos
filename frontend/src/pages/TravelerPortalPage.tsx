@@ -69,7 +69,7 @@ export const TravelerPortalPage = ({ onReplayIntro }: { onReplayIntro?: () => vo
     [busy, setBusy] = useState(""),
     [error, setError] = useState("");
   const [algorithms, setAlgorithms] = useState<Algorithm[]>([]),
-    [algorithm, setAlgorithm] = useState<AlgorithmId>("held_karp"),
+    [algorithm, setAlgorithm] = useState<AlgorithmId>("two_opt"),
     [compared, setCompared] = useState<AlgorithmId[]>(allAlgorithms);
   const [generation, setGeneration] = useState<Generation>(defaultGeneration),
     [limits, setLimits] = useState<Limits>(defaultLimits),
@@ -343,7 +343,7 @@ export const TravelerPortalPage = ({ onReplayIntro }: { onReplayIntro?: () => vo
     invalidate();
     setGeneration(defaultGeneration);
     setLimits(defaultLimits);
-    setAlgorithm("held_karp");
+    setAlgorithm("two_opt");
     setCompared(allAlgorithms);
     setMode("airports");
     setCities(airportCities(initial));
@@ -467,11 +467,11 @@ export const TravelerPortalPage = ({ onReplayIntro }: { onReplayIntro?: () => vo
                     algorithms.map((a) => (
                       <option key={a.id} value={a.id}>
                         {a.name} —{" "}
-                        {a.author === 'project' ? 'Algoritmo propio · Recursividad · Heurístico' : 'Referencia · Programación dinámica · Exacto'}
+                        {a.author === 'project' ? 'Algoritmo propio · Recursividad · Heurístico' : 'Referencia · Búsqueda local · Heurístico'}
                       </option>
                     ))
                   ) : (
-                    <option value="held_karp">Held-Karp — Exacto</option>
+                    <option value="two_opt">2-opt — Heurístico</option>
                   )}
                 </select>
                 {chosen &&

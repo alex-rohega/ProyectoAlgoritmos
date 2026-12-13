@@ -8,7 +8,14 @@ export interface CharacterRenderParams {
   isMoving: boolean;
   timeSec: number;
   scale?: number;
+  look?: 'adult' | 'child';
+  startled?: boolean;
 }
+
+const JACKET = '#5d5661';
+const JACKET_SHADE = '#413a46';
+const LAPEL = '#26232b';
+const SHIRT = '#f4edec';
 
 function drawRoundedRect(
   ctx: CanvasRenderingContext2D,
@@ -32,11 +39,120 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
+function drawPlaid(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  radius: number
+) {
+  ctx.save();
+  drawRoundedRect(ctx, x, y, width, height, radius);
+  ctx.clip();
+  ctx.fillStyle = '#e3e5de';
+  ctx.fillRect(x, y, width, height);
+  ctx.fillStyle = '#7c8da4';
+  for (let stripe = x + 3; stripe < x + width; stripe += 7) {
+    ctx.fillRect(stripe, y, 1.5, height);
+  }
+  ctx.fillStyle = 'rgba(67, 83, 107, 0.64)';
+  for (let stripe = y + 4; stripe < y + height; stripe += 6) {
+    ctx.fillRect(x, stripe, width, 1.4);
+  }
+  ctx.restore();
+}
+
+function drawSleeve(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  angle: number,
+  skin: string,
+  isChild: boolean,
+  shaded = false
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.fillStyle = skin;
+  drawRoundedRect(ctx, -3.5, 7, 7, 20, 3.5);
+  ctx.fill();
+  if (isChild) {
+    drawPlaid(ctx, -4.5, 0, 9, 12, 3.5);
+  } else {
+    ctx.fillStyle = shaded ? JACKET_SHADE : JACKET;
+    drawRoundedRect(ctx, -4.5, 0, 9, 20, 4.5);
+    ctx.fill();
+    ctx.fillStyle = SHIRT;
+    drawRoundedRect(ctx, -3.6, 17, 7.2, 3.7, 1.5);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawJacket(ctx: CanvasRenderingContext2D, width: number) {
+  ctx.fillStyle = JACKET;
+  drawRoundedRect(ctx, -width / 2, -43, width, 26, 7);
+  ctx.fill();
+  ctx.fillStyle = JACKET_SHADE;
+  drawRoundedRect(ctx, -width / 2, -42, 4.5, 24, 3);
+  ctx.fill();
+}
+
+function drawFormalShirt(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = SHIRT;
+  ctx.beginPath();
+  ctx.moveTo(-8, -44);
+  ctx.lineTo(8, -44);
+  ctx.lineTo(0, -28);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = LAPEL;
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(side * 9, -43);
+    ctx.lineTo(side * 5, -43);
+    ctx.lineTo(0, -28);
+    ctx.lineTo(side * 7, -34);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.beginPath();
+  ctx.moveTo(-4.5, -42);
+  ctx.lineTo(0, -40.7);
+  ctx.lineTo(4.5, -42);
+  ctx.lineTo(4.5, -38.5);
+  ctx.lineTo(0, -39.3);
+  ctx.lineTo(-4.5, -38.5);
+  ctx.closePath();
+  ctx.fill();
+  for (const y of [-35, -26, -21]) {
+    ctx.beginPath();
+    ctx.arc(0, y, 0.9, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.strokeStyle = '#a2aa6e';
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.moveTo(9, -35);
+  ctx.lineTo(8, -30.5);
+  ctx.stroke();
+  ctx.fillStyle = '#fff0d7';
+  ctx.beginPath();
+  ctx.arc(9, -35.5, 2, 0, Math.PI * 2);
+  ctx.fill();
+}
+
 export function drawCharacter(
   ctx: CanvasRenderingContext2D,
   params: CharacterRenderParams
 ) {
-  const { x, y, direction, walkPhase, isMoving, timeSec, scale = 1 } = params;
+  const { x, y, direction, walkPhase, isMoving, timeSec, scale = 1, look = 'adult', startled = false } = params;
+  const isChild = look === 'child';
+  const lensRadius = isChild ? 2 : 3.5;
 
   const stride = isMoving ? Math.sin(walkPhase) : 0;
   const liftLeft = isMoving ? Math.max(0, Math.sin(walkPhase)) * 4.5 : 0;
@@ -47,7 +163,7 @@ export function drawCharacter(
 
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(scale, scale);
+  ctx.scale(scale * (isChild ? 0.81 : 1), scale * (isChild ? 0.76 : 1));
 
   // Soft ground contact shadow
   ctx.save();
@@ -58,42 +174,22 @@ export function drawCharacter(
   ctx.fill();
   ctx.restore();
 
-  const skin = '#f2c19b';
-  const skinShadow = '#dca177';
-  const hairDark = '#1c1917';
-  const hairHighlight = '#382f2b';
-  const shirtMain = '#3b7dd8';
-  const shirtDark = '#2960b0';
-  const shirtCuff = '#93c5fd';
-  const shirtCollar = '#dbeafe';
-  const pantsMain = '#1e293b';
-  const pantsDark = '#0f172a';
-  const shoeMain = '#e2e8f0';
-  const shoeSole = '#334155';
-  const frameColor = '#111827';
+  const skin = '#e3af88';
+  const skinShadow = '#c48865';
+  const hairDark = '#211b1c';
+  const hairHighlight = '#514141';
+  const pantsMain = '#393541';
+  const pantsDark = '#292630';
+  const shoeMain = '#26242d';
+  const shoeSole = '#110f16';
+  const frameColor = '#231e24';
 
   if (direction === 'left' || direction === 'right') {
     const facing = direction === 'right' ? 1 : -1;
     ctx.save();
     ctx.scale(facing, 1);
 
-    // Back arm (long sleeve)
-    ctx.save();
-    ctx.translate(0, -40 + bodyOffsetY);
-    ctx.rotate(-stride * 0.45);
-    ctx.fillStyle = shirtDark;
-    drawRoundedRect(ctx, -4, 0, 9, 19, 4);
-    ctx.fill();
-    // Cuff
-    ctx.fillStyle = shirtCuff;
-    drawRoundedRect(ctx, -4.2, 16, 9.4, 4, 2);
-    ctx.fill();
-    // Hand
-    ctx.fillStyle = skinShadow;
-    ctx.beginPath();
-    ctx.arc(0.5, 22.5, 3.6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    drawSleeve(ctx, 0, -40 + bodyOffsetY, -stride * 0.45, skinShadow, isChild, true);
 
     // Back leg
     ctx.save();
@@ -123,27 +219,33 @@ export function drawCharacter(
     ctx.fill();
     ctx.restore();
 
-    // Torso (long sleeve shirt body)
     ctx.save();
     ctx.translate(0, bodyOffsetY);
-    ctx.fillStyle = shirtMain;
-    drawRoundedRect(ctx, -11, -43, 22, 26, 7);
-    ctx.fill();
-    // Side shirt crease shading
-    ctx.fillStyle = shirtDark;
-    drawRoundedRect(ctx, -11, -42, 6, 24, 4);
-    ctx.fill();
-    // Belt
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(-10.5, -19, 21, 3);
-    // Shirt collar
-    ctx.fillStyle = shirtCollar;
+    if (isChild) {
+      drawPlaid(ctx, -11, -43, 22, 26, 7);
+    } else {
+      drawJacket(ctx, 22);
+      ctx.fillStyle = LAPEL;
+      ctx.beginPath();
+      ctx.moveTo(1, -43);
+      ctx.lineTo(11, -40);
+      ctx.lineTo(8, -28);
+      ctx.lineTo(4, -36);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.fillStyle = SHIRT;
     ctx.beginPath();
-    ctx.moveTo(2, -44);
-    ctx.lineTo(10, -41);
-    ctx.lineTo(4, -36);
+    ctx.moveTo(3, -44);
+    ctx.lineTo(10, -42);
+    ctx.lineTo(8, -36);
     ctx.closePath();
     ctx.fill();
+    if (!isChild) {
+      ctx.fillStyle = LAPEL;
+      drawRoundedRect(ctx, 6, -42, 4.5, 2.6, 1);
+      ctx.fill();
+    }
 
     // Neck
     ctx.fillStyle = skinShadow;
@@ -162,21 +264,24 @@ export function drawCharacter(
     ctx.arc(-6, -58, 3.2, 0, Math.PI * 2);
     ctx.fill();
 
-    // Hair
+    // Side-swept top and close-cut side
     ctx.fillStyle = hairDark;
     ctx.beginPath();
-    ctx.arc(0, -61.5, 13.8, Math.PI * 0.85, Math.PI * 2.05);
-    ctx.quadraticCurveTo(13, -72, 2, -73);
-    ctx.quadraticCurveTo(-12, -73, -13, -56);
-    ctx.lineTo(-9, -55);
-    ctx.lineTo(-8, -62);
+    ctx.moveTo(-11, -56);
+    ctx.bezierCurveTo(-18, -66, -9, -77, 2, -75);
+    ctx.quadraticCurveTo(13, -75, 14, -66);
+    ctx.quadraticCurveTo(9, -69, 4, -66);
+    ctx.quadraticCurveTo(-3, -64, -7, -66);
+    ctx.lineTo(-9, -57);
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = hairHighlight;
+    ctx.strokeStyle = hairHighlight;
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.ellipse(2, -69.5, 7, 2.3, -0.15, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(-9, -68);
+    ctx.quadraticCurveTo(0, -76, 10, -70);
+    ctx.stroke();
 
     // Eye (visible on profile)
     ctx.fillStyle = '#1e293b';
@@ -184,20 +289,27 @@ export function drawCharacter(
     ctx.arc(8.5, -58.5, 1.7, 0, Math.PI * 2);
     ctx.fill();
 
-    // Mouth
-    ctx.strokeStyle = '#9a5f42';
-    ctx.lineWidth = 1.5;
+    // Smile visible below the glasses
+    ctx.fillStyle = '#803e38';
     ctx.beginPath();
-    ctx.arc(9.5, -52.5, 2.5, 0.2, Math.PI * 0.8);
+    ctx.moveTo(6, -53);
+    ctx.quadraticCurveTo(10, -52, 13, -54);
+    ctx.quadraticCurveTo(11, -47, 6, -53);
+    ctx.fill();
+    ctx.strokeStyle = '#fff5e8';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(7.5, -52.4);
+    ctx.quadraticCurveTo(10.1, -51.3, 12, -53);
     ctx.stroke();
 
     // Eyeglasses (side profile lens + temple arm!)
-    ctx.fillStyle = 'rgba(219, 234, 254, 0.45)';
-    drawRoundedRect(ctx, 4.5, -62.5, 10, 7.5, 2.2);
+    ctx.fillStyle = 'rgba(230, 233, 249, 0.18)';
+    drawRoundedRect(ctx, 4.5, -62.5, 10, 7.5, lensRadius);
     ctx.fill();
     ctx.strokeStyle = frameColor;
-    ctx.lineWidth = 2;
-    drawRoundedRect(ctx, 4.5, -62.5, 10, 7.5, 2.2);
+    ctx.lineWidth = 1.8;
+    drawRoundedRect(ctx, 4.5, -62.5, 10, 7.5, lensRadius);
     ctx.stroke();
     // Temple arm from lens to ear
     ctx.beginPath();
@@ -205,33 +317,14 @@ export function drawCharacter(
     ctx.lineTo(-6, -59);
     ctx.stroke();
     // Lens glare
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.62)';
+    ctx.lineWidth = 0.9;
     ctx.beginPath();
     ctx.moveTo(6.5, -61);
     ctx.lineTo(9.5, -56.5);
     ctx.stroke();
 
-    // Front arm (full long sleeve + cuff + hand)
-    ctx.save();
-    ctx.translate(0, -40);
-    ctx.rotate(stride * 0.48);
-    ctx.fillStyle = shirtMain;
-    drawRoundedRect(ctx, -4.5, 0, 9.5, 20, 4.5);
-    ctx.fill();
-    ctx.strokeStyle = shirtDark;
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    // Cuff
-    ctx.fillStyle = shirtCuff;
-    drawRoundedRect(ctx, -4.7, 16.5, 9.9, 4.2, 2);
-    ctx.fill();
-    // Hand
-    ctx.fillStyle = skin;
-    ctx.beginPath();
-    ctx.arc(0.3, 23.2, 3.8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    drawSleeve(ctx, -2.5, -40, stride * 0.48, skin, isChild);
 
     ctx.restore();
     ctx.restore();
@@ -271,89 +364,36 @@ export function drawCharacter(
   ctx.save();
   ctx.translate(0, bodyOffsetY);
 
-  // Left Arm (Long Sleeve Shirt!)
-  ctx.save();
-  ctx.translate(-14, -40);
-  ctx.rotate(stride * 0.35);
-  ctx.fillStyle = shirtMain;
-  drawRoundedRect(ctx, -4.5, 0, 9, 20, 4.5);
-  ctx.fill();
-  ctx.fillStyle = shirtCuff;
-  drawRoundedRect(ctx, -4.7, 16.5, 9.4, 4.2, 2);
-  ctx.fill();
-  ctx.fillStyle = skin;
-  ctx.beginPath();
-  ctx.arc(0, 23, 3.7, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
+  const shoulder = isChild ? 13 : 14;
+  drawSleeve(ctx, -shoulder, -40, stride * 0.35, skin, isChild);
+  drawSleeve(ctx, shoulder, -40, -stride * 0.35, skin, isChild);
+  if (isChild) {
+    drawPlaid(ctx, -13, -43, 26, 26, 7);
+  } else {
+    drawJacket(ctx, 26);
+    ctx.fillStyle = JACKET_SHADE;
+    drawRoundedRect(ctx, 8.5, -42, 4.5, 24, 3);
+    ctx.fill();
+  }
 
-  // Right Arm (Long Sleeve Shirt!)
-  ctx.save();
-  ctx.translate(14, -40);
-  ctx.rotate(-stride * 0.35);
-  ctx.fillStyle = shirtMain;
-  drawRoundedRect(ctx, -4.5, 0, 9, 20, 4.5);
-  ctx.fill();
-  ctx.fillStyle = shirtCuff;
-  drawRoundedRect(ctx, -4.7, 16.5, 9.4, 4.2, 2);
-  ctx.fill();
-  ctx.fillStyle = skin;
-  ctx.beginPath();
-  ctx.arc(0, 23, 3.7, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  // Shirt Torso
-  ctx.fillStyle = shirtMain;
-  drawRoundedRect(ctx, -13, -43, 26, 26, 7);
-  ctx.fill();
-  // Subtle side shading on torso
-  ctx.fillStyle = shirtDark;
-  drawRoundedRect(ctx, -13, -42, 4.5, 24, 3);
-  ctx.fill();
-  drawRoundedRect(ctx, 8.5, -42, 4.5, 24, 3);
-  ctx.fill();
-
-  // Belt
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(-12, -19, 24, 3);
-  ctx.fillStyle = '#94a3b8';
-  ctx.fillRect(-2.5, -19.2, 5, 3.4);
-
-  if (isFront) {
-    // Shirt collar V & button placket
-    ctx.fillStyle = shirtCollar;
+  if (isFront && !isChild) {
+    drawFormalShirt(ctx);
+  } else if (isFront) {
+    ctx.fillStyle = SHIRT;
     ctx.beginPath();
     ctx.moveTo(-6, -44);
-    ctx.lineTo(0, -37);
-    ctx.lineTo(-4, -35);
+    ctx.lineTo(6, -44);
+    ctx.lineTo(0, -35);
     ctx.closePath();
     ctx.fill();
-
-    ctx.beginPath();
-    ctx.moveTo(6, -44);
-    ctx.lineTo(0, -37);
-    ctx.lineTo(4, -35);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = shirtDark;
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(0, -37);
-    ctx.lineTo(0, -21);
-    ctx.stroke();
-
-    // Small shirt buttons
-    ctx.fillStyle = '#e0f2fe';
-    for (const by of [-33, -28, -23]) {
+    ctx.fillStyle = '#d5c8ad';
+    for (const buttonY of [-34, -29, -24]) {
       ctx.beginPath();
-      ctx.arc(0, by, 1.1, 0, Math.PI * 2);
+      ctx.arc(0, buttonY, 0.85, 0, Math.PI * 2);
       ctx.fill();
     }
-  } else {
-    // Back collar & shoulder seam
-    ctx.fillStyle = shirtDark;
+  } else if (!isChild) {
+    ctx.fillStyle = LAPEL;
     drawRoundedRect(ctx, -6, -44, 12, 3.5, 1.5);
     ctx.fill();
   }
@@ -377,20 +417,27 @@ export function drawCharacter(
   ctx.fill();
 
   if (isFront) {
-    // Hair top + bangs
+    // Side part above a tapered hairline
     ctx.fillStyle = hairDark;
     ctx.beginPath();
-    ctx.arc(0, -61.5, 14, Math.PI * 0.98, Math.PI * 2.02);
-    ctx.quadraticCurveTo(10, -65, 5, -67);
-    ctx.quadraticCurveTo(0, -64, -6, -67.5);
-    ctx.quadraticCurveTo(-11, -65, -14, -61);
+    ctx.moveTo(-13, -56.5);
+    ctx.bezierCurveTo(-18, -70, -9, -77, 0, -76);
+    ctx.bezierCurveTo(11, -76, 17, -70, 13, -57);
+    ctx.lineTo(10.5, -60.5);
+    ctx.quadraticCurveTo(11, -66, 7, -69);
+    ctx.quadraticCurveTo(-1, -63, -10, -65);
+    ctx.lineTo(-11, -58);
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = hairHighlight;
+    ctx.strokeStyle = hairHighlight;
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.ellipse(-3, -70, 6.5, 2.2, -0.15, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(7, -71);
+    ctx.quadraticCurveTo(-2, -75, -11, -69);
+    ctx.moveTo(5, -69);
+    ctx.quadraticCurveTo(-4, -69, -10, -66.5);
+    ctx.stroke();
 
     // Eyes behind lenses
     ctx.fillStyle = '#1e293b';
@@ -399,26 +446,42 @@ export function drawCharacter(
     ctx.arc(5.2, -58.5, 1.7, 0, Math.PI * 2);
     ctx.fill();
 
-    // Friendly smile
-    ctx.strokeStyle = '#9a5f42';
-    ctx.lineWidth = 1.6;
+    // Expression visible under the glasses
+    ctx.fillStyle = '#803e38';
     ctx.beginPath();
-    ctx.arc(0, -53, 3.5, 0.2, Math.PI - 0.2);
-    ctx.stroke();
+    if (startled) {
+      ctx.ellipse(0, -50.3, 2.6, 3.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#57372e';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(-9, -64);
+      ctx.lineTo(-4, -65.5);
+      ctx.moveTo(4, -65.5);
+      ctx.lineTo(9, -64);
+      ctx.stroke();
+    } else {
+      ctx.moveTo(-5.1, -53);
+      ctx.quadraticCurveTo(0, -51, 5.1, -53);
+      ctx.quadraticCurveTo(0, -44.8, -5.1, -53);
+      ctx.fill();
+      ctx.strokeStyle = '#fff5e8';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(-3.5, -52.1);
+      ctx.quadraticCurveTo(0, -50.7, 3.5, -52.1);
+      ctx.stroke();
+    }
 
-    // Eyeglasses! (Left lens, Right lens, Bridge, Temple tips, Reflections)
-    ctx.fillStyle = 'rgba(219, 234, 254, 0.42)';
-    drawRoundedRect(ctx, -11, -62.5, 9.6, 7.2, 2.2);
-    ctx.fill();
-    drawRoundedRect(ctx, 1.4, -62.5, 9.6, 7.2, 2.2);
-    ctx.fill();
-
+    // Glasses and bridge
+    ctx.fillStyle = 'rgba(230, 233, 249, 0.18)';
     ctx.strokeStyle = frameColor;
-    ctx.lineWidth = 2;
-    drawRoundedRect(ctx, -11, -62.5, 9.6, 7.2, 2.2);
-    ctx.stroke();
-    drawRoundedRect(ctx, 1.4, -62.5, 9.6, 7.2, 2.2);
-    ctx.stroke();
+    ctx.lineWidth = 1.8;
+    for (const lensX of [-11.7, 1.5]) {
+      drawRoundedRect(ctx, lensX, -62.5, 10.2, 7.8, lensRadius);
+      ctx.fill();
+      ctx.stroke();
+    }
 
     // Nose bridge & temple connectors
     ctx.beginPath();
@@ -430,9 +493,9 @@ export function drawCharacter(
     ctx.lineTo(13.5, -59);
     ctx.stroke();
 
-    // Crisp diagonal lens reflections
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-    ctx.lineWidth = 1.25;
+    // Subtle lens reflections
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.62)';
+    ctx.lineWidth = 0.9;
     ctx.beginPath();
     ctx.moveTo(-9.2, -61);
     ctx.lineTo(-6.2, -56.8);
@@ -443,13 +506,15 @@ export function drawCharacter(
     // Back of head: full hair + glasses temple tips visible by ears
     ctx.fillStyle = hairDark;
     ctx.beginPath();
-    ctx.arc(0, -60, 14, 0, Math.PI * 2);
+    ctx.ellipse(0, -61, 14, 14.7, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = hairHighlight;
+    ctx.strokeStyle = hairHighlight;
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.ellipse(-2, -68, 7, 2.5, -0.1, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(8, -68);
+    ctx.quadraticCurveTo(1, -75, -9, -69);
+    ctx.stroke();
 
     // Subtle nape hairline
     ctx.fillStyle = skinShadow;

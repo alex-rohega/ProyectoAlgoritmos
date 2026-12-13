@@ -245,7 +245,7 @@ export function drawPortal(
     const promptY = -152 + Math.sin(timeSec * 5) * 2.5;
     ctx.save();
     ctx.translate(0, promptY);
-    const label = `Press E or Click to enter ${route}`;
+    const label = `Presiona E o clic para entrar a ${route}`;
     ctx.font = '600 12.5px Inter, sans-serif';
     const w = ctx.measureText(label).width + 24;
     ctx.fillStyle = accentColor;

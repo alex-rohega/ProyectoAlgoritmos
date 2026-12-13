@@ -54,9 +54,9 @@ test("historical five-algorithm files retain all observations and default to the
   const text=JSON.stringify({schemaVersion:1,configuration:{},metadata:{},results:original});
   const data=parseExperiment(text,"results.json");
   assert.equal(data.rows.length,5);
-  assert.deepEqual(currentExperimentRows(data.rows).map(r=>r.algorithm),["held_karp","kenny_recursive"]);
+  assert.deepEqual(currentExperimentRows(data.rows).map(r=>r.algorithm),["two_opt","kenny_recursive"]);
   assert.deepEqual(currentExperimentRows(data.rows,true).map(r=>r.algorithm),original.map(r=>r.algorithm));
-  assert.equal(data.rows.length,5);assert.equal(isCurrentAlgorithm("two_opt"),false);
+  assert.equal(data.rows.length,5);assert.equal(isCurrentAlgorithm("held_karp"),false);
 });
 test("imports a typed benchmark package and preserves missing RSS", () => {
   const data = parseExperiment(pack(fixture), "results.json");

@@ -12,3 +12,8 @@ frontend/node_modules/
 .DS_Store
 .vscode/
 .idea/
+
+# Local report working files and oversized experiment inputs
+/output/informe-definitivo/
+/results/informe-final-tsp/suite-C/experiment_1796680604817716_2942080631/instances.json
+/results/informe-final-tsp/suite-C/experiment_1796680604817716_2942080631/instances.jsonl

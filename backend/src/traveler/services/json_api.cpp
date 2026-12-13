@@ -31,10 +31,8 @@ Limits parse_limits(const Json& j) {
     if (j.contains("profile") && j.at("profile") != "web") throw std::invalid_argument("Experimental profile is CLI-only");
     if (j.contains("limits")) {
         const auto& p = j.at("limits"); if (!p.is_object()) throw std::invalid_argument("limits must be an object");
-        if(p.contains("bruteForceCities")||p.contains("maxPasses")) throw std::invalid_argument("Limits for retired algorithms are unsupported");
-        if (p.contains("profile") && p.at("profile") != "web") throw std::invalid_argument("Experimental profile is CLI-only");
-        l.heldKarpCities = integer(p,"heldKarpCities",18,2,18);
-        l.timeBudgetMs = number(p,"timeBudgetMs",5000);
+        if(p.contains("bruteForceCities")||p.contains("heldKarpCities")||p.contains("maxPasses")) throw std::invalid_argument("Limits for retired algorithms are unsupported");
+        if (p.contains("profile") && p.at("profile") != "web") throw std::invalid_argument("Experimental profile is CLI-only");        l.timeBudgetMs = number(p,"timeBudgetMs",5000);
         l.memoryBudgetBytes = static_cast<std::size_t>(integer(p,"memoryBudgetBytes",64*1024*1024,1,64*1024*1024));
         if (p.contains("totalMemoryBudgetBytes")) l.totalMemoryBudgetBytes = static_cast<std::size_t>(integer(p,"totalMemoryBudgetBytes",64*1024*1024,1,64*1024*1024));
     }
@@ -69,6 +67,7 @@ TspInstance parse_instance(const Json& j) {
 }
 Json result_json(const TspInstance& in, const TspResult& r) {
     Json metrics;
+    if (r.algorithm == "two_opt") metrics = {{"candidateEvaluations",r.metrics.candidateEvaluations},{"passes",r.metrics.passes},{"swapsEvaluated",r.metrics.swapsEvaluated},{"swapsAccepted",r.metrics.swapsAccepted},{"initialDistance",r.metrics.initialDistance ? Json(*r.metrics.initialDistance) : Json(nullptr)}};
     if (r.algorithm == "held_karp") metrics = {{"statesEvaluated",r.metrics.statesEvaluated}};
     if (r.algorithm == "kenny_recursive") metrics = {{"candidateEvaluations",r.metrics.candidateEvaluations}};
     return {{"algorithm",r.algorithm},{"status",r.status},{"completed",r.completed},{"reason",r.reason},{"termination",r.termination},
@@ -84,7 +83,7 @@ Json result_json(const TspInstance& in, const TspResult& r) {
 }
 Json algorithms_json() {
     return Json::array({
-        {{"id","held_karp"},{"name","Held-Karp"},{"author","reference"},{"label","Algoritmo de referencia"},{"description","Programación dinámica mediante subconjuntos. Solución exacta cuando completa correctamente."},{"category","exact"},{"timeComplexity","O(n² · 2ⁿ)"},{"spaceComplexity","O(n · 2ⁿ)"},{"optimalityGuarantee","Optimal when completed, subject to floating-point precision"},{"maxCities",18}},
+        {{"id","two_opt"},{"name","2-opt"},{"author","reference"},{"label","Heurística de referencia"},{"description","Búsqueda local 2-opt sobre una ruta inicial de vecino más cercano. Intercambia dos aristas mientras reduzca la distancia; no garantiza el óptimo global."},{"category","heuristic"},{"timeComplexity","O(n² · P + n · V), P = pasadas, V = mejoras verificadas"},{"spaceComplexity","O(n) auxiliar; matriz O(n²)"},{"optimalityGuarantee","Sin garantía de óptimo global; óptimo local al completar"},{"maxCities",200}},
         {{"id","kenny_recursive"},{"name","Kenny Recursive"},{"category","heuristic"},{"author","project"},{"label","Algoritmo propio"},{"description","Selección recursiva del vecino no visitado más cercano. Profundidad O(n); sin garantía de óptimo global."},{"timeComplexity","O(n²)"},{"spaceComplexity","O(n)"},{"optimalityGuarantee","No global optimality guarantee"},{"maxCities",200}}
     });
 }
@@ -106,13 +105,17 @@ Json process_request(const std::string& operation, const Json& j) {
         return {{"cities",cities},{"distances",in.distances},{"parameters",{{"cityCount",p.cityCount},{"seed",p.seed},{"distribution",p.distribution},{"coordinateMin",p.coordinateMin},{"coordinateMax",p.coordinateMax}}}};
     }
     const auto in = parse_instance(j); const auto limits = parse_limits(j);
-    if (operation == "solve") return result_json(in,solve(in,j.at("algorithm").get<std::string>(),limits));
+    if (operation == "solve") {
+        const auto id = j.at("algorithm").get<std::string>();
+        if (id != "two_opt" && id != "kenny_recursive") throw std::invalid_argument("Unknown algorithm");
+        return result_json(in,solve(in,id,limits));
+    }
     if (operation != "compare") throw std::invalid_argument("Unknown operation");
     const auto selected = j.at("algorithms").get<std::vector<std::string>>();
     if (selected.empty() || selected.size() > 2 || std::set<std::string>(selected.begin(),selected.end()).size() != selected.size())
         throw std::invalid_argument("Select 1 to 2 distinct algorithms");
     for (const auto& id : selected)
-        if (id != "held_karp" && id != "kenny_recursive")
+        if (id != "two_opt" && id != "kenny_recursive")
             throw std::invalid_argument("Unknown algorithm");
     std::vector<TspResult> results;
     for (const auto& id : selected) results.push_back(solve(in,id,limits));

@@ -1,5 +1,5 @@
 import type { IntroSnapshot } from './CinematicController';
-import { BOARDING,clamp, lerp, smooth } from './introConfig';
+import { BOARDING,ENGINEER_ENTRANCE_TIME,clamp, lerp, smooth } from './introConfig';
 import { stairFeet, type Foot, type RootPlacement } from './FootPlacement';
 export const ARRIVAL_END = 13.4;
 export const BOARDING_END = BOARDING.end;
@@ -9,7 +9,7 @@ export function characterMotion(s:IntroSnapshot):CharacterMotion {
   const m:CharacterMotion={x:1045,y:985,scale:525/435,visible:s.scene<5,walking:false,turn:0,back:0,crouch:0,entry:0,stage:'idle'};
   if(!s.started)return {...m,x:1240,y:1000,scale:625/435};
   if(s.scene===0){
-    if(t<4.05)return {...m,visible:false};
+    if(t<ENGINEER_ENTRANCE_TIME)return {...m,visible:false};
     if(t<6.75){
       const stand=smooth((t-5.45)/1.05);
       const first=smooth((t-4.15)/.7),second=smooth((t-5.05)/.7);

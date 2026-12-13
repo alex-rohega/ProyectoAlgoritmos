@@ -10,11 +10,12 @@ import {
   comparisonBarFraction,
   comparisonMemoryScale,
   comparisonValue,
+  bestFoundDistance,
 } from "./comparisonMetrics";
 import type { ComparisonMetric } from "./comparisonMetrics";
 import { formatNumber } from "./formatNumber";
 const colors: Record<AlgorithmId, string> = {
-  held_karp: "#facc15",
+  two_opt: "#facc15",
   kenny_recursive: '#fb923c',
 };
 function Bars({
@@ -175,10 +176,9 @@ export function ComparisonCharts({
               ? "No inició la ejecución."
               : "Sin tiempo de finalización válido."
           : metric === "gap"
-            ? comparison.experimentalInconsistency
-              ? "Referencia inconsistente; error retirado."
-              : result.errorPercentReason ||
-                "Sin referencia óptima o porcentaje definido."
+            ? bestFoundDistance(comparison) === 0 && result.isValid && (result.totalDistance ?? 0) > 0
+              ? "La mejor distancia es cero: el porcentaje no está definido."
+              : "Se necesita un recorrido válido y una mejor distancia de referencia."
             : "Dato no disponible.",
     }));
   const { divisor, unit: memoryUnit } = comparisonMemoryScale(comparison);
@@ -222,9 +222,9 @@ export function ComparisonCharts({
         />
         <Bars
           highlighted={highlightedMetric === "gap"}
-          title="Error respecto al óptimo"
+          title="Diferencia respecto a la mejor ruta"
           unit="%"
-          note="Cero significa equivalencia con el óptimo conocido, sin certificar una heurística."
+          note="0 % identifica la mejor distancia encontrada en esta comparación; no garantiza el óptimo global."
           rows={rows("gap")}
           onSelect={onSelect}
         />

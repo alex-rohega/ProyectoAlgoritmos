@@ -10,6 +10,7 @@ find_package(Threads REQUIRED)
 option(TRAVELER_ENABLE_SANITIZERS "Instrument Traveler targets with ASan and UBSan (not for measurements)" OFF)
 
 add_library(traveler_core
+    src/traveler/algorithms/two_opt.cpp
     src/traveler/algorithms/held_karp.cpp
     src/traveler/algorithms/kenny_recursive.cpp
     src/traveler/utils/validator.cpp
@@ -48,6 +49,7 @@ add_executable(proyecto_server
     src/main.cpp
     src/http_server.cpp
     src/routes.cpp
+    src/graph_coloring.cpp
     src/traveler/traveler_routes.cpp
 )
 
@@ -56,6 +58,9 @@ target_link_libraries(proyecto_server PRIVATE Threads::Threads traveler_core)
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(traveler_two_opt_tests tests/traveler/two_opt_tests.cpp)
+    target_link_libraries(traveler_two_opt_tests PRIVATE traveler_core)
+    add_test(NAME traveler_two_opt COMMAND traveler_two_opt_tests)
     add_executable(traveler_kenny_tests tests/traveler/kenny_tests.cpp)
     target_link_libraries(traveler_kenny_tests PRIVATE traveler_core)
     add_test(NAME traveler_kenny COMMAND traveler_kenny_tests)

@@ -73,8 +73,8 @@ int main() {
         p.cityCount = 18; big = generate(p); auto expired = solve(big,"held_karp",low);
         check(expired.status == "timeout" && !expired.isOptimal,"HK timeout");
         expired = solve(big,"kenny_recursive",low); check(expired.status == "timeout" && !expired.isOptimal,"Recursive timeout");
-        for(const auto* retired:{"brute_force","nearest_neighbor","two_opt"}) rejects([&]{solve(known,retired);});
-        const auto catalog=algorithms_json();check(catalog.size()==2 && catalog[0]["id"]=="held_karp" && catalog[1]["id"]=="kenny_recursive","Active catalog/order");
+        for(const auto* retired:{"brute_force","nearest_neighbor"}) rejects([&]{solve(known,retired);});
+        const auto catalog=algorithms_json();check(catalog.size()==2 && catalog[0]["id"]=="two_opt" && catalog[1]["id"]=="kenny_recursive","Active catalog/order");
         auto invalidRoute = solve(known,"held_karp"); invalidRoute.route[1] = 123456;
         check(!validate_result(known,invalidRoute),"Unknown route ID accepted");
         invalidRoute = solve(known,"held_karp"); invalidRoute.totalDistance += 1;
@@ -82,13 +82,13 @@ int main() {
         Json request = {{"inputMode","matrix"},{"startCityId",10},{"cities",Json::array({{{"id",10}},{{"id",30}},{{"id",-5}},{{"id",99}}})},{"distances",known.distances},{"algorithms",{"kenny_recursive"}}};
         auto comparison = process_request("compare",request);
         check(comparison["optimalDistance"].is_null() && comparison["results"][0]["errorPercent"].is_null(),"Heuristic treated as optimal");
-        request["algorithms"] = {"held_karp","kenny_recursive"}; comparison = process_request("compare",request);
-        check(close(comparison["optimalDistance"].get<double>(),80),"Comparison optimum");
-        for(const auto* retired:{"brute_force","nearest_neighbor","two_opt"}) {request["algorithms"]={"held_karp",retired};rejects([&]{process_request("compare",request);});}
-        request["algorithms"]={"held_karp","kenny_recursive"};
-        auto limitedComparison=request;limitedComparison["limits"]={{"heldKarpCities",3}};
+        request["algorithms"] = {"two_opt","kenny_recursive"}; comparison = process_request("compare",request);
+        check(comparison["optimalDistance"].is_null(),"Heuristics fabricated optimum");
+        for(const auto* retired:{"held_karp","brute_force","nearest_neighbor"}) {request["algorithms"]={"two_opt",retired};rejects([&]{process_request("compare",request);});}
+        request["algorithms"]={"two_opt","kenny_recursive"};
+        auto limitedComparison=request;limitedComparison["limits"]={{"memoryBudgetBytes",1}};
         auto withoutOptimum=process_request("compare",limitedComparison);
-        check(withoutOptimum["results"][0]["status"]=="skipped" && withoutOptimum["results"][1]["completed"]==true && withoutOptimum["results"][1]["isValid"]==true,"Kenny blocked by omitted Held-Karp");
+        check(withoutOptimum["results"][0]["status"]=="skipped" && withoutOptimum["results"][1]["status"]=="skipped","Memory cap did not skip both heuristics");
         check(withoutOptimum["optimalDistance"].is_null() && withoutOptimum["results"][1]["errorPercent"].is_null() && withoutOptimum["results"][1]["isOptimal"]==false,"Missing optimum fabricated");
         request["startCityId"] = 10.5; rejects([&]{process_request("compare",request);});
         std::cout << checks << " checks passed\n"; return 0;

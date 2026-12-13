@@ -51,7 +51,7 @@ test("both source bundles exactly match the authorized files", async () => {
       );
     }
   }
-  assert.deepEqual(Object.keys(sources), ["held_karp", "kenny_recursive"]);
+  assert.deepEqual(Object.keys(sources), ["two_opt", "kenny_recursive"]);
   const k = sources.kenny_recursive[0].content;
   assert.ok(
     k.includes("void visit(") && k.includes("TspResult kenny_recursive("),

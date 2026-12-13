@@ -1,6 +1,7 @@
 #include "tsp_service.hpp"
 #include "traveler/algorithms/common.hpp"
 #include "traveler/algorithms/held_karp.hpp"
+#include "traveler/algorithms/two_opt.hpp"
 #include "traveler/algorithms/kenny_recursive.hpp"
 #include "traveler/utils/validator.hpp"
 #include "traveler/utils/resources.hpp"
@@ -10,7 +11,9 @@ TspResult solve(const TspInstance& in, const std::string& algorithm, const Limit
     validate_instance(in,limits.profile); validate_limits(limits);
     using Solver = TspResult (*)(const TspInstance&, const Limits&, Deadline);
     Solver solver = nullptr;
-    if (algorithm == "held_karp") solver = held_karp;
+    // Held-Karp remains an internal regression oracle, excluded from REST and CLI catalogs.
+    if (algorithm == "two_opt") solver = two_opt;
+    else if (algorithm == "held_karp") solver = held_karp;
     else if (algorithm == "kenny_recursive") solver = kenny_recursive;
     else throw std::invalid_argument("Unknown algorithm");
     TspResult preflight; preflight.algorithm = algorithm;

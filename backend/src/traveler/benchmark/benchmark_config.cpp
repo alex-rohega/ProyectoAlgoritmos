@@ -70,7 +70,7 @@ void validate_config(const Config& c) {
         !unique(c.algorithms) || !unique(c.sizes) || !unique(c.seeds) || !unique(c.distributions) || c.repetitions < 1 || c.repetitions > 1000 ||
         c.warmup < 0 || c.warmup > 100 || c.batchSize < 1 || c.batchSize > 100 || !std::isfinite(c.totalBudgetMs) || c.totalBudgetMs <= 0 || c.totalBudgetMs > 86400000 || c.output.empty())
         throw std::invalid_argument("Invalid benchmark configuration");
-    for (const auto& a : c.algorithms) if (a != "held_karp" && a != "kenny_recursive") throw std::invalid_argument("Unknown algorithm");
+    for (const auto& a : c.algorithms) if (a != "two_opt" && a != "kenny_recursive") throw std::invalid_argument("Unknown algorithm");
     for (int n : c.sizes) if (n < 2 || n > static_cast<int>(maximum_cities(c.limits.profile)) || c.startIndex < 0 || c.startIndex >= n) throw std::invalid_argument("Size or start index exceeds profile");
     for (const auto& d : c.distributions) if (d != "uniform" && d != "circular" && d != "clusters" && d != "equal" && d != "adversarial" && d != "two_opt_favorable" && d != "scaled") throw std::invalid_argument("Unknown scenario");
     const long double jobs = static_cast<long double>(c.algorithms.size())*c.sizes.size()*c.seeds.size()*c.distributions.size()*6*(c.repetitions+c.warmup)*c.batchSize;
@@ -80,7 +80,7 @@ std::string help() {
     return "traveler_benchmark (offline C++17)\n"
         "  --profile quick|standard|extended (default quick; extended is never automatic)\n"
         "  --execution-profile experimental|web (CLI only; default experimental)\n"
-        "  --algorithms held_karp,kenny_recursive\n"
+        "  --algorithms two_opt,kenny_recursive\n"
         "  --sizes 5,8,10 --distributions uniform,circular,clusters,equal,adversarial,two_opt_favorable,scaled\n"
         "  --seeds 42,43 --repetitions 3 --warmup 1 --batch-size 1 --start-index 0\n"
         "  --timeout-ms 5000 --memory-mib 512 --total-memory-mib 512 (optional combined cap)\n"

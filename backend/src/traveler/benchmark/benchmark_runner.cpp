@@ -20,7 +20,7 @@ namespace proyecto::traveler::benchmark {
 namespace {
 Json metadata() {
     Json j = {{"compiler",__VERSION__},{"cplusplus",__cplusplus},{"build_mode",TRAVELER_BUILD_MODE},{"sanitizers",TRAVELER_SANITIZERS},
-        {"implementation_version","traveler-phase2.1-1"},{"numeric_policy","8*gamma_(additions+2)*scale; equivalent optimality gaps are zero; significant lower costs invalidate reference"},
+        {"implementation_version","traveler-two-heuristics-1"},{"numeric_policy","8*gamma_(additions+2)*scale; equivalent optimality gaps are zero; significant lower costs invalidate reference"},
         {"estimated_memory_policy","nominal vector payloads and headers; Kenny includes a nominal 128 bytes per recursion level; excludes allocator metadata, HTTP, JSON and shared input matrix; not measured RSS"},
         {"clock_period_numerator",Clock::period::num},{"clock_period_denominator",Clock::period::den},{"cpu_model",nullptr},{"ram_available_bytes",nullptr},
         {"memory_method","optional separate Linux fork + wait4 ru_maxrss; process RSS including inherited baseline, not exclusive auxiliary memory"}};
@@ -42,9 +42,7 @@ Json configuration(const Config& c) {
         {"algorithms",c.algorithms},{"sizes",c.sizes},{"distributions",c.distributions},{"seeds",c.seeds},{"repetitions",c.repetitions},{"warmup",c.warmup},
         {"batch_size",c.batchSize},{"start_index",c.startIndex},{"time_budget_ms",c.limits.timeBudgetMs},{"memory_budget_bytes",c.limits.memoryBudgetBytes},
         {"total_memory_budget_bytes",c.limits.totalMemoryBudgetBytes ? Json(*c.limits.totalMemoryBudgetBytes) : Json(nullptr)},
-        {"memory_budget_semantics","existing per-component cap; optional independent combined matrix+auxiliary cap"},
-        {"held_karp_limit",c.limits.heldKarpCities},
-        {"total_budget_ms",c.totalBudgetMs},{"measure_memory",c.measureMemory},{"output",c.output.string()}};
+        {"memory_budget_semantics","existing per-component cap; optional independent combined matrix+auxiliary cap"},        {"total_budget_ms",c.totalBudgetMs},{"measure_memory",c.measureMemory},{"output",c.output.string()}};
 }
 Json sample(const Config& c, const Exporter& out, const TspInstance* in, const Scenario& scenario, int n, std::uint32_t seed, int instanceNumber, int repetition, const TspResult& r, int internal, double timeBudget) {
     Json row = {{"experiment_id",out.experimentId},{"instance_id","instance_"+std::to_string(instanceNumber)},{"algorithm",r.algorithm},{"city_count",n},
@@ -62,7 +60,12 @@ Json sample(const Config& c, const Exporter& out, const TspInstance* in, const S
     row["input_matrix_memory_bytes"] = row["matrix_memory_bytes"];
     if (internal == 0 || r.status == "skipped") return row;
     if (r.algorithm == "held_karp") { row["states_evaluated"] = r.metrics.statesEvaluated; row["transitions_evaluated"] = r.metrics.transitionsEvaluated; }
-    if (r.algorithm == "kenny_recursive") row["candidate_evaluations"] = r.metrics.candidateEvaluations;
+    if (r.algorithm == "two_opt") {
+        row["passes"] = r.metrics.passes; row["swaps_evaluated"] = r.metrics.swapsEvaluated; row["swaps_accepted"] = r.metrics.swapsAccepted;
+        row["initial_distance"] = r.metrics.initialDistance ? Json(*r.metrics.initialDistance) : Json(nullptr);
+        if (r.isValid && r.metrics.initialDistance) row["improvement_percent"] = numeric::percent(*r.metrics.initialDistance-r.totalDistance,*r.metrics.initialDistance).value_or(0);
+    }
+    if (r.algorithm == "kenny_recursive" || r.algorithm == "two_opt") row["candidate_evaluations"] = r.metrics.candidateEvaluations;
     return row;
 }
 }
