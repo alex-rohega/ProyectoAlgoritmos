@@ -1,0 +1,156 @@
+TY  - JOUR
+AU  - Appel, K.
+AU  - Haken, W.
+PY  - 1977
+TI  - Every planar map is four colorable. Part I: Discharging
+JO  - Illinois Journal of Mathematics
+VL  - 21
+IS  - 3
+SP  - 429
+EP  - 490
+DO  - 10.1215/ijm/1256049011
+ER  - 
+
+TY  - JOUR
+AU  - Brooks, R. L.
+PY  - 1941
+TI  - On colouring the nodes of a network
+JO  - Mathematical Proceedings of the Cambridge Philosophical Society
+VL  - 37
+IS  - 2
+SP  - 194
+EP  - 197
+DO  - 10.1017/S030500410002168X
+ER  - 
+
+TY  - JOUR
+AU  - Chaitin, G. J.
+PY  - 1982
+TI  - Register allocation & spilling via graph coloring
+JO  - ACM SIGPLAN Notices
+VL  - 17
+IS  - 6
+SP  - 98
+EP  - 101
+DO  - 10.1145/872726.806984
+ER  - 
+
+TY  - BOOK
+AU  - Cormen, T. H.
+AU  - Leiserson, C. E.
+AU  - Rivest, R. L.
+AU  - Stein, C.
+PY  - 2022
+TI  - Introduction to algorithms
+ET  - 4th ed.
+PB  - MIT Press
+UR  - https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/
+ER  - 
+
+TY  - JOUR
+AU  - Croes, G. A.
+PY  - 1958
+TI  - A method for solving traveling-salesman problems
+JO  - Operations Research
+VL  - 6
+IS  - 6
+SP  - 791
+EP  - 812
+DO  - 10.1287/opre.6.6.791
+ER  - 
+
+TY  - BOOK
+AU  - Garey, M. R.
+AU  - Johnson, D. S.
+PY  - 1979
+TI  - Computers and intractability: A guide to the theory of NP-completeness
+PB  - W. H. Freeman
+ER  - 
+
+TY  - COMP
+AU  - Hernández García, A. R.
+PY  - 2026
+TI  - Alexgoritmo y evaluación experimental de coloración de grafos
+M3  - Código fuente y datos experimentales no publicados
+PB  - Proyecto académico
+ER  - 
+
+TY  - CHAP
+AU  - Karp, R. M.
+A2  - Miller, R. E.
+A2  - Thatcher, J. W.
+PY  - 1972
+TI  - Reducibility among combinatorial problems
+T2  - Complexity of computer computations
+SP  - 85
+EP  - 103
+PB  - Plenum Press
+DO  - 10.1007/978-1-4684-2001-2_9
+ER  - 
+
+TY  - BOOK
+AU  - Lewis, R. M. R.
+PY  - 2021
+TI  - A guide to graph colouring: Algorithms and applications
+ET  - 2nd ed.
+PB  - Springer
+DO  - 10.1007/978-3-030-81054-2
+ER  - 
+
+TY  - COMP
+AU  - Menjivar Perez, K. J.
+PY  - 2026
+TI  - Kenny Recursive y comparación experimental con 2-opt
+M3  - Código fuente y datos experimentales no publicados
+PB  - ProyectoAlgoritmos
+ER  - 
+
+TY  - DATA
+AU  - Natural Earth
+TI  - 1:110m cultural vectors
+M3  - Conjunto de datos cartográficos
+UR  - https://www.naturalearthdata.com/downloads/110m-cultural-vectors/
+ER  - 
+
+TY  - DATA
+AU  - OurAirports
+PY  - 2026
+Y2  - 2026/12/01
+TI  - Open data downloads
+M3  - Conjunto de datos
+UR  - https://ourairports.com/data/
+ER  - 
+
+TY  - JOUR
+AU  - Rosenkrantz, D. J.
+AU  - Stearns, R. E.
+AU  - Lewis, P. M., II
+PY  - 1977
+TI  - An analysis of several heuristics for the traveling salesman problem
+JO  - SIAM Journal on Computing
+VL  - 6
+IS  - 3
+SP  - 563
+EP  - 581
+DO  - 10.1137/0206041
+ER  - 
+
+TY  - BOOK
+AU  - Traub, V.
+AU  - Vygen, J.
+PY  - 2025
+TI  - Approximation algorithms for traveling salesman problems
+PB  - Cambridge University Press
+DO  - 10.1017/9781009445436
+ER  - 
+
+TY  - JOUR
+AU  - Zuckerman, D.
+PY  - 2007
+TI  - Linear degree extractors and the inapproximability of max clique and chromatic number
+JO  - Theory of Computing
+VL  - 3
+SP  - 103
+EP  - 128
+DO  - 10.4086/toc.2007.v003a006
+ER  - 

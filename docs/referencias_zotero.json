@@ -1,0 +1,199 @@
+[
+  {
+    "id": "appel1977",
+    "type": "article-journal",
+    "author": [
+      { "family": "Appel", "given": "K." },
+      { "family": "Haken", "given": "W." }
+    ],
+    "issued": { "date-parts": [[1977]] },
+    "title": "Every planar map is four colorable. Part I: Discharging",
+    "container-title": "Illinois Journal of Mathematics",
+    "volume": "21",
+    "issue": "3",
+    "page": "429-490",
+    "DOI": "10.1215/ijm/1256049011"
+  },
+  {
+    "id": "brooks1941",
+    "type": "article-journal",
+    "author": [
+      { "family": "Brooks", "given": "R. L." }
+    ],
+    "issued": { "date-parts": [[1941]] },
+    "title": "On colouring the nodes of a network",
+    "container-title": "Mathematical Proceedings of the Cambridge Philosophical Society",
+    "volume": "37",
+    "issue": "2",
+    "page": "194-197",
+    "DOI": "10.1017/S030500410002168X"
+  },
+  {
+    "id": "chaitin1982",
+    "type": "article-journal",
+    "author": [
+      { "family": "Chaitin", "given": "G. J." }
+    ],
+    "issued": { "date-parts": [[1982]] },
+    "title": "Register allocation & spilling via graph coloring",
+    "container-title": "ACM SIGPLAN Notices",
+    "volume": "17",
+    "issue": "6",
+    "page": "98-101",
+    "DOI": "10.1145/872726.806984"
+  },
+  {
+    "id": "cormen2022",
+    "type": "book",
+    "author": [
+      { "family": "Cormen", "given": "T. H." },
+      { "family": "Leiserson", "given": "C. E." },
+      { "family": "Rivest", "given": "R. L." },
+      { "family": "Stein", "given": "C." }
+    ],
+    "issued": { "date-parts": [[2022]] },
+    "title": "Introduction to algorithms",
+    "edition": "4",
+    "publisher": "MIT Press",
+    "URL": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/"
+  },
+  {
+    "id": "croes1958",
+    "type": "article-journal",
+    "author": [
+      { "family": "Croes", "given": "G. A." }
+    ],
+    "issued": { "date-parts": [[1958]] },
+    "title": "A method for solving traveling-salesman problems",
+    "container-title": "Operations Research",
+    "volume": "6",
+    "issue": "6",
+    "page": "791-812",
+    "DOI": "10.1287/opre.6.6.791"
+  },
+  {
+    "id": "garey1979",
+    "type": "book",
+    "author": [
+      { "family": "Garey", "given": "M. R." },
+      { "family": "Johnson", "given": "D. S." }
+    ],
+    "issued": { "date-parts": [[1979]] },
+    "title": "Computers and intractability: A guide to the theory of NP-completeness",
+    "publisher": "W. H. Freeman"
+  },
+  {
+    "id": "hernandezgarcia2026",
+    "type": "software",
+    "author": [
+      { "family": "Hernández García", "given": "A. R." }
+    ],
+    "issued": { "date-parts": [[2026]] },
+    "title": "Alexgoritmo y evaluación experimental de coloración de grafos",
+    "genre": "Código fuente y datos experimentales no publicados",
+    "publisher": "Proyecto académico"
+  },
+  {
+    "id": "karp1972",
+    "type": "chapter",
+    "author": [
+      { "family": "Karp", "given": "R. M." }
+    ],
+    "editor": [
+      { "family": "Miller", "given": "R. E." },
+      { "family": "Thatcher", "given": "J. W." }
+    ],
+    "issued": { "date-parts": [[1972]] },
+    "title": "Reducibility among combinatorial problems",
+    "container-title": "Complexity of computer computations",
+    "page": "85-103",
+    "publisher": "Plenum Press",
+    "DOI": "10.1007/978-1-4684-2001-2_9"
+  },
+  {
+    "id": "lewis2021",
+    "type": "book",
+    "author": [
+      { "family": "Lewis", "given": "R. M. R." }
+    ],
+    "issued": { "date-parts": [[2021]] },
+    "title": "A guide to graph colouring: Algorithms and applications",
+    "edition": "2",
+    "publisher": "Springer",
+    "DOI": "10.1007/978-3-030-81054-2"
+  },
+  {
+    "id": "menjivarperez2026",
+    "type": "software",
+    "author": [
+      { "family": "Menjivar Perez", "given": "K. J." }
+    ],
+    "issued": { "date-parts": [[2026]] },
+    "title": "Kenny Recursive y comparación experimental con 2-opt",
+    "genre": "Código fuente y datos experimentales no publicados",
+    "publisher": "ProyectoAlgoritmos"
+  },
+  {
+    "id": "naturalearth",
+    "type": "dataset",
+    "author": [
+      { "literal": "Natural Earth" }
+    ],
+    "title": "1:110m cultural vectors",
+    "genre": "Conjunto de datos cartográficos",
+    "URL": "https://www.naturalearthdata.com/downloads/110m-cultural-vectors/"
+  },
+  {
+    "id": "ourairports2026",
+    "type": "dataset",
+    "author": [
+      { "literal": "OurAirports" }
+    ],
+    "issued": { "date-parts": [[2026]] },
+    "accessed": { "date-parts": [[2026, 12, 1]] },
+    "title": "Open data downloads",
+    "genre": "Conjunto de datos",
+    "URL": "https://ourairports.com/data/"
+  },
+  {
+    "id": "rosenkrantz1977",
+    "type": "article-journal",
+    "author": [
+      { "family": "Rosenkrantz", "given": "D. J." },
+      { "family": "Stearns", "given": "R. E." },
+      { "family": "Lewis", "given": "P. M.", "suffix": "II" }
+    ],
+    "issued": { "date-parts": [[1977]] },
+    "title": "An analysis of several heuristics for the traveling salesman problem",
+    "container-title": "SIAM Journal on Computing",
+    "volume": "6",
+    "issue": "3",
+    "page": "563-581",
+    "DOI": "10.1137/0206041"
+  },
+  {
+    "id": "traub2025",
+    "type": "book",
+    "author": [
+      { "family": "Traub", "given": "V." },
+      { "family": "Vygen", "given": "J." }
+    ],
+    "issued": { "date-parts": [[2025]] },
+    "title": "Approximation algorithms for traveling salesman problems",
+    "publisher": "Cambridge University Press",
+    "DOI": "10.1017/9781009445436"
+  },
+  {
+    "id": "zuckerman2007",
+    "type": "article-journal",
+    "author": [
+      { "family": "Zuckerman", "given": "D." }
+    ],
+    "issued": { "date-parts": [[2007]] },
+    "title": "Linear degree extractors and the inapproximability of max clique and chromatic number",
+    "container-title": "Theory of Computing",
+    "volume": "3",
+    "page": "103-128",
+    "DOI": "10.4086/toc.2007.v003a006"
+  }
+]
